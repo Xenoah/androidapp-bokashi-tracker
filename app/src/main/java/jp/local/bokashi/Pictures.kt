@@ -11,96 +11,143 @@ import kotlin.math.*
 
 object Pictures {
     fun decode(context: Context, uri: Uri, preview: Boolean): Bitmap =
-        ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) {
+            decoder,
+            info,
+            _ ->
             require(!info.isAnimated) { "アニメーション画像には対応していません。" }
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             val w = info.size.width
             val h = info.size.height
             if (preview && max(w, h) > 1280) {
-                val scale = 1280.0 / max(w,h)
-                decoder.setTargetSize(max(1,(w*scale).roundToInt()), max(1,(h*scale).roundToInt()))
+                val scale = 1280.0 / max(w, h)
+                decoder.setTargetSize(
+                    max(1, (w * scale).roundToInt()),
+                    max(1, (h * scale).roundToInt()),
+                )
             } else if (!preview) {
                 val budget = minOf(32_000_000L, Runtime.getRuntime().maxMemory() / 15L)
-                require(w.toLong()*h <= budget) { "画像が大きすぎます。この端末では縮小してから読み込んでください。" }
+                require(w.toLong() * h <= budget) { "画像が大きすぎます。この端末では縮小してから読み込んでください。" }
             }
             decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
         }
 
-    fun pixels(box: Box, w: Int, h: Int) = Rect(
-        floor(box.left*w).toInt().coerceIn(0,w-1), floor(box.top*h).toInt().coerceIn(0,h-1),
-        ceil(box.right*w).toInt().coerceIn(1,w), ceil(box.bottom*h).toInt().coerceIn(1,h))
+    fun pixels(box: Box, w: Int, h: Int) =
+        Rect(
+            floor(box.left * w).toInt().coerceIn(0, w - 1),
+            floor(box.top * h).toInt().coerceIn(0, h - 1),
+            ceil(box.right * w).toInt().coerceIn(1, w),
+            ceil(box.bottom * h).toInt().coerceIn(1, h),
+        )
 
     fun render(source: Bitmap, boxes: List<Box>, strength: Int): Bitmap {
         val result = source.copy(Bitmap.Config.ARGB_8888, true)
         val canvas = Canvas(result)
         val samplePaint = Paint(Paint.FILTER_BITMAP_FLAG)
         val blockPaint = Paint().apply { isFilterBitmap = false }
-        val cell = (min(source.width, source.height) * (0.012 + strength.coerceIn(1,10)*0.008)).roundToInt().coerceAtLeast(2)
+        val cell =
+            (min(source.width, source.height) * (0.012 + strength.coerceIn(1, 10) * 0.008))
+                .roundToInt()
+                .coerceAtLeast(2)
         for (box in boxes) {
-            val area = pixels(box,source.width,source.height)
-            val w = ceil(area.width().toDouble()/cell).toInt().coerceAtLeast(1)
-            val h = ceil(area.height().toDouble()/cell).toInt().coerceAtLeast(1)
-            val tile = Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
-            Canvas(tile).drawBitmap(source,area,Rect(0,0,w,h),samplePaint)
-            canvas.drawBitmap(tile,null,area,blockPaint)
+            val area = pixels(box, source.width, source.height)
+            val w = ceil(area.width().toDouble() / cell).toInt().coerceAtLeast(1)
+            val h = ceil(area.height().toDouble() / cell).toInt().coerceAtLeast(1)
+            val tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            Canvas(tile).drawBitmap(source, area, Rect(0, 0, w, h), samplePaint)
+            canvas.drawBitmap(tile, null, area, blockPaint)
             tile.recycle()
         }
         return result
     }
 
-    fun saveImage(context: Context, bitmap: Bitmap, pending:(Uri?)->Unit={}, check:()->Unit={}): Uri {
-        val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, "Bokashi-${UUID.randomUUID()}.png")
-            put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
-            put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/Bokashi")
-            put(MediaStore.MediaColumns.IS_PENDING, 1)
-        }
+    fun saveImage(
+        context: Context,
+        bitmap: Bitmap,
+        pending: (Uri?) -> Unit = {},
+        check: () -> Unit = {},
+    ): Uri {
+        val values =
+            ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, "Bokashi-${UUID.randomUUID()}.png")
+                put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/Bokashi")
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
         val resolver = context.contentResolver
-        val uri = requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values))
+        val uri =
+            requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values))
         return try {
-            pending(uri);check()
+            pending(uri)
+            check()
             requireNotNull(resolver.openOutputStream(uri)).use { stream: OutputStream ->
-                check(bitmap.compress(Bitmap.CompressFormat.PNG,100,stream)) { "画像を保存できませんでした。" }
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) { "画像を保存できませんでした。" }
             }
             check()
             values.clear()
-            values.put(MediaStore.MediaColumns.IS_PENDING,0)
-            check(resolver.update(uri,values,null,null)==1)
+            values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+            check(resolver.update(uri, values, null, null) == 1)
             pending(null)
             uri
         } catch (e: Throwable) {
-            resolver.delete(uri,null,null);pending(null)
+            resolver.delete(uri, null, null)
+            pending(null)
             throw e
         }
     }
 
     fun peopleSample(context: Context): Bitmap =
-        context.assets.open("sample/studio.jpg").use { requireNotNull(BitmapFactory.decodeStream(it)) }
+        context.assets.open("sample/studio.jpg").use {
+            requireNotNull(BitmapFactory.decodeStream(it))
+        }
 
     /** Original procedural artwork. The sample is generated on the device. */
     fun sample(): Bitmap {
-        val b=Bitmap.createBitmap(960,640,Bitmap.Config.ARGB_8888)
-        val c=Canvas(b)
-        val p=Paint(Paint.ANTI_ALIAS_FLAG)
-        fun fill(color: Int) { p.color=color or (0xff shl 24) }
-        fun circle(x:Float,y:Float,r:Float,color:Int) { fill(color);c.drawCircle(x,y,r,p) }
-        c.drawColor(Color.rgb(207,224,214))
-        circle(780f,86f,140f,0xf4bf71)
-        val hills=Path().apply { moveTo(0f,450f);quadTo(210f,195f,490f,405f);quadTo(770f,190f,960f,320f);lineTo(960f,640f);lineTo(0f,640f);close() }
-        fill(0x67908a);c.drawPath(hills,p)
-        fill(0xe9b694);c.drawRect(0f,493f,960f,640f,p)
-        fill(0xb77c64);c.drawOval(RectF(189f,519f,765f,558f),p)
-        fill(0x253b3c);c.drawRoundRect(RectF(246f,230f,720f,526f),34f,34f,p)
-        fill(0x253b3c);c.drawRoundRect(RectF(362f,195f,530f,267f),24f,24f,p)
-        fill(0xe8a76a);c.drawRoundRect(RectF(258f,285f,708f,461f),12f,12f,p)
-        for (i in 0 until 30) {
-            fill(if (i%2==0) 0xbe714e else 0xf1bf89)
-            c.drawRect(265f+i*14,290f,271f+i*14,454f,p)
+        val b = Bitmap.createBitmap(960, 640, Bitmap.Config.ARGB_8888)
+        val c = Canvas(b)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        fun fill(color: Int) {
+            p.color = color or (0xff shl 24)
         }
-        circle(487f,370f,121f,0x243637);circle(487f,370f,100f,0x9aafa8)
-        circle(487f,370f,86f,0x3c5a60);circle(487f,370f,62f,0x1c3039)
-        circle(462f,345f,23f,0x99c4b9);circle(515f,394f,13f,0x597f86)
-        fill(0xf7e6c9);c.drawRoundRect(RectF(594f,245f,678f,275f),7f,7f,p)
+        fun circle(x: Float, y: Float, r: Float, color: Int) {
+            fill(color)
+            c.drawCircle(x, y, r, p)
+        }
+        c.drawColor(Color.rgb(207, 224, 214))
+        circle(780f, 86f, 140f, 0xf4bf71)
+        val hills =
+            Path().apply {
+                moveTo(0f, 450f)
+                quadTo(210f, 195f, 490f, 405f)
+                quadTo(770f, 190f, 960f, 320f)
+                lineTo(960f, 640f)
+                lineTo(0f, 640f)
+                close()
+            }
+        fill(0x67908a)
+        c.drawPath(hills, p)
+        fill(0xe9b694)
+        c.drawRect(0f, 493f, 960f, 640f, p)
+        fill(0xb77c64)
+        c.drawOval(RectF(189f, 519f, 765f, 558f), p)
+        fill(0x253b3c)
+        c.drawRoundRect(RectF(246f, 230f, 720f, 526f), 34f, 34f, p)
+        fill(0x253b3c)
+        c.drawRoundRect(RectF(362f, 195f, 530f, 267f), 24f, 24f, p)
+        fill(0xe8a76a)
+        c.drawRoundRect(RectF(258f, 285f, 708f, 461f), 12f, 12f, p)
+        for (i in 0 until 30) {
+            fill(if (i % 2 == 0) 0xbe714e else 0xf1bf89)
+            c.drawRect(265f + i * 14, 290f, 271f + i * 14, 454f, p)
+        }
+        circle(487f, 370f, 121f, 0x243637)
+        circle(487f, 370f, 100f, 0x9aafa8)
+        circle(487f, 370f, 86f, 0x3c5a60)
+        circle(487f, 370f, 62f, 0x1c3039)
+        circle(462f, 345f, 23f, 0x99c4b9)
+        circle(515f, 394f, 13f, 0x597f86)
+        fill(0xf7e6c9)
+        c.drawRoundRect(RectF(594f, 245f, 678f, 275f), 7f, 7f, p)
         return b
     }
 }

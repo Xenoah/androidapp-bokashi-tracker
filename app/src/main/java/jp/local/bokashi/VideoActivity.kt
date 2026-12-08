@@ -14,266 +14,564 @@ import kotlin.math.*
 
 class VideoActivity : StudioActivity() {
     private val store by lazy { VideoStore(this) }
-    private val io=Executors.newSingleThreadExecutor()
-    private val handler=Handler(Looper.getMainLooper())
-    private lateinit var project:Project
-    private lateinit var info:ClipInfo
-    private var plan:Plan?=null
-    private var frame:Bitmap?=null
-    private var index=0
-    private var selected=-1
-    private var serial=0
-    private var loading=true
-    private var phase=""
-    private var canvas:MaskCanvas?=null
-    private var statusView:TextView?=null
-    private var progressView:ProgressBar?=null
-    private var runMode=""
-    private var showOriginal=false
-    private var notice=""
-    private val tick=object:Runnable {
-        override fun run() {
-            val s=store.state()
-            if(!loading && ::info.isInitialized && phase!=s.phase) {
-                phase=s.phase
-                if(s.phase=="ready" || s.phase=="done") loadPlan() else draw()
-            } else {
-                if(s.running) statusView?.text=s.message
-                progressView?.progress=s.percent
+    private val io = Executors.newSingleThreadExecutor()
+    private val handler = Handler(Looper.getMainLooper())
+    private lateinit var project: Project
+    private lateinit var info: ClipInfo
+    private var plan: Plan? = null
+    private var frame: Bitmap? = null
+    private var index = 0
+    private var selected = -1
+    private var serial = 0
+    private var loading = true
+    private var phase = ""
+    private var canvas: MaskCanvas? = null
+    private var statusView: TextView? = null
+    private var progressView: ProgressBar? = null
+    private var runMode = ""
+    private var showOriginal = false
+    private var notice = ""
+    private val tick =
+        object : Runnable {
+            override fun run() {
+                val s = store.state()
+                if (!loading && ::info.isInitialized && phase != s.phase) {
+                    phase = s.phase
+                    if (s.phase == "ready" || s.phase == "done") loadPlan() else draw()
+                } else {
+                    if (s.running) statusView?.text = s.message
+                    progressView?.progress = s.percent
+                }
+                handler.postDelayed(this, 400)
             }
-            handler.postDelayed(this,400)
+        }
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        page("動画の編集")
+        add(text("動画を読み込んでいます…", 18), top = 20)
+        index = state?.getInt("index") ?: 0
+        runMode = state?.getString("runMode").orEmpty()
+        try {
+            store.recover()
+            val old = store.project()
+            val demo = intent.getBooleanExtra("demo", false)
+            val next = intent.data
+            project =
+                when {
+                    old != null &&
+                        (MediaJob.videoActive || state != null || (!demo && next == null)) -> old
+                    demo -> {
+                        val file = File(filesDir, "sample-camera.mp4")
+                        assets.open("sample/camera.mp4").use { input ->
+                            file.outputStream().use { input.copyTo(it) }
+                        }
+                        val p =
+                            store
+                                .create(Uri.fromFile(file), true)
+                                .copy(
+                                    anchors =
+                                        mapOf(
+                                            0 to
+                                                Anchor(
+                                                    listOf(Box(.089f, .334f, .35f, .606f)),
+                                                    false,
+                                                )
+                                        )
+                                )
+                        store.save(p)
+                        p
+                    }
+                    next != null -> store.create(next, false).copy(faces = true).also(store::save)
+                    else -> error("動画を選んでください。")
+                }
+            if (project.sample) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            io.execute {
+                val res = runCatching { Clips.inspect(this, project.uri) to store.plan(project) }
+                runOnUiThread {
+                    if (isDestroyed) return@runOnUiThread
+                    res.onSuccess { (clip, marks) ->
+                            info = clip
+                            plan = marks
+                            index = index.coerceIn(info.times.indices)
+                            seek(index)
+                        }
+                        .onFailure { fail(it, true) }
+                }
+            }
+        } catch (e: Exception) {
+            fail(e, true)
         }
     }
 
-    override fun onCreate(state:Bundle?) {
-        super.onCreate(state)
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        page("動画の編集");add(text("動画を読み込んでいます…",18),top=20)
-        index=state?.getInt("index") ?: 0
-        runMode=state?.getString("runMode").orEmpty()
-        try {
-            store.recover()
-            val old=store.project()
-            val demo=intent.getBooleanExtra("demo",false)
-            val next=intent.data
-            project=when {
-                old!=null && (MediaJob.active || state!=null || (!demo && next==null)) -> old
-                demo -> {
-                    val file=File(filesDir,"sample-camera.mp4")
-                    assets.open("sample/camera.mp4").use { input -> file.outputStream().use { input.copyTo(it) } }
-                    val p=store.create(Uri.fromFile(file),true).copy(
-                        anchors=mapOf(0 to Anchor(listOf(Box(.089f,.334f,.35f,.606f)),false)))
-                    store.save(p);p
-                }
-                next!=null -> store.create(next,false).copy(faces=true).also(store::save)
-                else -> error("動画を選んでください。")
-            }
-            if(project.sample) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            io.execute {
-                val res=runCatching { Clips.inspect(this,project.uri) to store.plan(project) }
-                runOnUiThread {
-                    if(isDestroyed) return@runOnUiThread
-                    res.onSuccess { (clip,marks) ->
-                        info=clip;plan=marks;index=index.coerceIn(info.times.indices);seek(index)
-                    }.onFailure { fail(it,true) }
-                }
-            }
-        } catch(e:Exception) { fail(e,true) }
+    private fun fail(e: Throwable, exit: Boolean = false) {
+        if (isDestroyed || isFinishing) return
+        AlertDialog.Builder(this)
+            .setTitle("処理できませんでした")
+            .setMessage(e.localizedMessage ?: "この素材を読み込めません。")
+            .setPositiveButton("閉じる") { _, _ -> if (exit) finish() }
+            .setOnCancelListener { if (exit) finish() }
+            .show()
     }
-    private fun fail(e:Throwable,exit:Boolean=false) {
-        if(isDestroyed || isFinishing) return
-        AlertDialog.Builder(this).setTitle("処理できませんでした").setMessage(e.localizedMessage ?: "この素材を読み込めません。")
-            .setPositiveButton("閉じる") { _,_->if(exit) finish() }.setOnCancelListener { if(exit) finish() }.show()
+
+    private fun time(i: Int): String {
+        val ms = (info.times[i] - info.times.first()) / 1000
+        return "%d:%02d.%03d".format(ms / 60000, ms / 1000 % 60, ms % 1000)
     }
-    private fun time(i:Int):String {
-        val ms=(info.times[i]-info.times.first())/1000
-        return "%d:%02d.%03d".format(ms/60000,ms/1000%60,ms%1000)
-    }
-    private fun seek(next:Int) {
-        val target=next.coerceIn(info.times.indices)
-        val token=++serial
-        loading=true
-        canvas?.editable=false
-        statusView?.text="フレームを読み込んでいます…"
+
+    private fun seek(next: Int) {
+        val target = next.coerceIn(info.times.indices)
+        val token = ++serial
+        loading = true
+        canvas?.editable = false
+        statusView?.text = "フレームを読み込んでいます…"
         io.execute {
-            val result=runCatching { Clips.preview(this,project.uri,info,target) }
+            val result = runCatching { Clips.preview(this, project.uri, info, target) }
             runOnUiThread {
-                if(isDestroyed || serial!=token) { result.getOrNull()?.recycle();return@runOnUiThread }
-                loading=false
-                result.onSuccess {
-                    index=target;selected=-1;frame=it;phase=store.state().phase;draw()
-                }.onFailure { fail(it,frame==null) }
+                if (isDestroyed || serial != token) {
+                    result.getOrNull()?.recycle()
+                    return@runOnUiThread
+                }
+                loading = false
+                result
+                    .onSuccess {
+                        index = target
+                        selected = -1
+                        frame = it
+                        phase = store.state().phase
+                        draw()
+                    }
+                    .onFailure { fail(it, frame == null) }
             }
         }
     }
+
     private fun loadPlan() {
-        loading=true
+        loading = true
         io.execute {
-            val result=runCatching { store.plan(project) }
+            val result = runCatching { store.plan(project) }
             runOnUiThread {
-                if(isDestroyed) return@runOnUiThread
-                loading=false;result.onSuccess { plan=it;draw() }.onFailure { fail(it) }
+                if (isDestroyed) return@runOnUiThread
+                loading = false
+                result
+                    .onSuccess {
+                        plan = it
+                        draw()
+                    }
+                    .onFailure { fail(it) }
             }
         }
     }
-    private fun areas()=plan?.frames?.getOrNull(index)?.boxes ?: project.anchors[index]?.boxes.orEmpty()
-    private fun change(next:Project,reanalyze:Boolean=true) {
-        if(MediaJob.active || loading) return
-        project=if(reanalyze) next.copy(revision=project.revision+1,coverGaps=false) else next
+
+    private fun areas() =
+        plan?.frames?.getOrNull(index)?.boxes ?: project.anchors[index]?.boxes.orEmpty()
+
+    private fun change(next: Project, reanalyze: Boolean = true) {
+        if (MediaJob.videoActive || loading) return
+        project =
+            if (reanalyze) next.copy(revision = project.revision + 1, coverGaps = false) else next
         store.save(project)
-        if(reanalyze) { plan=null;store.state(JobState());phase="idle";notice="修正を保存しました。解析すると前後の動きが確認できます。" }
+        if (reanalyze) {
+            plan = null
+            store.state(JobState())
+            phase = "idle"
+            notice = "修正を保存しました。解析すると前後の動きが確認できます。"
+        }
     }
-    private fun anchor(boxes:List<Box>,auto:Boolean) {
-        change(project.copy(anchors=project.anchors+ (index to Anchor(boxes,auto))))
+
+    private fun anchor(boxes: List<Box>, auto: Boolean) {
+        change(project.copy(anchors = project.anchors + (index to Anchor(boxes, auto))))
     }
+
     private fun draw() {
-        if(!::info.isInitialized || frame==null) return
-        val previousScroll=(column.parent as? ScrollView)?.scrollY ?: 0
+        if (!::info.isInitialized || frame == null) return
+        val previousScroll = (column.parent as? ScrollView)?.scrollY ?: 0
         canvas?.dispose()
-        val s=store.state()
-        val busy=s.running || MediaJob.active
+        val s = store.state()
+        val busy = s.running || MediaJob.videoActive
         page("動画の編集")
-        val scroll=column.parent as? ScrollView
-        add(text(if(busy) "動画を処理しています" else if(plan==null) "追跡する場所を選ぶ" else "追跡結果を確認",25,ink,true),top=10)
-        val mark=plan?.frames?.getOrNull(index)
-        val unsafe=mark?.issue?.isNotEmpty()==true
-        val shown=if(unsafe && project.coverGaps) listOf(Box(0f,0f,1f,1f)) else areas()
-        canvas=MaskCanvas(this).also { view ->
-            view.contentDescription="動画のモザイク範囲";view.background=backdrop(ink,14);view.clipToOutline=true
-            view.source=frame;view.showOriginal=showOriginal && !busy;view.strength=project.strength;view.boxes=shown;view.selected=selected;view.editable=!busy
-            view.onEdit={ boxes,ix ->
-                if(!loading && !busy) {
-                    if(boxes!=shown) anchor(boxes,project.anchors[index]?.auto ?: (project.faces || project.people))
-                    selected=ix;draw()
+        val scroll = column.parent as? ScrollView
+        add(
+            text(
+                if (busy) "動画を処理しています" else if (plan == null) "追跡する場所を選ぶ" else "追跡結果を確認",
+                25,
+                ink,
+                true,
+            ),
+            top = 10,
+        )
+        val mark = plan?.frames?.getOrNull(index)
+        val unsafe = mark?.issue?.isNotEmpty() == true
+        val shown = if (unsafe && project.coverGaps) listOf(Box(0f, 0f, 1f, 1f)) else areas()
+        canvas =
+            MaskCanvas(this).also { view ->
+                view.contentDescription = "動画のモザイク範囲"
+                view.background = backdrop(ink, 14)
+                view.clipToOutline = true
+                view.source = frame
+                view.showOriginal = showOriginal && !busy
+                view.strength = project.strength
+                view.boxes = shown
+                view.selected = selected
+                view.editable = !busy
+                view.onEdit = { boxes, ix ->
+                    if (!loading && !busy) {
+                        if (boxes != shown)
+                            anchor(
+                                boxes,
+                                project.anchors[index]?.auto ?: (project.faces || project.people),
+                            )
+                        selected = ix
+                        draw()
+                    }
                 }
             }
+        add(canvas!!, 210, 10)
+        val here = project.anchors[index] != null
+        val sub =
+            text(
+                "${time(index)}　${index+1} / ${info.times.size} コマ" + if (here) "　修正点" else "",
+                14,
+                ink,
+                true,
+            )
+        add(sub, top = 8)
+        val seek =
+            SeekBar(this).apply {
+                max = info.times.lastIndex
+                progress = index
+                isEnabled = !busy
+                contentDescription = "フレーム位置"
+                setOnSeekBarChangeListener(
+                    object : SeekBar.OnSeekBarChangeListener {
+                        override fun onStartTrackingTouch(s: SeekBar) {}
+
+                        override fun onProgressChanged(s: SeekBar, p: Int, user: Boolean) {
+                            if (user) sub.text = "${time(p)}　${p+1} / ${info.times.size} コマ"
+                        }
+
+                        override fun onStopTrackingTouch(s: SeekBar) {
+                            seek(s.progress)
+                        }
+                    }
+                )
+            }
+        add(seek, 38)
+        fun pair(
+            a: String,
+            b: String,
+            aEnabled: Boolean,
+            bEnabled: Boolean,
+            left: () -> Unit,
+            right: () -> Unit,
+        ) {
+            val buttons = row()
+            buttons.addView(
+                button(a, action = left).apply {
+                    isEnabled = aEnabled
+                    alpha = if (isEnabled) 1f else .45f
+                },
+                LinearLayout.LayoutParams(0, dp(44), 1f),
+            )
+            buttons.addView(
+                button(b, action = right).apply {
+                    isEnabled = bEnabled
+                    alpha = if (isEnabled) 1f else .45f
+                },
+                LinearLayout.LayoutParams(0, dp(44), 1f).also { it.leftMargin = dp(6) },
+            )
+            add(buttons, top = 6)
         }
-        add(canvas!!,210,10)
-        val here=project.anchors[index]!=null
-        val sub=text("${time(index)}　${index+1} / ${info.times.size} コマ"+if(here) "　修正点" else "",14,ink,true)
-        add(sub,top=8)
-        val seek=SeekBar(this).apply {
-            max=info.times.lastIndex;progress=index;isEnabled=!busy;contentDescription="フレーム位置"
-            setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener {
-                override fun onStartTrackingTouch(s:SeekBar) {}
-                override fun onProgressChanged(s:SeekBar,p:Int,user:Boolean) { if(user) sub.text="${time(p)}　${p+1} / ${info.times.size} コマ" }
-                override fun onStopTrackingTouch(s:SeekBar) { seek(s.progress) }
-            })
-        }
-        add(seek,38)
-        fun pair(a:String,b:String,aEnabled:Boolean,bEnabled:Boolean,left:()->Unit,right:()->Unit) {
-            val buttons=row()
-            buttons.addView(button(a,action=left).apply { isEnabled=aEnabled;alpha=if(isEnabled) 1f else .45f },LinearLayout.LayoutParams(0,dp(44),1f))
-            buttons.addView(button(b,action=right).apply { isEnabled=bEnabled;alpha=if(isEnabled) 1f else .45f },LinearLayout.LayoutParams(0,dp(44),1f).also { it.leftMargin=dp(6) })
-            add(buttons,top=6)
-        }
-        fun checkbox(label:String,value:Boolean,onChange:(Boolean)->Unit)=CheckBox(this).apply {
-            text=label;isChecked=value;setTextColor(ink);minHeight=dp(44)
-            setOnCheckedChangeListener { _,checked -> if(!busy && !loading) onChange(checked) }
-        }
-        if(busy) {
-            statusView=text(s.message,16,ink,true);add(statusView!!,top=14)
-            progressView=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { max=100;progress=s.percent }
-            add(progressView!!,16,8)
-            add(text("ほかの画面に移っても処理を続けます。",14,muted),top=12)
-            add(button("処理をキャンセル") { MediaJob.interrupt() },48,10)
+        fun checkbox(label: String, value: Boolean, onChange: (Boolean) -> Unit) =
+            CheckBox(this).apply {
+                text = label
+                isChecked = value
+                setTextColor(ink)
+                minHeight = dp(44)
+                setOnCheckedChangeListener { _, checked ->
+                    if (!busy && !loading) onChange(checked)
+                }
+            }
+        if (busy) {
+            statusView = text(s.message, 16, ink, true)
+            add(statusView!!, top = 14)
+            progressView =
+                ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                    max = 100
+                    progress = s.percent
+                }
+            add(progressView!!, 16, 8)
+            add(text("ほかの画面に移っても処理を続けます。", 14, muted), top = 12)
+            add(button("処理をキャンセル") { MediaJob.interrupt() }, 48, 10)
             return
         }
-        progressView=null
-        pair("‹ 前のコマ","次のコマ ›",index>0,index<info.times.lastIndex,{ seek(index-1) },{ seek(index+1) })
-        if(unsafe) {
-            add(text("要確認　${mark?.issue}",15,rust,true),top=10)
-            if(areas().isNotEmpty()) add(button("この枠で追跡を再開") {
-                anchor(areas(),project.faces || project.people);selected=-1;draw()
-            },46,6)
+        progressView = null
+        pair(
+            "‹ 前のコマ",
+            "次のコマ ›",
+            index > 0,
+            index < info.times.lastIndex,
+            { seek(index - 1) },
+            { seek(index + 1) },
+        )
+        if (unsafe) {
+            add(text("要確認　${mark?.issue}", 15, rust, true), top = 10)
+            if (areas().isNotEmpty())
+                add(
+                    button("この枠で追跡を再開") {
+                        anchor(areas(), project.faces || project.people)
+                        selected = -1
+                        draw()
+                    },
+                    46,
+                    6,
+                )
         }
-        if(plan!=null && plan!!.ranges.isNotEmpty()) {
-            val ranges=plan!!.ranges
-            add(button("要確認区間へ　${ranges.size}件") {
-                seek((ranges.firstOrNull { it.first>index } ?: ranges.first()).first)
-            },46,6)
-            add(checkbox("要確認区間の全コマを全面モザイク",project.coverGaps) {
-                change(project.copy(coverGaps=it),false);draw()
-            })
-        }
-        if(plan!=null) {
-            add(button("連続プレビューで確認") {
-                startActivityForResult(Intent(this,ReviewActivity::class.java).putExtra("index",index),51)
-            },46,8)
-            val ready=plan!!.ranges.isEmpty() || project.coverGaps
-            add(button("動画を書き出す",true) { confirmExport() }.apply { isEnabled=ready;alpha=if(ready) 1f else .45f },50,8)
-        }
-        if(s.output.isNotEmpty()) add(button("保存した動画を再生") {
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(s.output),"video/mp4")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }.onFailure { fail(it) }
-        },48,6)
-        add(text("隠したい対象を囲むと、このコマから追跡します。枠は移動・右下でサイズ調整できます。",14,muted),top=12)
-        val options=row()
-        options.addView(checkbox("顔を検出",project.faces) { change(project.copy(faces=it));draw() })
-        options.addView(checkbox("全身を検出",project.people) { change(project.copy(people=it));draw() })
-        options.addView(checkbox("原画を表示",showOriginal) { showOriginal=it;canvas?.showOriginal=it })
-        add(options)
-        add(button(if(plan==null) "動画を解析する" else "再解析する",plan==null) {
-            if(project.anchors.isEmpty() && !project.faces && !project.people) {
-                notice="対象を囲むか、顔・全身の検出を選んでください。";draw()
-            } else start("analysis")
-        },48,4)
-        statusView=text(if(s.message.isNotBlank()) s.message else notice,14,muted)
-        if(statusView!!.text.isNotEmpty()) add(statusView!!,top=8)
-        val level=text("モザイクの強さ　${project.strength}",15,ink,true);add(level,top=14)
-        add(SeekBar(this).apply {
-            min=1;max=10;progress=project.strength;contentDescription="動画のモザイクの強さ"
-            setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener {
-                override fun onStartTrackingTouch(s:SeekBar) {}
-                override fun onProgressChanged(s:SeekBar,p:Int,user:Boolean) {
-                    if(user) { canvas?.strength=p;level.text="モザイクの強さ　$p" }
+        if (plan != null && plan!!.ranges.isNotEmpty()) {
+            val ranges = plan!!.ranges
+            add(
+                button("要確認区間へ　${ranges.size}件") {
+                    seek((ranges.firstOrNull { it.first > index } ?: ranges.first()).first)
+                },
+                46,
+                6,
+            )
+            add(
+                checkbox("要確認区間の全コマを全面モザイク", project.coverGaps) {
+                    change(project.copy(coverGaps = it), false)
+                    draw()
                 }
-                override fun onStopTrackingTouch(s:SeekBar) { change(project.copy(strength=s.progress),false) }
-            })
-        },42)
-        pair("選んだ枠を削除","修正点を取り消す",selected in shown.indices,here,{
-            anchor(shown.filterIndexed { i,_->i!=selected },project.anchors[index]?.auto ?: true);selected=-1;draw()
-        },{
-            change(project.copy(anchors=project.anchors-index));selected=-1;draw()
-        })
-        if(here && (project.faces || project.people)) add(checkbox("この修正点から自動検出も続ける",project.anchors.getValue(index).auto) {
-            anchor(areas(),it);draw()
-        })
-        add(button("ここから対象なし") {
-            AlertDialog.Builder(this).setTitle("ここから対象なしにしますか？").setMessage("次の修正点まで枠を消し、自動検出も止めます。")
-                .setNegativeButton("戻る",null).setPositiveButton("対象なしにする"){_,_->anchor(emptyList(),false);selected=-1;draw()}.show()
-        },46,6)
-        add(button("素材選択に戻る") { finish() },46,10)
-        if(previousScroll>0) scroll?.post { scroll.scrollTo(0,previousScroll) }
-        scroll?.isSmoothScrollingEnabled=true
-    }
-    @Deprecated("Platform review result")
-    override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
-        super.onActivityResult(requestCode,resultCode,data)
-        if(requestCode==51 && resultCode==RESULT_OK && ::info.isInitialized) seek(data?.getIntExtra("index",index) ?: index)
-    }
-    private fun confirmExport() {
-        val marks=plan ?: return
-        val clear=marks.frames.count { it.boxes.isEmpty() && it.issue.isEmpty() }
-        AlertDialog.Builder(this).setTitle("この内容で保存しますか？")
-            .setMessage("全${marks.frames.size}コマのうち、全面モザイク ${if(project.coverGaps) marks.gaps.size else 0}コマ、対象なし ${clear}コマです。音声を引き継ぎ、新しいMP4に保存します。")
-            .setNegativeButton("プレビューに戻る",null).setPositiveButton("書き出す"){_,_->start("export")}.show()
-    }
-    private fun start(mode:String) {
-        if(loading || MediaJob.active) return
-        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED &&
-            !getPreferences(MODE_PRIVATE).getBoolean("asked",false)) {
-            runMode=mode;getPreferences(MODE_PRIVATE).edit().putBoolean("asked",true).apply()
-            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),42);return
+            )
         }
-        runCatching { MediaJob.start(this,mode);phase="queued";draw() }.onFailure { fail(it) }
+        if (plan != null) {
+            add(
+                button("連続プレビューで確認") {
+                    startActivityForResult(
+                        Intent(this, ReviewActivity::class.java).putExtra("index", index),
+                        51,
+                    )
+                },
+                46,
+                8,
+            )
+            val ready = plan!!.ranges.isEmpty() || project.coverGaps
+            add(
+                button("動画を書き出す", true) { confirmExport() }
+                    .apply {
+                        isEnabled = ready
+                        alpha = if (ready) 1f else .45f
+                    },
+                50,
+                8,
+            )
+        }
+        if (s.output.isNotEmpty())
+            add(
+                button("保存した動画を再生") {
+                    runCatching {
+                            startActivity(
+                                Intent(Intent.ACTION_VIEW)
+                                    .setDataAndType(Uri.parse(s.output), "video/mp4")
+                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            )
+                        }
+                        .onFailure { fail(it) }
+                },
+                48,
+                6,
+            )
+        add(text("隠したい対象を囲むと、このコマから追跡します。枠は移動・右下でサイズ調整できます。", 14, muted), top = 12)
+        val options = row()
+        options.addView(
+            checkbox("顔を検出", project.faces) {
+                change(project.copy(faces = it))
+                draw()
+            }
+        )
+        options.addView(
+            checkbox("全身を検出", project.people) {
+                change(project.copy(people = it))
+                draw()
+            }
+        )
+        options.addView(
+            checkbox("原画を表示", showOriginal) {
+                showOriginal = it
+                canvas?.showOriginal = it
+            }
+        )
+        add(options)
+        add(
+            checkbox("手動枠の追跡にAIを使う", project.smart) {
+                change(project.copy(smart = it))
+                draw()
+            }
+        )
+        add(
+            button(if (plan == null) "動画を解析する" else "再解析する", plan == null) {
+                if (project.anchors.isEmpty() && !project.faces && !project.people) {
+                    notice = "対象を囲むか、顔・全身の検出を選んでください。"
+                    draw()
+                } else start("analysis")
+            },
+            48,
+            4,
+        )
+        statusView = text(if (s.message.isNotBlank()) s.message else notice, 14, muted)
+        if (statusView!!.text.isNotEmpty()) add(statusView!!, top = 8)
+        val level = text("モザイクの強さ　${project.strength}", 15, ink, true)
+        add(level, top = 14)
+        add(
+            SeekBar(this).apply {
+                min = 1
+                max = 10
+                progress = project.strength
+                contentDescription = "動画のモザイクの強さ"
+                setOnSeekBarChangeListener(
+                    object : SeekBar.OnSeekBarChangeListener {
+                        override fun onStartTrackingTouch(s: SeekBar) {}
+
+                        override fun onProgressChanged(s: SeekBar, p: Int, user: Boolean) {
+                            if (user) {
+                                canvas?.strength = p
+                                level.text = "モザイクの強さ　$p"
+                            }
+                        }
+
+                        override fun onStopTrackingTouch(s: SeekBar) {
+                            change(project.copy(strength = s.progress), false)
+                        }
+                    }
+                )
+            },
+            42,
+        )
+        pair(
+            "選んだ枠を削除",
+            "修正点を取り消す",
+            selected in shown.indices,
+            here,
+            {
+                anchor(
+                    shown.filterIndexed { i, _ -> i != selected },
+                    project.anchors[index]?.auto ?: true,
+                )
+                selected = -1
+                draw()
+            },
+            {
+                change(project.copy(anchors = project.anchors - index))
+                selected = -1
+                draw()
+            },
+        )
+        if (here && (project.faces || project.people))
+            add(
+                checkbox("この修正点から自動検出も続ける", project.anchors.getValue(index).auto) {
+                    anchor(areas(), it)
+                    draw()
+                }
+            )
+        add(
+            button("ここから対象なし") {
+                AlertDialog.Builder(this)
+                    .setTitle("ここから対象なしにしますか？")
+                    .setMessage("次の修正点まで枠を消し、自動検出も止めます。")
+                    .setNegativeButton("戻る", null)
+                    .setPositiveButton("対象なしにする") { _, _ ->
+                        anchor(emptyList(), false)
+                        selected = -1
+                        draw()
+                    }
+                    .show()
+            },
+            46,
+            6,
+        )
+        add(button("素材選択に戻る") { finish() }, 46, 10)
+        if (previousScroll > 0) scroll?.post { scroll.scrollTo(0, previousScroll) }
+        scroll?.isSmoothScrollingEnabled = true
     }
-    override fun onRequestPermissionsResult(requestCode:Int,perms:Array<out String>,results:IntArray) {
-        super.onRequestPermissionsResult(requestCode,perms,results)
-        if(requestCode==42 && runMode.isNotEmpty()) { val m=runMode;runMode="";start(m) }
+
+    @Deprecated("Platform review result")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 51 && resultCode == RESULT_OK && ::info.isInitialized)
+            seek(data?.getIntExtra("index", index) ?: index)
     }
-    override fun onResume() { super.onResume();handler.post(tick) }
-    override fun onPause() { handler.removeCallbacks(tick);super.onPause() }
-    override fun onSaveInstanceState(out:Bundle) { super.onSaveInstanceState(out);out.putInt("index",index);out.putString("runMode",runMode) }
-    override fun onDestroy() { serial++;canvas?.dispose();io.shutdown();super.onDestroy() }
+
+    private fun confirmExport() {
+        val marks = plan ?: return
+        val clear = marks.frames.count { it.boxes.isEmpty() && it.issue.isEmpty() }
+        AlertDialog.Builder(this)
+            .setTitle("この内容で保存しますか？")
+            .setMessage(
+                "全${marks.frames.size}コマのうち、全面モザイク ${if(project.coverGaps) marks.gaps.size else 0}コマ、対象なし ${clear}コマです。音声を引き継ぎ、新しいMP4に保存します。"
+            )
+            .setNegativeButton("プレビューに戻る", null)
+            .setPositiveButton("書き出す") { _, _ -> start("export") }
+            .show()
+    }
+
+    private fun start(mode: String) {
+        if (loading) return
+        if (MediaJob.active) {
+            fail(IllegalStateException("ほかの素材を処理しています。完了後に実行してください。"))
+            return
+        }
+        if (
+            Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED &&
+                !getPreferences(MODE_PRIVATE).getBoolean("asked", false)
+        ) {
+            runMode = mode
+            getPreferences(MODE_PRIVATE).edit().putBoolean("asked", true).apply()
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 42)
+            return
+        }
+        runCatching {
+                MediaJob.start(this, mode)
+                phase = "queued"
+                draw()
+            }
+            .onFailure { fail(it) }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        perms: Array<out String>,
+        results: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, perms, results)
+        if (requestCode == 42 && runMode.isNotEmpty()) {
+            val m = runMode
+            runMode = ""
+            start(m)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        handler.post(tick)
+    }
+
+    override fun onPause() {
+        handler.removeCallbacks(tick)
+        super.onPause()
+    }
+
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        out.putInt("index", index)
+        out.putString("runMode", runMode)
+    }
+
+    override fun onDestroy() {
+        serial++
+        canvas?.dispose()
+        io.shutdown()
+        super.onDestroy()
+    }
 }

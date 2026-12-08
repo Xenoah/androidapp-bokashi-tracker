@@ -31,3 +31,11 @@ Android 11のエミュレータ起動設定は `/workspace/toolchain/avd/Bokashi
 本番署名はGit管理外。現在の環境では `source /workspace/toolchain/sign.sh` の後に `gradle assembleRelease` で同じ鍵を使用できる。鍵・パスワードをログ、Git、リリース添付に含めない。別環境への引き継ぎでは利用者の私的な鍵保管先が必要。
 
 作業先が利用可能になったら、最初に `gh repo view Xenoah/androidapp-bokashi-tracker --json isPrivate,viewerPermission` と既存履歴を確認する。実機能のテストが通ったタグだけに対して、対応する署名済みAPK・チェックサム・スクリーンショット・試験結果を配布する。既存履歴には強制pushしない。
+
+## 16:24 UTCの節目
+
+- v0.2.0 のローカルタグは `f02eb2c`。Android 15 AOSP ATDで端末試験3件合格。Android 11で署名済みAPKの画面3枚を撮影済み。該当タグのREADMEとテストログに記録した。
+- v0.3.0候補では負の時刻を持つAAC先頭パケットの欠落を確認したため配布しない。v0.4.0の実装 `3b832af` で全音声トラックの時刻と圧縮データを引き継ぐよう修正した。Android 11でエンジン試験9件合格。UI試験は写真を使った2件が合格、動画試験は実画面保存先を開けず中断した。
+- v0.5.0候補にはViTTrackと模様照合、要確認区間、修正点、コマ送り／連続プレビュー、通知付き写真・動画書き出しを実装した。v0.2.0→v0.5.0の署名済み上書きと起動をAndroid 11で確認した。試験専用APKを同じ鍵でローカル署名し、配布するAPK自体でUI試験を実行中。鍵や試験用の署名済みAPKは配布しない。
+- 動作中の試験は API 30 `/workspace/artifacts/v0.5.0/ui-signed-android11.txt`、API 35 `movie-android15.txt`。専用エミュレータの生成素材だけを証跡として `Download/BokashiTests/v05-release` に保存する。`adb -s emulator-5554 pull /sdcard/Download/BokashiTests/v05-release /workspace/artifacts/v0.5.0/` の後、`python3 tools/audit_movie.py /workspace/artifacts/v0.5.0/v05-release/camera-export.mp4` で全コマ・音声を検査する。
+- 未完は動画UI・複数物体・中断復旧試験の完走と、結果／スクショのREADMEへの収録、端末出力の独立検証、最終タグの確定、GitHubへの配布。GitHub作成が拒否された状態に変化は伝えられていない。

@@ -5,6 +5,7 @@
 | 対象 | ファイル | SHA-256 | ライセンス |
 |---|---|---|---|
 | 顔 | face_detection_yunet_2023mar.onnx | `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4` | MIT |
+| 任意枠の追跡 | object_tracking_vittrack_2023sep.onnx | `2990f0b7cd44d92afa48cd97db6de7be113fc1d9594fddb74e2725c10478e91d` | Apache-2.0 |
 | 全身 | object_detection_nanodet_2022nov.onnx | `4b82da9944b88577175ee23a459dce2e26e6e4be573def65b1055dc2d9720186` | Apache-2.0 |
 
 取得元は [OpenCV Zoo 固定リビジョン](https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models)。Git LFSのオブジェクトIDと取得したバイナリのSHA-256を照合した。各ライセンスをAPKの `assets/licenses/` に収録している。人物検出の前処理・アンカー位置・距離分布の復号は、同リビジョンのNanoDetサンプルを参考にKotlinで実装した。
@@ -14,3 +15,10 @@ YuNetは顔の小ささ、横顔、遮蔽に影響される。顔の上側にも
 端末試験用のastronaut.pngはNASAが撮影したパブリックドメイン画像。テストAPKだけに同梱する。[出典と利用条件](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut)
 
 人物サンプル `sample/studio.jpg` はこのアプリの評価用に生成した架空の人物2人の画像。2人の顔と全身を別々に検出できるかテストする。1枚の結果を一般画像での精度に換算しない。カメラの静止画と動画サンプルは図形から描いたオリジナル素材。
+
+
+手動枠には[ViTTrack](https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_tracking_vittrack)を使用できる。枠ごとに独立したテンプレートを持ち、モデルの位置・確信度を局所的な模様の一致と色分布で確認する。候補が食い違う場合は追跡を停止し、次の修正点まで「要確認」にする。軽量追跡ではAIのチェックを外して局所テンプレート照合を使う。
+
+OpenCV Android は Maven Central の `org.opencv:opencv:4.13.0` をビルド時に取り込む。
+AARのSHA-256は `a8c9b0929d8d6367bb476320a1f36587db2b57ea18d8f7521ce509514903ca04`。
+アプリ起動時のモデル取得は不要で、初回からCPUで推論する。

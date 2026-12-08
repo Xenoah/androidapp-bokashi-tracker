@@ -9,113 +9,269 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.*
+import java.io.OutputStream
 import org.junit.Assert.*
 import org.junit.Test
-import java.io.File
 
 class EditorFlowTest {
-    private val inst=InstrumentationRegistry.getInstrumentation()
-    private val ctx:Context get()=inst.targetContext
-    private val device=UiDevice.getInstance(inst)
-    private val timeout=120_000L
-    private fun await(predicate:()->Boolean) {
-        val end=SystemClock.elapsedRealtime()+timeout*3
-        while(!predicate()) {
-            if(SystemClock.elapsedRealtime()>end) throw AssertionError("画面またはジョブの待機時間を超えました")
+    private val inst = InstrumentationRegistry.getInstrumentation()
+    private val ctx: Context
+        get() = inst.targetContext
+
+    private val device = UiDevice.getInstance(inst)
+    private val timeout = 120_000L
+
+    private fun await(limit: Long = timeout * 3, predicate: () -> Boolean) {
+        val end = SystemClock.elapsedRealtime() + limit
+        while (!predicate()) {
+            if (SystemClock.elapsedRealtime() > end) throw AssertionError("画面またはジョブの待機時間を超えました")
             SystemClock.sleep(250)
         }
     }
+
     private fun launch() {
-        ctx.startActivity(Intent(ctx,MainActivity::class.java).setAction(Intent.ACTION_MAIN)
-            .addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        assertTrue(device.wait(Until.hasObject(By.text("写真・動画を選ぶ")),timeout))
+        ctx.startActivity(
+            Intent(ctx, MainActivity::class.java)
+                .setAction(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
+        assertTrue(device.wait(Until.hasObject(By.text("写真・動画を選ぶ")), timeout))
     }
-    private fun find(label:String):UiObject2 {
-        device.findObject(By.text(label))?.let { return it }
-        val scroll=UiScrollable(UiSelector().scrollable(true))
-        if(scroll.exists()) scroll.scrollTextIntoView(label)
-        return requireNotNull(device.wait(Until.findObject(By.text(label)),timeout)) { label }
+
+    private fun find(label: String): UiObject2 {
+        device.findObject(By.text(label))?.let {
+            return it
+        }
+        val scroll = UiScrollable(UiSelector().scrollable(true))
+        if (scroll.exists()) scroll.scrollTextIntoView(label)
+        return requireNotNull(device.wait(Until.findObject(By.text(label)), timeout)) { label }
     }
-    private fun click(label:String) { find(label).click() }
-    private fun screenshot(name:String) {
-        val dir=File(ctx.getExternalFilesDir(null),"test-screenshots").apply { mkdirs() }
-        assertTrue(device.takeScreenshot(File(dir,"$name.png")))
+
+    private fun click(label: String) {
+        find(label).click()
     }
-    private fun grantNotification() {
-        if(Build.VERSION.SDK_INT>=33) {
-            inst.uiAutomation.grantRuntimePermission(ctx.packageName,android.Manifest.permission.POST_NOTIFICATIONS)
+
+    /** Test APK only. The callers below use bundled, originally generated media. */
+    private fun writeEvidence(name: String, mime: String, write: (OutputStream) -> Unit) {
+        val run = InstrumentationRegistry.getArguments().getString("evidenceRun") ?: return
+        require(run.matches(Regex("[A-Za-z0-9_-]{1,40}")))
+        val resolver = ctx.contentResolver
+        val vals =
+            ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/BokashiTests/$run")
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+        val uri = requireNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, vals))
+        try {
+            requireNotNull(resolver.openOutputStream(uri)).use(write)
+            vals.clear()
+            vals.put(MediaStore.MediaColumns.IS_PENDING, 0)
+            check(resolver.update(uri, vals, null, null) == 1)
+        } catch (e: Throwable) {
+            resolver.delete(uri, null, null)
+            throw e
         }
     }
-    @Test fun samplePhotoDetectEditAndSave() {
-        grantNotification();launch()
+
+    private fun screenshot(name: String) {
+        writeEvidence("$name.png", "image/png") { output ->
+            val bitmap = requireNotNull(inst.uiAutomation.takeScreenshot()) { "画面を取得できませんでした" }
+            try {
+                check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output))
+            } finally {
+                bitmap.recycle()
+            }
+        }
+    }
+
+    private fun grantNotification() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            inst.uiAutomation.grantRuntimePermission(
+                ctx.packageName,
+                android.Manifest.permission.POST_NOTIFICATIONS,
+            )
+        }
+    }
+
+    @Test
+    fun samplePhotoDetectEditAndSave() {
+        grantNotification()
+        launch()
         screenshot("home")
         click("写真サンプル")
         find("全身").click()
         click("自動検出")
-        assertTrue(device.wait(Until.hasObject(By.textContains("顔 2件・全身 2件")),timeout*3))
-        val view=requireNotNull(device.findObject(By.desc("モザイク範囲の編集")))
-        val r=view.visibleBounds
+        assertTrue(device.wait(Until.hasObject(By.textContains("顔 2件・全身 2件")), timeout * 3))
+        val view = requireNotNull(device.findObject(By.desc("モザイク範囲の編集")))
+        val r = view.visibleBounds
         // Add a manual region to the background between the two people.
-        device.swipe(r.centerX()-12,r.centerY()-12,r.centerX()+18,r.centerY()+18,12)
-        assertTrue(device.wait(Until.hasObject(By.text("モザイク 5か所")),timeout))
+        device.swipe(r.centerX() - 12, r.centerY() - 12, r.centerX() + 18, r.centerY() + 18, 12)
+        assertTrue(device.wait(Until.hasObject(By.text("モザイク 5か所")), timeout))
         screenshot("photo")
         click("加工した写真を保存")
-        await { PhotoStore(ctx).state().phase=="done" }
-        val state=PhotoStore(ctx).state()
-        val output=android.net.Uri.parse(state.output)
+        await { PhotoStore(ctx).state().phase == "done" }
+        val state = PhotoStore(ctx).state()
+        val output = android.net.Uri.parse(state.output)
         try {
-            val saved=ctx.contentResolver.openInputStream(output)!!.use { BitmapFactory.decodeStream(it) }
-            assertEquals(900,saved.width);assertEquals(600,saved.height)
+            val saved =
+                ctx.contentResolver.openInputStream(output)!!.use { BitmapFactory.decodeStream(it) }
+            assertEquals(900, saved.width)
+            assertEquals(600, saved.height)
             find("保存した結果を開く")
-        } finally { ctx.contentResolver.delete(output,null,null) }
+        } finally {
+            ctx.contentResolver.delete(output, null, null)
+        }
     }
-    @Test fun sampleVideoContinuesBehindHomeAndProducesPlayableExport() {
-        grantNotification();launch();click("動画サンプル")
-        find("動画を解析する")
+
+    @Test
+    fun sampleVideoContinuesBehindHomeAndProducesPlayableExport() {
+        grantNotification()
+        launch()
+        click("動画サンプル")
+        find("追跡する場所を選ぶ")
         screenshot("track")
-        click("動画を解析する");device.pressHome()
-        await { VideoStore(ctx).state().phase in listOf("ready","error","interrupted") }
-        assertEquals("ready",VideoStore(ctx).state().phase)
-        launch();click("前回の動画編集を開く")
+        click("動画を解析する")
+        await {
+            ctx.getSystemService(android.app.NotificationManager::class.java)
+                .activeNotifications
+                .any {
+                    it.notification.flags and android.app.Notification.FLAG_FOREGROUND_SERVICE != 0
+                }
+        }
+        device.pressHome()
+        await(30 * 60_000L) {
+            VideoStore(ctx).state().phase in listOf("ready", "error", "interrupted")
+        }
+        assertEquals("ready", VideoStore(ctx).state().phase)
+        launch()
+        click("前回の動画編集を開く")
         find("動画を書き出す")
         click("次のコマ ›")
         await { device.hasObject(By.textContains("2 / 36 コマ")) }
+        find("追跡結果を確認")
         screenshot("review")
-        click("動画を書き出す");click("書き出す")
-        val end=SystemClock.elapsedRealtime()+20_000
-        while(SystemClock.elapsedRealtime()<end && !device.hasObject(By.text("動画を処理しています")) && VideoStore(ctx).state().running)
-            SystemClock.sleep(100)
-        if(device.hasObject(By.text("動画を処理しています"))) screenshot("export")
+        click("連続プレビューで確認")
+        find("追跡結果を再生")
+        await { device.hasObject(By.textContains("/ 36 コマ")) }
+        if (device.hasObject(By.text("一時停止"))) click("一時停止")
+        screenshot("playback")
+        click("このコマを修正する")
+        find("追跡結果を確認")
+        click("動画を書き出す")
+        click("書き出す")
+        val end = SystemClock.elapsedRealtime() + 20_000
+        while (
+            SystemClock.elapsedRealtime() < end &&
+                !device.hasObject(By.text("動画を処理しています")) &&
+                VideoStore(ctx).state().running
+        ) SystemClock.sleep(100)
+        if (device.hasObject(By.text("動画を処理しています"))) screenshot("export")
         device.pressHome()
-        await { VideoStore(ctx).state().phase in listOf("done","error","interrupted") }
-        val done=VideoStore(ctx).state()
-        assertEquals(done.message,"done",done.phase)
-        val uri=android.net.Uri.parse(done.output)
+        await { VideoStore(ctx).state().phase in listOf("done", "error", "interrupted") }
+        val done = VideoStore(ctx).state()
+        assertEquals(done.message, "done", done.phase)
+        val uri = android.net.Uri.parse(done.output)
         try {
-            val clip=Clips.inspect(ctx,uri)
-            assertEquals(36,clip.times.size)
-            assertNotNull(Clips.preview(ctx,uri,clip,18))
-        } finally { ctx.contentResolver.delete(uri,null,null) }
-    }
-    @Test fun pickAnImageFromSystemFilesAndEdit() {
-        val display="Bokashi-fixture-${System.currentTimeMillis()}.jpg"
-        val vals=ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME,display);put(MediaStore.Images.Media.MIME_TYPE,"image/jpeg")
-            put(MediaStore.Images.Media.RELATIVE_PATH,"Pictures/BokashiTests");put(MediaStore.Images.Media.IS_PENDING,1)
+            val clip = Clips.inspect(ctx, uri)
+            assertEquals(36, clip.times.size)
+            assertNotNull(Clips.preview(ctx, uri, clip, 18))
+            writeEvidence("camera-export.mp4", "video/mp4") { output ->
+                requireNotNull(ctx.contentResolver.openInputStream(uri)).use { it.copyTo(output) }
+            }
+        } finally {
+            ctx.contentResolver.delete(uri, null, null)
         }
-        val input=ctx.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,vals)!!
+    }
+
+    private fun withPickedSample(isVideo: Boolean, edit: () -> Unit) {
+        val type = if (isVideo) "video/mp4" else "image/jpeg"
+        val sample = if (isVideo) "camera.mp4" else "studio.jpg"
+        val display = "Bokashi-fixture-${System.currentTimeMillis()}-$sample"
+        val collection =
+            if (isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        val vals =
+            ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, display)
+                put(MediaStore.MediaColumns.MIME_TYPE, type)
+                put(
+                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    if (isVideo) "Movies/BokashiTests" else "Pictures/BokashiTests",
+                )
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+        val input = requireNotNull(ctx.contentResolver.insert(collection, vals))
         try {
-            ctx.contentResolver.openOutputStream(input)!!.use { out -> ctx.assets.open("sample/studio.jpg").use { it.copyTo(out) } }
-            vals.clear();vals.put(MediaStore.Images.Media.IS_PENDING,0)
-            ctx.contentResolver.update(input,vals,null,null)
-            launch();click("写真・動画を選ぶ")
-            val target=device.wait(Until.findObject(By.text(display)),timeout)
-                ?: device.wait(Until.findObject(By.descContains(display)),10_000)
+            ctx.contentResolver.openOutputStream(input)!!.use { out ->
+                ctx.assets.open("sample/$sample").use { it.copyTo(out) }
+            }
+            vals.clear()
+            vals.put(MediaStore.MediaColumns.IS_PENDING, 0)
+            ctx.contentResolver.update(input, vals, null, null)
+            launch()
+            click("写真・動画を選ぶ")
+            val target =
+                device.wait(Until.findObject(By.text(display)), timeout)
+                    ?: device.wait(Until.findObject(By.descContains(display)), 10_000)
             requireNotNull(target) { "システムのファイル選択に試験素材が見つかりません" }.click()
-            assertTrue(device.wait(Until.hasObject(By.text("隠す場所を選ぶ")),timeout))
-            val rect=device.findObject(By.desc("モザイク範囲の編集")).visibleBounds
-            device.click(rect.centerX(),rect.centerY())
-            assertTrue(device.wait(Until.hasObject(By.text("モザイク 1か所")),timeout))
-        } finally { ctx.contentResolver.delete(input,null,null) }
+            edit()
+        } finally {
+            ctx.contentResolver.delete(input, null, null)
+        }
+    }
+
+    @Test
+    fun pickAnImageFromSystemFilesAndEdit() =
+        withPickedSample(false) {
+            find("隠す場所を選ぶ")
+            val rect = device.findObject(By.desc("モザイク範囲の編集")).visibleBounds
+            device.click(rect.centerX(), rect.centerY())
+            assertTrue(device.wait(Until.hasObject(By.text("モザイク 1か所")), timeout))
+        }
+
+    @Test
+    fun pickAVideoAddTwoAnchorsCancelAndRetry() {
+        grantNotification()
+        withPickedSample(true) {
+            val store = VideoStore(ctx)
+            find("追跡する場所を選ぶ")
+            click("顔を検出")
+            click("手動枠の追跡にAIを使う")
+            fun selectCamera(offset: Int) {
+                find("追跡する場所を選ぶ")
+                val r = device.findObject(By.desc("動画のモザイク範囲")).visibleBounds
+                val scale = minOf(r.width() / 480f, r.height() / 320f)
+                val x = r.centerX() - 240 * scale
+                val y = r.centerY() - 160 * scale
+                device.swipe(
+                    (x + (43 + offset) * scale).toInt(),
+                    (y + 107 * scale).toInt(),
+                    (x + (168 + offset) * scale).toInt(),
+                    (y + 194 * scale).toInt(),
+                    15,
+                )
+            }
+            selectCamera(0)
+            await { store.project()?.anchors?.containsKey(0) == true }
+            click("次のコマ ›")
+            await { device.hasObject(By.textContains("2 / 36 コマ")) }
+            selectCamera(6)
+            await { store.project()?.anchors?.containsKey(1) == true }
+            click("動画を解析する")
+            find("処理をキャンセル")
+            click("処理をキャンセル")
+            await { store.state().phase == "cancelled" }
+            assertEquals(setOf(0, 1), store.project()?.anchors?.keys)
+            click("動画を解析する")
+            device.pressHome()
+            await { store.state().phase in listOf("ready", "error", "interrupted") }
+            assertEquals("ready", store.state().phase)
+            val plan = requireNotNull(store.plan(requireNotNull(store.project())))
+            assertEquals(36, plan.frames.size)
+            assertTrue(plan.frames[1].boxes.isNotEmpty())
+        }
     }
 }

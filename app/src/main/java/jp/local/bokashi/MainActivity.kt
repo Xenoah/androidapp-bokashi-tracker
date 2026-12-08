@@ -1,20 +1,13 @@
 package jp.local.bokashi
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
-import android.view.Gravity
-import android.view.View
 import android.view.WindowManager
 import android.widget.*
 import java.util.concurrent.Executors
-import kotlin.math.roundToInt
 
 class MainActivity : StudioActivity() {
     private val work = Executors.newSingleThreadExecutor()
@@ -35,266 +28,485 @@ class MainActivity : StudioActivity() {
     private var busy = false
     private var status = ""
     private val jobs by lazy { PhotoStore(this) }
-    private val handler=android.os.Handler(android.os.Looper.getMainLooper())
-    private var photoJobId:String?=null
-    private var permissionExport=false
-    private val observeJob=object:Runnable {
-        override fun run() {
-            if(photoJobId!=null && photo!=null) {
-                val state=jobs.state()
-                status=state.message
-                if(state.running) { busy=true;updateActions() }
-                else {
-                    busy=false;photoJobId=null
-                    if(state.output.isNotEmpty()) lastOutput=Uri.parse(state.output)
-                    editor()
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var photoJobId: String? = null
+    private var permissionExport = false
+    private val observeJob =
+        object : Runnable {
+            override fun run() {
+                if (photoJobId != null && photo != null) {
+                    val state = jobs.state()
+                    status = state.message
+                    if (state.running) {
+                        busy = true
+                        updateActions()
+                    } else {
+                        busy = false
+                        photoJobId = null
+                        if (state.output.isNotEmpty()) lastOutput = Uri.parse(state.output)
+                        editor()
+                    }
                 }
+                handler.postDelayed(this, 400)
             }
-            handler.postDelayed(this,400)
         }
-    }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        val previous=jobs.state()
+        val previous = jobs.state()
         jobs.recover()
-        if (state!=null) {
-            photoJobId=state.getString("photoJobId")
-            permissionExport=state.getBoolean("permissionExport")
-            uri=state.getString("uri")?.let(Uri::parse)
-            sample=state.getBoolean("sample")
-            boxes=state.getFloatArray("boxes").orEmptyList().chunked(4).map { Box(it[0],it[1],it[2],it[3]) }
-            kinds=state.getStringArrayList("kinds") ?: boxes.map { "manual" }
-            wantFaces=state.getBoolean("faces",true)
-            wantPeople=state.getBoolean("people",false)
-            strength=state.getInt("strength",5)
-            lastOutput=state.getString("output")?.let(Uri::parse)
+        if (state != null) {
+            photoJobId = state.getString("photoJobId")
+            permissionExport = state.getBoolean("permissionExport")
+            uri = state.getString("uri")?.let(Uri::parse)
+            sample = state.getBoolean("sample")
+            boxes =
+                state.getFloatArray("boxes").orEmptyList().chunked(4).map {
+                    Box(it[0], it[1], it[2], it[3])
+                }
+            kinds = state.getStringArrayList("kinds") ?: boxes.map { "manual" }
+            wantFaces = state.getBoolean("faces", true)
+            wantPeople = state.getBoolean("people", false)
+            strength = state.getInt("strength", 5)
+            lastOutput = state.getString("output")?.let(Uri::parse)
         }
-        if(state==null && (intent.getBooleanExtra("restore_photo",false) || previous.running)) restoreRequest()
+        if (state == null && (intent.getBooleanExtra("restore_photo", false) || previous.running))
+            restoreRequest()
         home()
-        if(uri!=null || sample) load()
+        if (uri != null || sample) load()
     }
+
     private fun restoreRequest() {
-        val r=jobs.request() ?: return
-        uri=r.uri;sample=r.uri==null;boxes=r.boxes;kinds=boxes.map { "manual" };strength=r.strength
-        photoJobId=r.id
+        val r = jobs.request() ?: return
+        uri = r.uri
+        sample = r.uri == null
+        boxes = r.boxes
+        kinds = boxes.map { "manual" }
+        strength = r.strength
+        photoJobId = r.id
     }
-    override fun onNewIntent(intent:Intent) {
+
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if(intent.getBooleanExtra("restore_photo",false) && !busy) {
-            restoreRequest();load()
+        if (intent.getBooleanExtra("restore_photo", false) && !busy) {
+            restoreRequest()
+            load()
         }
     }
+
     private fun FloatArray?.orEmptyList() = this?.asList() ?: emptyList()
+
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
-        out.putString("photoJobId",photoJobId);out.putBoolean("permissionExport",permissionExport)
-        out.putString("uri",uri?.toString());out.putBoolean("sample",sample)
-        out.putFloatArray("boxes",boxes.flatMap { listOf(it.left,it.top,it.right,it.bottom) }.toFloatArray())
-        out.putStringArrayList("kinds",ArrayList(kinds))
-        out.putBoolean("faces",wantFaces);out.putBoolean("people",wantPeople)
-        out.putInt("strength",strength);out.putString("output",lastOutput?.toString())
+        out.putString("photoJobId", photoJobId)
+        out.putBoolean("permissionExport", permissionExport)
+        out.putString("uri", uri?.toString())
+        out.putBoolean("sample", sample)
+        out.putFloatArray(
+            "boxes",
+            boxes.flatMap { listOf(it.left, it.top, it.right, it.bottom) }.toFloatArray(),
+        )
+        out.putStringArrayList("kinds", ArrayList(kinds))
+        out.putBoolean("faces", wantFaces)
+        out.putBoolean("people", wantPeople)
+        out.putInt("strength", strength)
+        out.putString("output", lastOutput?.toString())
     }
-    private fun base(title:String) {
-        canvas?.dispose();canvas=null;save=null;remove=null;subtitle=null
+
+    private fun base(title: String) {
+        canvas?.dispose()
+        canvas = null
+        save = null
+        remove = null
+        subtitle = null
         page(title)
     }
+
     private fun home() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         base("素材選択")
-        add(text("写真と動画にモザイクを",30,ink,true),top=26)
-        add(text("顔・全身を検出したり、隠したいものを指で囲んだりできます。",15,muted),top=8)
-        val artwork=ImageView(this).apply {
-            setImageBitmap(Pictures.sample());scaleType=ImageView.ScaleType.CENTER_CROP
-            background=backdrop(ink,18);clipToOutline=true
-            contentDescription="サンプル画像のカメラ"
-            setOnClickListener { if(!busy) openSample() }
-        }
-        add(artwork,208,22)
-        add(button("写真・動画を選ぶ",true) { pick() },52,22)
-        val examples=row()
-        examples.addView(button("写真サンプル") { openSample() },LinearLayout.LayoutParams(0,dp(48),1f))
-        examples.addView(button("動画サンプル") { openVideo(null,true) },LinearLayout.LayoutParams(0,dp(48),1f).apply { leftMargin=dp(8) })
-        add(examples,top=10)
-        if(VideoStore(this).project()!=null) add(button("前回の動画編集を開く") { openVideo(null,false) },48,10)
-        subtitle=text(status.ifEmpty { "素材と編集内容は端末内で処理します。" },14,muted)
-        add(subtitle!!,top=20)
+        add(text("写真と動画にモザイクを", 30, ink, true), top = 26)
+        add(text("顔・全身を検出したり、隠したいものを指で囲んだりできます。", 15, muted), top = 8)
+        val artwork =
+            ImageView(this).apply {
+                setImageBitmap(Pictures.sample())
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                background = backdrop(ink, 18)
+                clipToOutline = true
+                contentDescription = "サンプル画像のカメラ"
+                setOnClickListener { if (!busy) openSample() }
+            }
+        add(artwork, 208, 22)
+        add(button("写真・動画を選ぶ", true) { pick() }, 52, 22)
+        val examples = row()
+        examples.addView(
+            button("写真サンプル") { openSample() },
+            LinearLayout.LayoutParams(0, dp(48), 1f),
+        )
+        examples.addView(
+            button("動画サンプル") { openVideo(null, true) },
+            LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(8) },
+        )
+        add(examples, top = 10)
+        if (VideoStore(this).project() != null)
+            add(button("前回の動画編集を開く") { openVideo(null, false) }, 48, 10)
+        subtitle = text(status.ifEmpty { "素材と編集内容は端末内で処理します。" }, 14, muted)
+        add(subtitle!!, top = 20)
     }
+
     private fun pick() {
-        if(busy) return
-        val i=Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE);type="*/*";putExtra(Intent.EXTRA_MIME_TYPES,arrayOf("image/*","video/*"));putExtra(Intent.EXTRA_LOCAL_ONLY,true)
-        }
-        startActivityForResult(i,10)
+        if (busy) return
+        val i =
+            Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+                putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*"))
+                putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+            }
+        startActivityForResult(i, 10)
     }
-    private fun openVideo(input:Uri?,demo:Boolean) {
-        if(busy) return
-        startActivity(Intent(this,VideoActivity::class.java).apply { data=input;putExtra("demo",demo) })
+
+    private fun openVideo(input: Uri?, demo: Boolean) {
+        if (busy) return
+        startActivity(
+            Intent(this, VideoActivity::class.java).apply {
+                data = input
+                putExtra("demo", demo)
+            }
+        )
     }
+
     override fun onResume() {
         super.onResume()
-        if(photo==null && !busy) home()
+        if (photo == null && !busy) home()
         handler.post(observeJob)
     }
-    override fun onPause() { handler.removeCallbacks(observeJob);super.onPause() }
+
+    override fun onPause() {
+        handler.removeCallbacks(observeJob)
+        super.onPause()
+    }
+
     private fun openSample() {
-        if(busy) return
-        sample=true;uri=null;boxes=emptyList();kinds=emptyList();selection=-1;lastOutput=null;status="";load()
+        if (busy) return
+        sample = true
+        uri = null
+        boxes = emptyList()
+        kinds = emptyList()
+        selection = -1
+        lastOutput = null
+        status = ""
+        load()
     }
+
     @Deprecated("Platform document picker")
-    override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
-        super.onActivityResult(requestCode,resultCode,data)
-        if(requestCode!=10 || resultCode!=RESULT_OK) return
-        val next=data?.data ?: return
-        runCatching { contentResolver.takePersistableUriPermission(next,Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-        if(contentResolver.getType(next)?.startsWith("video/")==true) { openVideo(next,false);return }
-        uri=next;sample=false;boxes=emptyList();kinds=emptyList();selection=-1;lastOutput=null;status="";load()
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != 10 || resultCode != RESULT_OK) return
+        val next = data?.data ?: return
+        runCatching {
+            contentResolver.takePersistableUriPermission(
+                next,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
+        }
+        if (contentResolver.getType(next)?.startsWith("video/") == true) {
+            openVideo(next, false)
+            return
+        }
+        uri = next
+        sample = false
+        boxes = emptyList()
+        kinds = emptyList()
+        selection = -1
+        lastOutput = null
+        status = ""
+        load()
     }
+
     private fun load() {
-        busy=true;subtitle?.text="写真を読み込んでいます…"
-        val input=uri
+        busy = true
+        subtitle?.text = "写真を読み込んでいます…"
+        val input = uri
         work.execute {
-            val result=runCatching { if(input==null) Pictures.peopleSample(this) else Pictures.decode(this,input,true) }
+            val result = runCatching {
+                if (input == null) Pictures.peopleSample(this)
+                else Pictures.decode(this, input, true)
+            }
             runOnUiThread {
-                if(isDestroyed) return@runOnUiThread
-                busy=false
-                result.onSuccess { photo=it;busy=photoJobId!=null && jobs.state().running;editor() }.onFailure { clear();report(it) }
+                if (isDestroyed) return@runOnUiThread
+                busy = false
+                result
+                    .onSuccess {
+                        photo = it
+                        busy = photoJobId != null && jobs.state().running
+                        editor()
+                    }
+                    .onFailure {
+                        clear()
+                        report(it)
+                    }
             }
         }
     }
+
     private fun editor() {
         if (sample) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         base("写真の編集")
-        add(text("隠す場所を選ぶ",25,ink,true),top=14)
-        add(text("ドラッグで枠を追加。枠内で移動、右下の点で大きさを調整。",14,muted),top=7)
-        canvas=MaskCanvas(this).also { view ->
-            view.contentDescription="モザイク範囲の編集";view.background=backdrop(ink,14);view.clipToOutline=true
-            view.source=photo;view.strength=strength;view.boxes=boxes;view.selected=selection;view.editable=!busy
-            view.onEdit={ next,index ->
-                kinds=next.mapIndexed { i,b -> if(boxes.getOrNull(i)==b) kinds.getOrElse(i) { "manual" } else "manual" }
-                boxes=next;selection=index
-                if(view.boxes!=next) view.boxes=next
-                view.selected=index;status="";updateActions()
-            }
-        }
-        add(canvas!!,250,12)
-        val detection=row()
-        fun option(label:String,initial:Boolean,onChange:(Boolean)->Unit)=CheckBox(this).apply {
-            text=label;isChecked=initial;setTextColor(ink);minHeight=dp(48)
-            setOnCheckedChangeListener { _,checked -> onChange(checked) }
-        }
-        detection.addView(option("顔",wantFaces){wantFaces=it})
-        detection.addView(option("全身",wantPeople){wantPeople=it})
-        detection.addView(button("自動検出") { autoDetect() },LinearLayout.LayoutParams(0,dp(48),1f))
-        add(detection,top=8)
-        val controls=row()
-        val label=text("モザイクの強さ  $strength",15,ink,true)
-        controls.addView(label,LinearLayout.LayoutParams(0,-2,1f))
-        remove=button("枠を削除") {
-            if(selection in boxes.indices) {
-                kinds=kinds.filterIndexed { i,_->i!=selection }
-                boxes=boxes.filterIndexed { i,_->i!=selection };selection=-1
-                canvas?.boxes=boxes;canvas?.selected=-1;updateActions()
-            }
-        }
-        controls.addView(remove,LinearLayout.LayoutParams(dp(92),dp(48)))
-        add(controls,top=10)
-        val slider=SeekBar(this).apply {
-            min=1;max=10;progress=strength;contentDescription="モザイクの強さ"
-            setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener {
-                override fun onStartTrackingTouch(s:SeekBar) {}
-                override fun onStopTrackingTouch(s:SeekBar) {}
-                override fun onProgressChanged(s:SeekBar,p:Int,user:Boolean) {
-                    strength=p;label.text="モザイクの強さ  $p";canvas?.strength=p
+        add(text("隠す場所を選ぶ", 25, ink, true), top = 14)
+        add(text("ドラッグで枠を追加。枠内で移動、右下の点で大きさを調整。", 14, muted), top = 7)
+        canvas =
+            MaskCanvas(this).also { view ->
+                view.contentDescription = "モザイク範囲の編集"
+                view.background = backdrop(ink, 14)
+                view.clipToOutline = true
+                view.source = photo
+                view.strength = strength
+                view.boxes = boxes
+                view.selected = selection
+                view.editable = !busy
+                view.onEdit = { next, index ->
+                    kinds =
+                        next.mapIndexed { i, b ->
+                            if (boxes.getOrNull(i) == b) kinds.getOrElse(i) { "manual" }
+                            else "manual"
+                        }
+                    boxes = next
+                    selection = index
+                    if (view.boxes != next) view.boxes = next
+                    view.selected = index
+                    status = ""
+                    updateActions()
                 }
-            })
-        }
-        add(slider,44)
-        subtitle=text("",14,muted);add(subtitle!!,top=2)
-        save=button("加工した写真を保存",true) { export() };add(save!!,50,12)
-        if(photoJobId!=null && jobs.state().running) {
-            add(button("書き出しをキャンセル") { MediaJob.interrupt() },48,8)
+            }
+        add(canvas!!, 250, 12)
+        val detection = row()
+        fun option(label: String, initial: Boolean, onChange: (Boolean) -> Unit) =
+            CheckBox(this).apply {
+                text = label
+                isChecked = initial
+                setTextColor(ink)
+                minHeight = dp(48)
+                setOnCheckedChangeListener { _, checked -> onChange(checked) }
+            }
+        detection.addView(option("顔", wantFaces) { wantFaces = it })
+        detection.addView(option("全身", wantPeople) { wantPeople = it })
+        detection.addView(button("自動検出") { autoDetect() }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        add(detection, top = 8)
+        val controls = row()
+        val label = text("モザイクの強さ  $strength", 15, ink, true)
+        controls.addView(label, LinearLayout.LayoutParams(0, -2, 1f))
+        remove =
+            button("枠を削除") {
+                if (selection in boxes.indices) {
+                    kinds = kinds.filterIndexed { i, _ -> i != selection }
+                    boxes = boxes.filterIndexed { i, _ -> i != selection }
+                    selection = -1
+                    canvas?.boxes = boxes
+                    canvas?.selected = -1
+                    updateActions()
+                }
+            }
+        controls.addView(remove, LinearLayout.LayoutParams(dp(92), dp(48)))
+        add(controls, top = 10)
+        val slider =
+            SeekBar(this).apply {
+                min = 1
+                max = 10
+                progress = strength
+                contentDescription = "モザイクの強さ"
+                setOnSeekBarChangeListener(
+                    object : SeekBar.OnSeekBarChangeListener {
+                        override fun onStartTrackingTouch(s: SeekBar) {}
+
+                        override fun onStopTrackingTouch(s: SeekBar) {}
+
+                        override fun onProgressChanged(s: SeekBar, p: Int, user: Boolean) {
+                            strength = p
+                            label.text = "モザイクの強さ  $p"
+                            canvas?.strength = p
+                        }
+                    }
+                )
+            }
+        add(slider, 44)
+        subtitle = text("", 14, muted)
+        add(subtitle!!, top = 2)
+        save = button("加工した写真を保存", true) { export() }
+        add(save!!, 50, 12)
+        if (photoJobId != null && jobs.state().running) {
+            add(button("書き出しをキャンセル") { MediaJob.interrupt() }, 48, 8)
         }
         lastOutput?.let { saved ->
-            add(button("保存した結果を開く") {
-                runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(saved,"image/png").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
-                    .onFailure { report(it) }
-            },48,8)
+            add(
+                button("保存した結果を開く") {
+                    runCatching {
+                            startActivity(
+                                Intent(Intent.ACTION_VIEW)
+                                    .setDataAndType(saved, "image/png")
+                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            )
+                        }
+                        .onFailure { report(it) }
+                },
+                48,
+                8,
+            )
         }
-        add(button("別の素材を選ぶ") { leave() },48,8)
+        add(button("別の素材を選ぶ") { leave() }, 48, 8)
         updateActions()
     }
+
     private fun autoDetect() {
-        if(busy) return
-        if(!wantFaces && !wantPeople) { status="顔か全身を選んでください。";updateActions();return }
-        val frame=photo ?: return
-        val f=wantFaces;val p=wantPeople
-        busy=true;canvas?.editable=false;status="端末内で検出しています…";updateActions()
+        if (busy) return
+        if (!wantFaces && !wantPeople) {
+            status = "顔か全身を選んでください。"
+            updateActions()
+            return
+        }
+        val frame = photo ?: return
+        val f = wantFaces
+        val p = wantPeople
+        busy = true
+        canvas?.editable = false
+        status = "端末内で検出しています…"
+        updateActions()
         work.execute {
-            val result=runCatching { Detectors.get(this).detect(frame,f,p) }
+            val result = runCatching { Detectors.get(this).detect(frame, f, p) }
             runOnUiThread {
-                if(isDestroyed) return@runOnUiThread
-                busy=false;canvas?.editable=true
-                result.onSuccess { candidates ->
-                    val manual=boxes.filterIndexed { i,_ -> kinds.getOrNull(i)=="manual" }
-                    boxes=manual+candidates.map { it.box }
-                    kinds=manual.map { "manual" }+candidates.map { it.kind }
-                    selection=-1;canvas?.selected=-1;canvas?.boxes=boxes
-                    val nf=candidates.count { it.kind=="face" }
-                    val np=candidates.count { it.kind=="person" }
-                    status="検出　顔 ${nf}件・全身 ${np}件。隠す場所を確認してください。"
-                    updateActions()
-                }.onFailure { status="検出に失敗しました。";updateActions();report(it) }
+                if (isDestroyed) return@runOnUiThread
+                busy = false
+                canvas?.editable = true
+                result
+                    .onSuccess { candidates ->
+                        val manual = boxes.filterIndexed { i, _ -> kinds.getOrNull(i) == "manual" }
+                        boxes = manual + candidates.map { it.box }
+                        kinds = manual.map { "manual" } + candidates.map { it.kind }
+                        selection = -1
+                        canvas?.selected = -1
+                        canvas?.boxes = boxes
+                        val nf = candidates.count { it.kind == "face" }
+                        val np = candidates.count { it.kind == "person" }
+                        status = "検出　顔 ${nf}件・全身 ${np}件。隠す場所を確認してください。"
+                        updateActions()
+                    }
+                    .onFailure {
+                        status = "検出に失敗しました。"
+                        updateActions()
+                        report(it)
+                    }
             }
         }
     }
+
     private fun updateActions() {
-        canvas?.editable=!busy
-        save?.isEnabled=!busy && boxes.isNotEmpty()
-        save?.alpha=if(save?.isEnabled==true) 1f else .48f
-        remove?.isEnabled=selection in boxes.indices && !busy
-        remove?.alpha=if(remove?.isEnabled==true) 1f else .48f
-        subtitle?.text=status.ifEmpty { if(boxes.isEmpty()) "プレビューをタップするか、対象を囲んでください。" else "モザイク ${boxes.size}か所" }
+        canvas?.editable = !busy
+        save?.isEnabled = !busy && boxes.isNotEmpty()
+        save?.alpha = if (save?.isEnabled == true) 1f else .48f
+        remove?.isEnabled = selection in boxes.indices && !busy
+        remove?.alpha = if (remove?.isEnabled == true) 1f else .48f
+        subtitle?.text =
+            status.ifEmpty {
+                if (boxes.isEmpty()) "プレビューをタップするか、対象を囲んでください。" else "モザイク ${boxes.size}か所"
+            }
     }
+
     private fun export() {
-        if(busy || boxes.isEmpty()) return
-        if(MediaJob.active) { status="ほかの素材を処理しています。完了後に保存してください。";updateActions();return }
-        if(android.os.Build.VERSION.SDK_INT>=33 &&
-            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED &&
-            !getPreferences(MODE_PRIVATE).getBoolean("asked",false)) {
-            getPreferences(MODE_PRIVATE).edit().putBoolean("asked",true).apply()
-            permissionExport=true
-            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),43)
+        if (busy || boxes.isEmpty()) return
+        if (MediaJob.active) {
+            status = "ほかの素材を処理しています。完了後に保存してください。"
+            updateActions()
+            return
+        }
+        if (
+            android.os.Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                    android.content.pm.PackageManager.PERMISSION_GRANTED &&
+                !getPreferences(MODE_PRIVATE).getBoolean("asked", false)
+        ) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("asked", true).apply()
+            permissionExport = true
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 43)
             return
         }
         runCatching {
-            photoJobId=jobs.prepare(uri,boxes,strength)
-            MediaJob.start(this,"photo")
-            busy=true;status="書き出し中…";editor()
-        }.onFailure { photoJobId=null;busy=false;updateActions();report(it) }
+                photoJobId = jobs.prepare(uri, boxes, strength)
+                MediaJob.start(this, "photo")
+                busy = true
+                status = "書き出し中…"
+                editor()
+            }
+            .onFailure {
+                photoJobId = null
+                busy = false
+                updateActions()
+                report(it)
+            }
     }
-    override fun onRequestPermissionsResult(requestCode:Int,perms:Array<out String>,results:IntArray) {
-        super.onRequestPermissionsResult(requestCode,perms,results)
-        if(requestCode==43 && permissionExport) { permissionExport=false;export() }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        perms: Array<out String>,
+        results: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, perms, results)
+        if (requestCode == 43 && permissionExport) {
+            permissionExport = false
+            export()
+        }
     }
-    private fun report(error:Throwable) {
-        AlertDialog.Builder(this).setTitle("処理できませんでした").setMessage(error.localizedMessage ?: "素材を確認して、もう一度お試しください。")
-            .setPositiveButton("閉じる",null).show()
+
+    private fun report(error: Throwable) {
+        AlertDialog.Builder(this)
+            .setTitle("処理できませんでした")
+            .setMessage(error.localizedMessage ?: "素材を確認して、もう一度お試しください。")
+            .setPositiveButton("閉じる", null)
+            .show()
     }
+
     private fun clear() {
-        uri?.let { runCatching { contentResolver.releasePersistableUriPermission(it,Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
+        uri?.let {
+            runCatching {
+                contentResolver.releasePersistableUriPermission(
+                    it,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            }
+        }
         jobs.prefs.edit().remove("request").apply()
-        uri=null;sample=false;boxes=emptyList();kinds=emptyList();selection=-1;photo=null;lastOutput=null;status="";home()
+        uri = null
+        sample = false
+        boxes = emptyList()
+        kinds = emptyList()
+        selection = -1
+        photo = null
+        lastOutput = null
+        status = ""
+        home()
     }
+
     private fun leave() {
-        if(busy) return
-        if(boxes.isEmpty()) clear() else AlertDialog.Builder(this).setTitle("編集を閉じますか？")
-            .setMessage("この素材の編集枠を消して、素材選択に戻ります。").setNegativeButton("編集に戻る",null)
-            .setPositiveButton("閉じる") { _,_->clear() }.show()
+        if (busy) return
+        if (boxes.isEmpty()) clear()
+        else
+            AlertDialog.Builder(this)
+                .setTitle("編集を閉じますか？")
+                .setMessage("この素材の編集枠を消して、素材選択に戻ります。")
+                .setNegativeButton("編集に戻る", null)
+                .setPositiveButton("閉じる") { _, _ -> clear() }
+                .show()
     }
+
     @Deprecated("Platform back")
-    override fun onBackPressed() { if(photo!=null) leave() else super.onBackPressed() }
-    override fun onDestroy() { canvas?.dispose();work.shutdown();super.onDestroy() }
+    override fun onBackPressed() {
+        if (photo != null) leave() else super.onBackPressed()
+    }
+
+    override fun onDestroy() {
+        canvas?.dispose()
+        work.shutdown()
+        super.onDestroy()
+    }
 }

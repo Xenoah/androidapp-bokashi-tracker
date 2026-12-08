@@ -11,106 +11,211 @@ import java.util.concurrent.CancellationException
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
-class MediaJob:Service() {
+class MediaJob : Service() {
     companion object {
-        private const val CHANNEL="local_processing"
-        private const val ID=71
-        @Volatile var active=false
-            private set
-        private val cancel=AtomicBoolean()
-        fun start(ctx:Context,phase:String) {
+        private const val CHANNEL = "local_processing"
+        private const val ID = 71
+        @Volatile private var activePhase: String? = null
+        val active
+            get() = activePhase != null
+
+        val videoActive
+            get() = activePhase == "analysis" || activePhase == "export"
+
+        private val cancel = AtomicBoolean()
+
+        @Synchronized
+        fun start(ctx: Context, phase: String) {
             check(!active) { "ほかの素材を処理しています。処理が終わってから実行してください。" }
-            require(phase in listOf("analysis","export","photo"))
-            active=true;cancel.set(false)
-            val store=if(phase=="photo") PhotoStore(ctx) else VideoStore(ctx)
-            store.state(JobState("queued","開始しています…"))
-            try { ctx.startForegroundService(Intent(ctx,MediaJob::class.java).setAction(phase)) }
-            catch(e:Exception) { active=false;store.state(JobState("error","処理を開始できませんでした。"));throw e }
+            require(phase in listOf("analysis", "export", "photo"))
+            activePhase = phase
+            cancel.set(false)
+            val store = if (phase == "photo") PhotoStore(ctx) else VideoStore(ctx)
+            store.state(JobState("queued", "開始しています…"))
+            try {
+                ctx.startForegroundService(Intent(ctx, MediaJob::class.java).setAction(phase))
+            } catch (e: Exception) {
+                activePhase = null
+                store.state(JobState("error", "処理を開始できませんでした。"))
+                throw e
+            }
         }
-        fun interrupt() { cancel.set(true) }
+
+        fun interrupt() {
+            cancel.set(true)
+        }
     }
-    private val worker=Executors.newSingleThreadExecutor()
-    private lateinit var store:JobStorage
-    private var isPhoto=false
-    private var timedOut=false
-    private var working=false
+
+    private val worker = Executors.newSingleThreadExecutor()
+    private lateinit var store: JobStorage
+    private var isPhoto = false
+    private var timedOut = false
+    private var working = false
     private val manager by lazy { getSystemService(NotificationManager::class.java) }
-    private fun notification(s:JobState,ongoing:Boolean):Notification {
-        val open=PendingIntent.getActivity(this,0,Intent(this,if(isPhoto) MainActivity::class.java else VideoActivity::class.java).putExtra("restore_photo",isPhoto)
-            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        return Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_app).setContentTitle("ぼかし手帖")
-            .setContentIntent(open).setContentText(s.message).setOnlyAlertOnce(true).setOngoing(ongoing)
+
+    private fun notification(s: JobState, ongoing: Boolean): Notification {
+        val open =
+            PendingIntent.getActivity(
+                this,
+                0,
+                Intent(this, if (isPhoto) MainActivity::class.java else VideoActivity::class.java)
+                    .putExtra("restore_photo", isPhoto)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+        return Notification.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_app)
+            .setContentTitle("ぼかし手帖")
+            .setContentIntent(open)
+            .setContentText(s.message)
+            .setOnlyAlertOnce(true)
+            .setOngoing(ongoing)
             .apply {
-                if(ongoing) {
-                    setProgress(100,s.percent,s.phase=="queued")
-                    val stop=PendingIntent.getService(this@MediaJob,1,Intent(this@MediaJob,MediaJob::class.java).setAction("cancel"),PendingIntent.FLAG_IMMUTABLE)
-                    addAction(Notification.Action.Builder(null,"キャンセル",stop).build())
+                if (ongoing) {
+                    setProgress(100, s.percent, s.phase == "queued")
+                    val stop =
+                        PendingIntent.getService(
+                            this@MediaJob,
+                            1,
+                            Intent(this@MediaJob, MediaJob::class.java).setAction("cancel"),
+                            PendingIntent.FLAG_IMMUTABLE,
+                        )
+                    addAction(Notification.Action.Builder(null, "キャンセル", stop).build())
                 } else setAutoCancel(true)
-            }.build()
+            }
+            .build()
     }
-    override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
-        val mode=intent?.action
-        if(mode=="cancel") { interrupt();if(!working) stopSelf();return START_NOT_STICKY }
-        if(working) return START_NOT_STICKY
-        if(mode!="analysis" && mode!="export" && mode!="photo") { stopSelf();return START_NOT_STICKY }
-        isPhoto=mode=="photo"
-        store=if(isPhoto) PhotoStore(this) else VideoStore(this)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL,"解析と書き出し",NotificationManager.IMPORTANCE_LOW))
-        try {
-            val type=if(Build.VERSION.SDK_INT>=35) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            startForeground(ID,notification(store.state(),true),type)
-        } catch(e:Exception) {
-            active=false;store.state(JobState("error","バックグラウンド処理を開始できませんでした。画面を開いて再実行してください。"))
-            stopSelf();return START_NOT_STICKY
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val mode = intent?.action
+        if (mode == "cancel") {
+            interrupt()
+            if (!working) stopSelf()
+            return START_NOT_STICKY
         }
-        active=true;working=true
+        if (working) return START_NOT_STICKY
+        if (mode != "analysis" && mode != "export" && mode != "photo") {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        isPhoto = mode == "photo"
+        store = if (isPhoto) PhotoStore(this) else VideoStore(this)
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL, "解析と書き出し", NotificationManager.IMPORTANCE_LOW)
+        )
+        try {
+            val type =
+                if (Build.VERSION.SDK_INT >= 35)
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
+                else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+            startForeground(ID, notification(store.state(), true), type)
+        } catch (e: Exception) {
+            activePhase = null
+            store.state(JobState("error", "バックグラウンド処理を開始できませんでした。画面を開いて再実行してください。"))
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        activePhase = mode
+        working = true
         worker.execute {
-            val result=try {
-                val label=when(mode) { "photo"->"写真を書き出し中";"analysis"->"動画を解析中";else->"動画を書き出し中" }
-                store.state(JobState(mode,label))
-                var last=0L
-                val check={ if(cancel.get()) throw CancellationException() }
-                val progress:Progress={ n,total ->
-                    val now=SystemClock.elapsedRealtime()
-                    if(now-last>400 || n==total) {
-                        last=now
-                        val s=JobState(mode,if(isPhoto) "$label　${n*100/total}%" else "$label　$n / ${total}フレーム",n*100/total)
-                        store.state(s);manager.notify(ID,notification(s,true))
+            val result =
+                try {
+                    val label =
+                        when (mode) {
+                            "photo" -> "写真を書き出し中"
+                            "analysis" -> "動画を解析中"
+                            else -> "動画を書き出し中"
+                        }
+                    store.state(JobState(mode, label))
+                    var last = 0L
+                    val check = { if (cancel.get()) throw CancellationException() }
+                    val progress: Progress = { n, total ->
+                        val now = SystemClock.elapsedRealtime()
+                        if (now - last > 400 || n == total) {
+                            last = now
+                            val s =
+                                JobState(
+                                    mode,
+                                    if (isPhoto) "$label　${n*100/total}%"
+                                    else "$label　$n / ${total}フレーム",
+                                    n * 100 / total,
+                                )
+                            store.state(s)
+                            manager.notify(ID, notification(s, true))
+                        }
                     }
-                }
-                if(isPhoto) {
-                    val output=(store as PhotoStore).export(check,progress)
-                    JobState("done","「Pictures/Bokashi」に写真を保存しました。",100,output.toString())
-                } else {
-                    val video=store as VideoStore
-                    val p=requireNotNull(video.project())
-                    val info=Clips.inspect(this,p.uri)
-                    if(mode=="analysis") {
-                        val plan=MovieCodec.analyze(this,p.uri,info,p.anchors,p.faces,p.people,check,progress)
-                        check();video.writePlan(p,plan)
-                        JobState("ready","解析完了。要確認 ${plan.ranges.size}区間。",100)
+                    if (isPhoto) {
+                        val output = (store as PhotoStore).export(check, progress)
+                        JobState("done", "「Pictures/Bokashi」に写真を保存しました。", 100, output.toString())
                     } else {
-                        val plan=requireNotNull(video.plan(p)) { "動画を再解析してください。" }
-                        val out=MovieCodec.export(this,p.uri,info,plan,p.strength,p.coverGaps,store::pending,check,progress)
-                        JobState("done","「Movies/Bokashi」に動画を保存しました。",100,out.toString())
+                        val video = store as VideoStore
+                        val p = requireNotNull(video.project())
+                        val info = Clips.inspect(this, p.uri)
+                        if (mode == "analysis") {
+                            val plan =
+                                MovieCodec.analyze(
+                                    this,
+                                    p.uri,
+                                    info,
+                                    p.anchors,
+                                    p.faces,
+                                    p.people,
+                                    check,
+                                    progress,
+                                    p.smart,
+                                )
+                            check()
+                            video.writePlan(p, plan)
+                            JobState("ready", "解析完了。要確認 ${plan.ranges.size}区間。", 100)
+                        } else {
+                            val plan = requireNotNull(video.plan(p)) { "動画を再解析してください。" }
+                            val out =
+                                MovieCodec.export(
+                                    this,
+                                    p.uri,
+                                    info,
+                                    plan,
+                                    p.strength,
+                                    p.coverGaps,
+                                    store::pending,
+                                    check,
+                                    progress,
+                                )
+                            JobState("done", "「Movies/Bokashi」に動画を保存しました。", 100, out.toString())
+                        }
                     }
+                } catch (e: CancellationException) {
+                    JobState("cancelled", "キャンセルしました。保存済みの枠から再実行できます。")
+                } catch (e: Exception) {
+                    JobState("error", e.localizedMessage ?: "処理できませんでした。")
                 }
-            } catch(e:CancellationException) { JobState("cancelled","キャンセルしました。保存済みの枠から再実行できます。") }
-            catch(e:Exception) { JobState("error",e.localizedMessage ?: "処理できませんでした。") }
             android.os.Handler(mainLooper).post {
-                val finished=if(timedOut) JobState("interrupted","Androidの処理時間上限に達しました。画面から再実行してください。") else result
-                store.state(finished);active=false;working=false
+                val finished =
+                    if (timedOut) JobState("interrupted", "Androidの処理時間上限に達しました。画面から再実行してください。")
+                    else result
+                store.state(finished)
+                activePhase = null
+                working = false
                 stopForeground(STOP_FOREGROUND_REMOVE)
-                manager.notify(ID+1,notification(finished,false))
+                manager.notify(ID + 1, notification(finished, false))
                 stopSelf()
             }
         }
         return START_NOT_STICKY
     }
-    override fun onTimeout(startId:Int,fgsType:Int) {
-        timedOut=true;interrupt();store.state(JobState("interrupted","Androidの処理時間上限に達しました。画面から再実行してください。"))
-        stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        timedOut = true
+        interrupt()
+        store.state(JobState("interrupted", "Androidの処理時間上限に達しました。画面から再実行してください。"))
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
-    override fun onDestroy() { worker.shutdown();super.onDestroy() }
-    override fun onBind(intent:Intent?):IBinder?=null
+
+    override fun onDestroy() {
+        worker.shutdown()
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
 }
