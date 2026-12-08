@@ -95,3 +95,13 @@ v0.7.0の連続プレビュー修正候補をAndroid 10に更新し、トリミ�
 Android 10の1080p編集画面で有効な動画のサムネイルを取得できない事象を再現した。MediaCodecで可視フレームを復号する代替処理を実装し、実際の通知からは映像読み込みを待たず書き出し進捗とキャンセル操作に戻れるようにした。署名済み候補で回帰3件と写真・動画の操作2件が合格。JVM11件合格。通知で6／72コマを開いた後に消灯し、44.821秒間消灯したまま保存を完了。72コマの画素と音声283パケットを検査した。[端末ログと試行](tests/v0.7.0/hd-preview)・[書き出し中の実画面](screenshots/export-progress.png)・[画素検査](verification/v0.7.0/hd-preview)
 
 タグのソースから両APKを再ビルドして ZIP 内容と署名を照合する。配布資料は `/workspace/artifacts/v0.7.0/release`。次の端末試験は `ANDROID_SERIAL=emulator-5562 BOKASHI_TEST_RELEASE_APK=/workspace/artifacts/v0.7.0/release/bokashi-0.7.0.apk bash tools/test_emulator.sh /workspace/artifacts/v0.7.0/release/tagged`。GitHubの対象リポジトリを19時16分UTCに再照会したが参照できず、push・Release・Actionsは未実行。
+
+## 20時10分UTCの引き継ぎ
+
+v0.7.0の配布タグは `ffa1558705f236f40d398343723878bb1007df9f`。スマートフォン用ARM64 APKのSHA-256は `3f627c62f37e9c8528c649a7b18ccda8540635fc481c7091865fe69f8dc8b2ce`、全ABI版は `eb224425da569dc717266216170b3a99dbd8f3a2d9014782f78d27a03fa08ff3`。タグから再ビルドした両APKと復元検査済みソースZIPを本人用ライブラリに保存した。対応するファイルIDは作業環境の `/workspace/artifacts/v0.7.0/release/library-files.json`。同じディレクトリに署名・権限・モデルハッシュとZIP項目の比較結果がある。
+
+Android 10で実際のタグ版を更新インストールし、35項目の全試験を実行中。写真のファイル選択、写真・動画のサンプルの編集・保存・再生は通過した。タグ版で撮った6枚を `release/tagged/screenshots` に取り出し、追跡画面をライブラリにも保存した。試験全体の判定は `release/tagged/test-summary.json`、FFmpegによる全72コマの検査は `release/tagged/full-hd-audit.json` の確定を待つ。
+
+次版の `display-orientation` では、Android 11専用エミュレータ起動時のシステムサービス再起動を経て、回転・鏡像の結果表示と実際の書き出しを確認した。初回のトリミング連続プレビュー試験はSystem UI応答停止ダイアログが重なって失敗し、ダイアログの「Wait」を選んでから同じ署名済みAPKで再試験する。`large-photos` の48MP写真はAndroid 15で保存PNGを検査済み。Android 10の実ファイル選択からの再検証はv0.7.0の通し試験に続けて行う。`overlap-editing` は同じ位置に重なった顔・全身の編集と1分間の可変フレームレート素材の検証中。未確定の版を公開しない。
+
+GitHubの対象privateリポジトリは19時49分UTCでも照会できず、リポジトリ作成は権限不足で拒否されたまま。push、GitHub Releases、Actionsは保留。配布鍵はこの環境のGit管理外に保管し、ソースアーカイブと試験資料には含めていない。
