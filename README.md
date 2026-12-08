@@ -10,7 +10,7 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 
 ## 実際の画面
 
-Android 10で署名済みv0.9.0の最終候補を操作し、アプリに同梱した生成素材で撮影しました。
+Android 11で署名済みv0.10.0の最終候補を操作し、アプリに同梱した生成素材で撮影しました。
 
 | 素材を選ぶ | 写真の顔・全身を確認 | 動画で追跡する範囲 |
 | --- | --- | --- |
@@ -18,7 +18,9 @@ Android 10で署名済みv0.9.0の最終候補を操作し、アプリに同梱�
 
 | 追跡結果を確認 | 書き出し中 | 保存した動画を再生 |
 | --- | --- | --- |
-| <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export.png" alt="書き出し8／36フレームの進捗とキャンセルボタン" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
+| <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export.png" alt="1／36フレームを書き出している実画面とキャンセルボタン" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
+
+顔と全身の枠が重なる位置でタップを繰り返すと、移動する枠を選べます。[顔だけを動かした実画面](docs/screenshots/overlap-edit.png)
 
 保存した写真は結果画面で実際のピクセル寸法を確認できます。[900 × 600の写真を保存した画面](docs/screenshots/photo-result.png)
 
@@ -44,6 +46,10 @@ Android 15以降では、アプリを画面に表示していない間のメデ�
 - 顔はYuNet、全身はNanoDet、任意枠にはViTTrackと模様照合を使います。「手動枠の追跡にAIを使う」を外すと軽量な模様照合に切り替わります。[モデル・素材の出典、ライセンス、SHA-256](docs/MODELS.md)
 
 ## 保存ファイルの検証
+
+v0.10.0では、Android 11で顔と全身の重なった位置をタップして交互に選択し、顔だけを移動・削除して全身枠が残ることを確認しました。Android 10では、1分間往復するカメラの合成動画を先頭の手動枠1つから軽量追跡し、720コマすべてを保存しました。正解枠との最小IoUは0.895、未解決のコマは0件。FFmpegで全720コマのモザイク、42・83・125ミリ秒の可変間隔、AAC2814パケットを照合し、映像と音声の時刻のずれは0でした。ソフトウェアエミュレータでの解析は164.1秒、書き出しは232.1秒です。[編集・追跡試験7件](docs/tests/v0.10.0/focused-summary.json)・[全720コマの検査](docs/verification/v0.10.0/android10-fresh/long-audit.json)・[修正前のタップ結果](docs/tests/v0.10.0/android10-before-nested-edit.txt)
+
+同じ候補を別のAndroid 10でも操作しました。新規エミュレータの初回タップ試験はシステムUIの応答停止ダイアログで編集画面を開けず、最初の試行を記録しました。[Android 10の試験時のシステム画面](docs/tests/v0.10.0/android10-fresh/systemui-timeout.png)
 
 v0.9.0では、ファイル選択画面から48メガピクセルの縦向き写真を開き、縮小確認の取り消し、枠を残したままの再選択、保存、結果の寸法表示までをAndroid 10で確認しました。表示方向6000 × 8000に対し、この端末の保存サイズは4898 × 6531でした。別のデコーダーでPNGを読み、枠内の画素が変わり、枠外の緑成分の平均誤差は0.162／255、原本のハッシュは一致しました。端末のメモリに応じて保存可能な寸法は変わります。[保存した画素とメタデータの検査](docs/verification/v0.9.0/android10/large-ui-audit.json)・[初回を含む編集試験6件](docs/tests/v0.9.0/android10/final-attempts.json)
 
