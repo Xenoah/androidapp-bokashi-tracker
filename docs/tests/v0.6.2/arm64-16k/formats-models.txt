@@ -1,0 +1,95 @@
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.VideoFormatTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=10
+INSTRUMENTATION_STATUS: stream=
+jp.local.bokashi.VideoFormatTest:
+INSTRUMENTATION_STATUS: test=twoAacTracksIncludeTheirFirstPacketsAndKeepThePresentationDuration
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.VideoFormatTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=10
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Unknown URL content://media/external/video/media
+	at android.content.ContentResolver.insert(ContentResolver.java:2205)
+	at android.content.ContentResolver.insert(ContentResolver.java:2171)
+	at jp.local.bokashi.MovieCodec.export(MovieCodec.kt:250)
+	at jp.local.bokashi.VideoFormatTest.withExport(VideoFormatTest.kt:29)
+	at jp.local.bokashi.VideoFormatTest.twoAacTracksIncludeTheirFirstPacketsAndKeepThePresentationDuration(VideoFormatTest.kt:123)
+
+INSTRUMENTATION_STATUS: stream=
+Error in twoAacTracksIncludeTheirFirstPacketsAndKeepThePresentationDuration(jp.local.bokashi.VideoFormatTest):
+java.lang.IllegalArgumentException: Unknown URL content://media/external/video/media
+	at android.content.ContentResolver.insert(ContentResolver.java:2205)
+	at android.content.ContentResolver.insert(ContentResolver.java:2171)
+	at jp.local.bokashi.MovieCodec.export(MovieCodec.kt:250)
+	at jp.local.bokashi.VideoFormatTest.withExport(VideoFormatTest.kt:29)
+	at jp.local.bokashi.VideoFormatTest.twoAacTracksIncludeTheirFirstPacketsAndKeepThePresentationDuration(VideoFormatTest.kt:123)
+
+INSTRUMENTATION_STATUS: test=twoAacTracksIncludeTheirFirstPacketsAndKeepThePresentationDuration
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.VideoFormatTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=10
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=changedPicturesWithIdenticalTimesCannotPublishOldMasks
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.VideoFormatTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=10
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at jp.local.bokashi.VideoFormatTest.changedPicturesWithIdenticalTimesCannotPublishOldMasks(VideoFormatTest.kt:250)
+
+INSTRUMENTATION_STATUS: stream=
+Error in changedPicturesWithIdenticalTimesCannotPublishOldMasks(jp.local.bokashi.VideoFormatTest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at jp.local.bokashi.VideoFormatTest.changedPicturesWithIdenticalTimesCannotPublishOldMasks(VideoFormatTest.kt:250)
+
+INSTRUMENTATION_STATUS: test=changedPicturesWithIdenticalTimesCannotPublishOldMasks
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.VideoFormatTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=10
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=trimmedAudioDropsHiddenPacketsOutsideTheAudibleSecond
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.VideoFormatTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=10
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Unknown URL content://media/external/video/media
+	at android.content.ContentResolver.insert(ContentResolver.java:2205)
+	at android.content.ContentResolver.insert(ContentResolver.java:2171)
+	at jp.local.bokashi.MovieCodec.export(MovieCodec.kt:250)
+	at jp.local.bokashi.VideoFormatTest.withExport(VideoFormatTest.kt:29)
+	at jp.local.bokashi.VideoFormatTest.trimmedAudioDropsHiddenPacketsOutsideTheAudibleSecond(VideoFormatTest.kt:96)
+
+INSTRUMENTATION_STATUS: stream=
+Error in trimmedAudioDropsHiddenPacketsOutsideTheAudibleSecond(jp.local.bokashi.VideoFormatTest):
+java.lang.IllegalArgumentException: Unknown URL content://media/external/video/media
+	at android.content.ContentResolver.insert(ContentResolver.java:2205)
+	at android.content.ContentResolver.insert(ContentResolver.java:2171)
+	at jp.local.bokashi.MovieCodec.export(MovieCodec.kt:250)
+	at jp.local.bokashi.VideoFormatTest.withExport(VideoFormatTest.kt:29)
+	at jp.local.bokashi.VideoFormatTest.trimmedAudioDropsHiddenPacketsOutsideTheAudibleSecond(VideoFormatTest.kt:96)
+
+INSTRUMENTATION_STATUS: test=trimmedAudioDropsHiddenPacketsOutsideTheAudibleSecond
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.VideoFormatTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=10
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=editedVideoPreviewsAndExportsOnlyTheTwelveMiddleFrames
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0

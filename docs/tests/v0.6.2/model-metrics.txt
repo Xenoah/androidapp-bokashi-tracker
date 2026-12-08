@@ -1,0 +1,7 @@
+--------- beginning of system
+--------- beginning of main
+12-08 18:03:32.342  7222  7240 I BokashiTest: 512px face+person cold inference 77863 ms, faces=1, people=4
+12-08 18:05:06.041  7222  7240 I BokashiTest: two-subjects 900x600 IoU=[0.7783444, 0.8475349] faces=2 people=2, elapsed=93452ms
+12-08 18:07:25.068  7222  7240 I BokashiTest: occlusion + cut reviewed 12..15, 20..23
+12-08 18:13:34.046  7222  7240 I BokashiTest: generated 36 frames minimum IoU 0.81585306, mean 0.83918639851941
+12-08 18:18:35.279  7222  7240 I BokashiTest: two arbitrary objects, minimum IoU=0.9138212, review=[6..7]

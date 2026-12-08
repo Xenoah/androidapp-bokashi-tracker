@@ -1,0 +1,209 @@
+{
+  "runs": [
+    {
+      "file": "formats.txt",
+      "declared": 6,
+      "ended": true,
+      "status_counts": {
+        "passed": 6
+      }
+    },
+    {
+      "file": "gui.txt",
+      "declared": 4,
+      "ended": true,
+      "status_counts": {
+        "failed": 1,
+        "passed": 3
+      }
+    },
+    {
+      "file": "engine-platform.txt",
+      "declared": 17,
+      "ended": true,
+      "status_counts": {
+        "passed": 17
+      }
+    },
+    {
+      "file": "picker-rerun.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 27,
+  "latest_counts": {
+    "passed": 27
+  },
+  "attempts": {
+    "jp.local.bokashi.DetectionTest#bundledNetworksFindKnownFaceAndPersonOffline": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.DetectionTest#flatImageHasNoCandidates": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.DetectionTest#twoGeneratedSubjectsHaveSeparateHeadsAndFullBodies": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#pickAVideoAddTwoAnchorsCancelAndRetry": [
+      {
+        "file": "gui.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#pickAnImageFromSystemFilesAndEdit": [
+      {
+        "file": "gui.txt",
+        "status": "failed"
+      },
+      {
+        "file": "picker-rerun.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave": [
+      {
+        "file": "gui.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#sampleVideoContinuesBehindHomeAndProducesPlayableExport": [
+      {
+        "file": "gui.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MovieTest#aiTrackingPausesAtOcclusionAndCanRestartAtAnotherAnchor": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MovieTest#cancellationRemovesPendingMovie": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MovieTest#exportRefusesUnreviewedGapBeforePublication": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MovieTest#rotatedVariableRateClipKeepsTimesAndBakesAtDisplayCoordinates": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MovieTest#tracksMovingCameraAndBurnsPixelsIntoMp4WithAudio": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MovieTest#videoDetectsTwoFacesAndBodiesOnBothFrames": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MultipleTracksTest#independentAiTemplatesKeepTheCameraWhenTheBookLeaves": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#aReplacedImageCannotBeExportedUsingPreviouslySelectedBoxes": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#orientationIsAppliedAndLocationIsRemoved": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#publishedPngContainsBakedBlocksAndPreservesOutside": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#semitransparentSourcePatternIsReplacedInsideEachSavedBlock": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.RecoveryTest#aPublishedPhotoIsRecoveredWithoutDuplicatingOrDeletingIt": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.RecoveryTest#installedAppHasNoNetworkOrBroadMediaPermissionsAndAllModelsAreBundled": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.RecoveryTest#interruptedPendingPhotoIsDiscardedAndBoxesAreRetainedForRetry": [
+      {
+        "file": "engine-platform.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#changedPicturesWithIdenticalTimesCannotPublishOldMasks": [
+      {
+        "file": "formats.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#editedVideoPreviewsAndExportsOnlyTheTwelveMiddleFrames": [
+      {
+        "file": "formats.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#hdHevcImportsAndExportsFullResolutionAvc": [
+      {
+        "file": "formats.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#originalMovieLocationTitleAndArtistAreAbsentFromExport": [
+      {
+        "file": "formats.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#trimmedAudioDropsHiddenPacketsOutsideTheAudibleSecond": [
+      {
+        "file": "formats.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#twoAacTracksIncludeTheirFirstPacketsAndKeepThePresentationDuration": [
+      {
+        "file": "formats.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
