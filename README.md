@@ -4,6 +4,8 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 
 ## Androidへのインストール
 
+バージョンごとの変更点と署名済みAPKの検証値を確認できます。[配布履歴](docs/releases/README.md)
+
 64ビットARMのスマートフォンには、配布ファイルのうち名前が `-arm64.apk` で終わるものを使います。端末の種類が分からない場合は、ファイル名に `-arm64` が付かない汎用APKを選べます。Android 10以降が必要です。
 
 ダウンロードしたAPKを端末で開き、「インストール」を押します。初めての配布元で確認が出たときは、開いたファイルアプリまたはブラウザに対する許可を確認してください。更新時は新しい版のAPKを同じ手順で開きます。[Androidの配布元ごとのインストール設定](https://developer.android.com/distribute/marketing-tools/alternative-distribution?hl=ja#unknown-sources)

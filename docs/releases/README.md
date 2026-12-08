@@ -1,0 +1,16 @@
+# 配布履歴
+
+| タグ | 主な変更 | APK |
+| --- | --- | --- |
+| [v0.1.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.1.0) | 手動の写真編集 | 透明画素の問題があるため履歴のみ |
+| [v0.2.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.2.0) | 顔・全身の写真検出 | 透明画素の問題があるため履歴のみ |
+| [v0.2.1](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.2.1) | 半透明PNGの修正 | 署名済み写真版 |
+| [v0.6.2](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.6.2) | 動画の追跡・焼き付け・複数音声 | 鏡像・編集済み入力での表示の問題があるため履歴のみ |
+| [v0.7.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.7.0) | 小さい顔・消灯中の保存 | 編集済み入力の連続表示の問題があるため履歴のみ |
+| [v0.8.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.8.0) | 鏡像・編集済み動画の連続確認 | 署名済み動画対応版 |
+| [v0.9.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.9.0) | 48メガピクセル写真の保存 | 署名済み動画対応版 |
+| [v0.10.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.10.0) | 重なる顔枠と全身枠の個別編集 | 署名済み動画対応版 |
+
+配布用APKの署名証明書、ファイルのSHA-256、公開タグとビルド元の対応を記録しました。初期の半透明PNGでは元の模様が透ける場合があります。旧動画版にはプレビューと編集位置が一致しない入力があります。[署名とチェックサム](verified-apks.json)
+
+実画面と試験記録は、表の各タグの `docs/screenshots` と `docs/tests` にあります。端末試験はAndroidエミュレータで実行しています。GitHub Actionsの記録は実行ごとに確認できます。[Actions](https://github.com/Xenoah/androidapp-bokashi-tracker/actions)
