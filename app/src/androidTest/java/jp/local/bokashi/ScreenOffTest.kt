@@ -6,7 +6,9 @@ import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import java.io.File
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -75,9 +77,45 @@ class ScreenOffTest {
                 MovieCodec.analyze(ctx, uri, info, anchors, false, false, {}, { _, _ -> }, false)
             assertTrue("tracking gaps: " + plan.ranges, plan.gaps.isEmpty())
             store.writePlan(p, plan)
+            val captureProgress =
+                InstrumentationRegistry.getArguments().getString("captureProgress") == "true"
+            if (captureProgress) {
+                store.state(JobState("ready", "解析完了", 100))
+                inst.startActivitySync(
+                    Intent(ctx, VideoActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                )
+                assertTrue(device.wait(Until.hasObject(By.text("追跡結果を確認")), 120_000))
+            }
             val start = SystemClock.elapsedRealtime()
             inst.runOnMainSync { MediaJob.start(ctx, "export") }
             waitFor(30_000, "CPU lock was never acquired") { cpuHeld() }
+            if (captureProgress) {
+                val deadline = SystemClock.elapsedRealtime() + 45_000
+                while (store.state().running && SystemClock.elapsedRealtime() < deadline) {
+                    if (
+                        device.hasObject(By.textContains("/ 72フレーム")) &&
+                            store.state().percent in 2..85
+                    ) {
+                        TestEvidence.write(ctx, "export-progress.png", "image/png") { output ->
+                            val screenshot = requireNotNull(inst.uiAutomation.takeScreenshot())
+                            try {
+                                check(
+                                    screenshot.compress(
+                                        android.graphics.Bitmap.CompressFormat.PNG,
+                                        100,
+                                        output,
+                                    )
+                                )
+                            } finally {
+                                screenshot.recycle()
+                            }
+                        }
+                        break
+                    }
+                    SystemClock.sleep(150)
+                }
+            }
             device.pressHome()
             device.sleep()
             waitFor(20_000, "display remained interactive") { !power.isInteractive }
