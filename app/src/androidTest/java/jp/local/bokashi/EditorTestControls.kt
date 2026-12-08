@@ -5,8 +5,8 @@ import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.uiautomator.*
 
-internal fun UiDevice.findEditorLabel(label: String): UiObject2 {
-    val selector = By.text(label)
+internal fun UiDevice.findEditorLabel(label: String, contains: Boolean = false): UiObject2 {
+    val selector = if (contains) By.textContains(label) else By.text(label)
     wait(Until.findObject(selector), 4_000)?.let {
         return it
     }
@@ -14,7 +14,10 @@ internal fun UiDevice.findEditorLabel(label: String): UiObject2 {
     do {
         try {
             val scroll = UiScrollable(UiSelector().scrollable(true)).setMaxSearchSwipes(8)
-            if (scroll.exists()) scroll.scrollTextIntoView(label)
+            if (scroll.exists()) {
+                if (contains) scroll.scrollIntoView(UiSelector().textContains(label))
+                else scroll.scrollTextIntoView(label)
+            }
         } catch (_: UiObjectNotFoundException) {
             // Navigation or a job-state transition can replace the scroll view.
         } catch (_: StaleObjectException) {

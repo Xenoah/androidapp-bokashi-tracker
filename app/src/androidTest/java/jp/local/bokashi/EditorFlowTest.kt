@@ -142,12 +142,14 @@ class EditorFlowTest {
         assertEquals("detected", PhotoStore(ctx).state().phase)
         launch()
         click("前回の写真編集を開く")
-        assertTrue(device.wait(Until.hasObject(By.textContains("顔 2件・全身 2件")), timeout * 3))
+        device.findEditorLabel("顔 2件・全身 2件", contains = true)
+        find("隠す場所を選ぶ")
         val view = requireNotNull(device.findObject(By.desc("モザイク範囲の編集")))
         val r = view.visibleBounds
         // Add a manual region to the background between the two people.
         device.swipe(r.centerX() - 12, r.centerY() - 12, r.centerX() + 18, r.centerY() + 18, 12)
-        assertTrue(device.wait(Until.hasObject(By.text("モザイク 5か所")), timeout))
+        find("モザイク 5か所")
+        find("隠す場所を選ぶ")
         screenshot("photo")
         val previousOutput = PhotoStore(ctx).state().output
         click("加工した写真を保存")
@@ -362,7 +364,7 @@ class EditorFlowTest {
             assertImportedWindowIsPrivate()
             val rect = device.findObject(By.desc("モザイク範囲の編集")).visibleBounds
             device.click(rect.centerX(), rect.centerY())
-            assertTrue(device.wait(Until.hasObject(By.text("モザイク 1か所")), timeout))
+            find("モザイク 1か所")
         }
 
     private fun noteLargePhotoStage(stage: String) {
