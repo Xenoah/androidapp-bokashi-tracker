@@ -125,3 +125,24 @@ v0.8.0の署名済み最終候補をAndroid 11でオフライン確認した。1
 `v0.8.0` タグは `c908755b0b637aa327090ac9d7ae91a357b6fd08`。本人用のARM64 APK、汎用APK、ソースと復元可能な履歴、反転動画の実画面を保存した。タグ版のAndroid 11の40項目は実行中。`/workspace/artifacts/v0.8.0/release/tagged/` の最終ログを確認する。20時25分UTCのGitHub再照会でも対象リポジトリは解決できなかった。GitHubにアクセスできたら、上記のprivateリポジトリの照会と既存履歴の確認から再開する。
 
 `large-photos` のAndroid 10は、48メガピクセルの実ファイル選択と縮小の確認画面まで到達した。保護された画面に対するAndroidのスクリーンショットAPIがnullを返し、初回のテスト側で停止した。取り込み画面の保護を維持し、寸法の確認・取消・再選択・保存結果の画素を検査するよう試験を変更した。Android 15では48メガピクセルの処理など6件が合格し、時間上限コールバックを待つ試験1件が不合格。その後の再起動ではエミュレータのシステムプロセスが繰り返し終了した。Android 16の初期ディスク作成は空き容量が足りず保留。署名済みARM64版をAndroid 15（16 KiB）の変換環境で別途試している。
+
+## 20時47分UTCの引き継ぎ
+
+署名済み `v0.9.0` は `0b7c371471b946fe2d36e12ddbef5beb25b31023`。本人用のARM64 APK、汎用APK、ソースと履歴、結果画面がある。ARM64版のSHA-256は `5cd52e335c0d007600e75d99297c151ce06565411624afcfc847b50e58c3fa69`、汎用は `d588aae500fc64601858ea4e87087294c750952ff657085533a86e932b1360e4`。Android 10の48メガピクセル写真を実際のファイル選択から4898 × 6531で保存し、原本とPNGをFFmpegで照合した。タグ版はAndroid 10で42項目を実行中。開始前に同じランタイム項目の候補を使った編集6件とJVM14件が最終試行で合格した。
+
+Android 11のタグ版 `v0.8.0` の通し試験では、動画選択1件がDocumentsUIの「最近」の検索で時間切れになった。最初のログを保持し、生成フィクスチャの入った内部ストレージを通常のファイル選択画面から開く再試験を用意した。完了時の証拠は `/workspace/artifacts/v0.8.0/release/tagged/` と `/workspace/artifacts/v0.9.0/release/tagged/` に集約する。Android 15の16 KiBゲストは共有ボリュームがマウントできず、システムUIとJITのクラッシュで更新用APKの設置確認が終わらなかった。Android 16の新しい専用ゲストを起動した。
+
+開発枝 `overlap-editing` では重なる顔・全身をタップで切り替え、選んだ顔を移動・削除する操作を追加した。v0.9.0の実画面で従来の不具合（顔の代わりに全身が選ばれた）を再現済み。候補の検査先は `/workspace/artifacts/v0.10.0/hd-preview/`。60秒・720コマの可変フレームレート動画を初回の枠ひとつで追い、保存後の全コマ・AACをホストで検査する。開発枝 `sdr-preview` では色行列・レンジを参照したプレビューと、2人のうち片方の顔だけが隠れる生成動画を試験する。どちらもこの時点では端末の判定前。
+
+再開時の確認コマンド（同じ端末で重複実行しない）:
+
+```sh
+source /workspace/toolchain/env.sh
+adb devices -l
+git -C /workspace/androidapp-bokashi-tracker worktree list
+tail -12 /workspace/artifacts/v0.8.0/release/tagged/android-test.txt
+tail -12 /workspace/artifacts/v0.9.0/release/tagged/android-test.txt
+ls /workspace/artifacts/v0.9.0/release/android16
+```
+
+最終候補が正しく保存できたら、タグの通常クローンからAPKを再ビルドし、署名とランタイム、モデル、オフライン状態、実画面を再照合する。通常クローン用の `tools/package_release.sh` はAGPの組み込みコミットを照合する。リンクされたworktreeではAGPがGitリビジョンを記録しない場合がある。GitHub照会の最終結果は作成権限不足。プッシュ・Releases・CIには成功していない。
