@@ -2,7 +2,6 @@ package jp.local.bokashi
 
 import android.app.AlertDialog
 import android.content.Intent
-import android.media.MediaMetadataRetriever
 import android.os.*
 import android.view.WindowManager
 import android.widget.*
@@ -19,7 +18,7 @@ class ReviewActivity : StudioActivity() {
     private lateinit var image: ImageView
     private lateinit var caption: TextView
     private lateinit var play: Button
-    private var decoder: MediaMetadataRetriever? = null
+    private var decoder: ClipFrameReader? = null
     private var index = 0
     private var playing = false
     private var inFlight = false
@@ -74,11 +73,7 @@ class ReviewActivity : StudioActivity() {
                 plan = requireNotNull(store.plan(project)) { "先に動画を解析してください。" }
                 clip = Clips.inspect(this, project.uri)
                 require(clip.times.size == plan.frames.size)
-                if (!clip.needsExactPreview)
-                    decoder =
-                        MediaMetadataRetriever().apply {
-                            setDataSource(this@ReviewActivity, project.uri)
-                        }
+                decoder = ClipFrameReader(this, project.uri, clip, 640)
             }
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
@@ -98,7 +93,7 @@ class ReviewActivity : StudioActivity() {
         val start = SystemClock.elapsedRealtime()
         work.execute {
             val result = runCatching {
-                val src = Clips.preview(this, project.uri, clip, target, decoder, 640)
+                val src = requireNotNull(decoder).read(target)
                 val mark = plan.frames[target]
                 val areas =
                     if (mark.issue.isNotEmpty() && project.coverGaps) listOf(Box(0f, 0f, 1f, 1f))
@@ -175,7 +170,7 @@ class ReviewActivity : StudioActivity() {
 
     override fun onDestroy() {
         handler.removeCallbacks(next)
-        work.execute { decoder?.release() }
+        work.execute { decoder?.close() }
         work.shutdown()
         super.onDestroy()
     }

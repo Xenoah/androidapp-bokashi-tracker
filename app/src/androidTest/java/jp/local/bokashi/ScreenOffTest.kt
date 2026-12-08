@@ -137,6 +137,12 @@ class ScreenOffTest {
                         device.dumpWindowHierarchy(out)
                     }
             }
+            if (captureProgress && store.state().running) {
+                assertTrue(
+                    "Opening the job notification should show the live progress screen",
+                    device.hasObject(By.text("動画を処理しています")),
+                )
+            }
             device.pressHome()
             device.sleep()
             waitFor(20_000, "display remained interactive") { !power.isInteractive }

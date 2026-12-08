@@ -132,34 +132,54 @@ object Clips {
     }
 
     fun preview(ctx: Context, uri: Uri, info: ClipInfo, index: Int): Bitmap =
-        preview(ctx, uri, info, index, null, 960)
+        ClipFrameReader(ctx, uri, info, 960).use { it.read(index) }
+}
 
-    internal fun preview(
-        ctx: Context,
-        uri: Uri,
-        info: ClipInfo,
-        index: Int,
-        cached: MediaMetadataRetriever?,
-        maxEdge: Int,
-    ): Bitmap {
-        if (info.needsExactPreview) return MovieCodec.preview(ctx, uri, info, index)
-        val r = cached ?: MediaMetadataRetriever()
-        try {
-            if (cached == null) r.setDataSource(ctx, uri)
-            val scale = min(1.0, maxEdge.toDouble() / max(info.displayWidth, info.displayHeight))
-            return requireNotNull(
-                r.getScaledFrameAtTime(
-                    info.times[index],
-                    MediaMetadataRetriever.OPTION_CLOSEST,
-                    max(1, (info.displayWidth * scale).roundToInt()),
-                    max(1, (info.displayHeight * scale).roundToInt()),
-                )
-            ) {
-                "プレビューを読み込めませんでした。"
+/** The platform's scaled thumbnail reader can refuse an otherwise decodable movie. */
+internal class ClipFrameReader(
+    private val context: Context,
+    private val uri: Uri,
+    private val info: ClipInfo,
+    private val maxEdge: Int,
+) : java.io.Closeable {
+    private var retriever: MediaMetadataRetriever? =
+        if (info.needsExactPreview) null
+        else
+            MediaMetadataRetriever().let { reader ->
+                try {
+                    reader.setDataSource(context, uri)
+                    reader
+                } catch (_: RuntimeException) {
+                    reader.release()
+                    null
+                }
             }
-        } finally {
-            if (cached == null) r.release()
+
+    fun read(index: Int): Bitmap {
+        val reader = retriever
+        if (reader != null) {
+            val scale = min(1.0, maxEdge.toDouble() / max(info.displayWidth, info.displayHeight))
+            val image =
+                try {
+                    reader.getScaledFrameAtTime(
+                        info.times[index],
+                        MediaMetadataRetriever.OPTION_CLOSEST,
+                        max(1, (info.displayWidth * scale).roundToInt()),
+                        max(1, (info.displayHeight * scale).roundToInt()),
+                    )
+                } catch (_: RuntimeException) {
+                    null
+                }
+            if (image != null) return image
+            close()
         }
+        return MovieCodec.preview(context, uri, info, index, maxEdge)
+    }
+
+    override fun close() {
+        val reader = retriever
+        retriever = null
+        reader?.release()
     }
 }
 

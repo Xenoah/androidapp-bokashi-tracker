@@ -150,9 +150,12 @@ object MovieCodec {
         uri: Uri,
         info: ClipInfo,
         index: Int,
+        maxEdge: Int = 640,
     ): android.graphics.Bitmap {
         var result: android.graphics.Bitmap? = null
-        decode(ctx, uri, info, {}, index) { _, _, picture -> result = picture.bitmap(info) }
+        decode(ctx, uri, info, {}, index) { _, _, picture ->
+            result = picture.bitmap(info, maxEdge)
+        }
         return requireNotNull(result) { "編集区間のコマを読み込めませんでした。" }
     }
 

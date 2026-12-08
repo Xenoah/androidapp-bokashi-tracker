@@ -35,7 +35,9 @@ class VideoActivity : StudioActivity() {
         object : Runnable {
             override fun run() {
                 val s = store.state()
-                if (!loading && ::info.isInitialized && phase != s.phase) {
+                if (!loading && ::project.isInitialized && !::info.isInitialized && !s.running) {
+                    openClip()
+                } else if (!loading && ::info.isInitialized && phase != s.phase) {
                     phase = s.phase
                     if (s.phase == "ready" || s.phase == "done") loadPlan() else draw()
                 } else {
@@ -87,21 +89,33 @@ class VideoActivity : StudioActivity() {
                     else -> error("動画を選んでください。")
                 }
             if (project.sample) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            io.execute {
-                val res = runCatching { Clips.inspect(this, project.uri) to store.plan(project) }
-                runOnUiThread {
-                    if (isDestroyed) return@runOnUiThread
-                    res.onSuccess { (clip, marks) ->
-                            info = clip
-                            plan = marks
-                            index = index.coerceIn(info.times.indices)
-                            seek(index)
-                        }
-                        .onFailure { fail(it, true) }
-                }
-            }
+            val stateNow = store.state()
+            if (stateNow.running) {
+                // Opening the job notification does not need another hardware video decoder.
+                loading = false
+                page("動画の編集")
+                add(text("動画を処理しています", 25, ink, true), top = 10)
+                addJobProgress(stateNow)
+            } else openClip()
         } catch (e: Exception) {
             fail(e, true)
+        }
+    }
+
+    private fun openClip() {
+        loading = true
+        io.execute {
+            val res = runCatching { Clips.inspect(this, project.uri) to store.plan(project) }
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                res.onSuccess { (clip, marks) ->
+                        info = clip
+                        plan = marks
+                        index = index.coerceIn(info.times.indices)
+                        seek(index)
+                    }
+                    .onFailure { fail(it, true) }
+            }
         }
     }
 
@@ -182,6 +196,19 @@ class VideoActivity : StudioActivity() {
 
     private fun anchor(boxes: List<Box>, auto: Boolean) {
         change(project.copy(anchors = project.anchors + (index to Anchor(boxes, auto))))
+    }
+
+    private fun addJobProgress(s: JobState) {
+        statusView = text(s.message, 16, ink, true)
+        add(statusView!!, top = 14)
+        progressView =
+            ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                max = 100
+                progress = s.percent
+            }
+        add(progressView!!, 16, 8)
+        add(text("ほかの画面に移っても処理を続けます。", 14, muted), top = 12)
+        add(button("処理をキャンセル") { MediaJob.interrupt() }, 48, 10)
     }
 
     private fun draw() {
@@ -301,16 +328,7 @@ class VideoActivity : StudioActivity() {
                 }
             }
         if (busy) {
-            statusView = text(s.message, 16, ink, true)
-            add(statusView!!, top = 14)
-            progressView =
-                ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-                    max = 100
-                    progress = s.percent
-                }
-            add(progressView!!, 16, 8)
-            add(text("ほかの画面に移っても処理を続けます。", 14, muted), top = 12)
-            add(button("処理をキャンセル") { MediaJob.interrupt() }, 48, 10)
+            addJobProgress(s)
             return
         }
         progressView = null
