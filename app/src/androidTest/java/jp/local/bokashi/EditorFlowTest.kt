@@ -250,7 +250,16 @@ class EditorFlowTest {
                 !device.hasObject(By.text("動画を処理しています")) &&
                 VideoStore(ctx).state().running
         ) SystemClock.sleep(100)
-        if (device.hasObject(By.text("動画を処理しています"))) screenshot("export")
+        if (device.hasObject(By.text("動画を処理しています"))) {
+            // Prefer a progress screen that shows encoded frames when the encoder allows it.
+            val until = SystemClock.elapsedRealtime() + 12_000
+            val movie = VideoStore(ctx)
+            while (
+                movie.state().let { it.running && it.percent == 0 } &&
+                    SystemClock.elapsedRealtime() < until
+            ) SystemClock.sleep(100)
+            if (movie.state().running) screenshot("export")
+        }
         device.pressHome()
         await { VideoStore(ctx).state().phase in listOf("done", "error", "interrupted") }
         val done = VideoStore(ctx).state()

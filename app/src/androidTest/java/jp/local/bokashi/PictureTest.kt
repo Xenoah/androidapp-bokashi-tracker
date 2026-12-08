@@ -123,6 +123,44 @@ class PictureTest {
     }
 
     @Test
+    fun originalExifThumbnailIsAbsentFromPublishedPng() {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val ctx = inst.targetContext
+        val file = java.io.File(ctx.cacheDir, "private-preview-fixture.jpg")
+        val marker = "BOKASHI_ORIGINAL_PREVIEW"
+        try {
+            inst.context.assets.open("embedded-preview.jpg").use { input ->
+                file.outputStream().use { input.copyTo(it) }
+            }
+            val original = android.media.ExifInterface(file.absolutePath)
+            assertTrue(
+                requireNotNull(original.thumbnail).toString(Charsets.ISO_8859_1).contains(marker)
+            )
+            val photo = Pictures.decode(ctx, android.net.Uri.fromFile(file), false)
+            val masked = Pictures.render(photo, listOf(Box(0f, 0f, 1f, 1f)), 10)
+            val saved =
+                try {
+                    Pictures.saveImage(ctx, masked)
+                } finally {
+                    masked.recycle()
+                    photo.recycle()
+                }
+            try {
+                val bytes =
+                    requireNotNull(ctx.contentResolver.openInputStream(saved)).use {
+                        it.readBytes()
+                    }
+                assertFalse(bytes.toString(Charsets.ISO_8859_1).contains(marker))
+                assertFalse(android.media.ExifInterface(bytes.inputStream()).hasThumbnail())
+            } finally {
+                ctx.contentResolver.delete(saved, null, null)
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun orientationIsAppliedAndLocationIsRemoved() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val jpeg = java.io.File(ctx.cacheDir, "orientation-fixture.jpg")

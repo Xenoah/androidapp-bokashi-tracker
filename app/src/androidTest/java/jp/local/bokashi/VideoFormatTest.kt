@@ -190,6 +190,26 @@ class VideoFormatTest {
         }
 
     @Test
+    fun originalEmbeddedCoverIsAbsentFromTheSavedMovie() =
+        withExport("embedded-cover.mp4") { input, original, output, saved ->
+            val marker = "BOKASHI_ORIGINAL_PREVIEW"
+            fun containsMarker(uri: Uri) =
+                requireNotNull(ctx.contentResolver.openInputStream(uri)).use {
+                    it.readBytes().toString(Charsets.ISO_8859_1).contains(marker)
+                }
+            assertTrue(containsMarker(input))
+            assertFalse(containsMarker(output))
+            assertEquals(original.times.size, saved.times.size)
+            val reader = MediaMetadataRetriever()
+            try {
+                reader.setDataSource(ctx, output)
+                assertNull(reader.embeddedPicture)
+            } finally {
+                reader.release()
+            }
+        }
+
+    @Test
     fun originalMovieLocationTitleAndArtistAreAbsentFromExport() =
         withExport("tagged.mp4") { input, _, out, _ ->
             fun metadata(uri: Uri): List<String?> {
