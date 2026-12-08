@@ -49,8 +49,9 @@ grep -qi 'Active default network: none' "$test_dir/environment.txt" || {
 }
 # The instrumentation publishes only synthetic fixtures in this emulator's Downloads.
 run_id="run-$(date +%s)-$$"
+printf '%s\n' "$run_id" > "$test_dir/evidence-run.txt"
 runner_status=0
-"${device_adb[@]}" shell am instrument -w -r -e exerciseSystemTimeout true -e captureNotification true -e exerciseScreenOff true -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt" || runner_status=$?
+"${device_adb[@]}" shell am instrument -w -r -e exerciseSystemTimeout true -e captureNotification true -e captureProgress true -e exerciseScreenOff true -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt" || runner_status=$?
 python3 tools/summarize_tests.py "$test_dir/android-test.txt" > "$test_dir/test-summary.json"
 if ((runner_status != 0)) || ! grep -Eq '^OK \([0-9]+ tests\)' "$test_dir/android-test.txt"; then
   # Keep already captured synthetic screens and media when a later case fails.
@@ -64,7 +65,7 @@ for screen in home photo track review playback result; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$screen.png" "$test_dir/screenshots/$screen.png"
 done
 # Fast encoders may finish before UiAutomator sees a progress screen.
-for optional_screen in export notification; do
+for optional_screen in export notification export-progress review-trim; do
   if "${device_adb[@]}" shell test -f "/sdcard/Download/BokashiTests/$run_id/$optional_screen.png"; then
     "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$optional_screen.png" "$test_dir/screenshots/$optional_screen.png"
   fi
@@ -77,7 +78,7 @@ python3 tools/audit_movie.py --audio app/src/androidTest/assets/dual-audio.mp4 "
 python3 tools/audit_movie.py --trim app/src/androidTest/assets/trimmed-audio.mp4 "$test_dir/trimmed-audio-export.mp4" | tee "$test_dir/trim-audit.json"
 "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/trimmed-video-export.mp4" "$test_dir/trimmed-video-export.mp4"
 python3 tools/audit_movie.py --video-edit app/src/androidTest/assets/trimmed-timeline.mp4 "$test_dir/trimmed-video-export.mp4" | tee "$test_dir/video-edit-audit.json"
-for evidence in small-subjects.json screen-off.json screen-off-export.mp4; do
+for evidence in small-subjects.json screen-off.json screen-off-export.mp4 continuous-trim.json; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$evidence" "$test_dir/$evidence"
 done
 python3 tools/audit_movie.py --full-hd app/src/androidTest/assets/camera-1080.mp4 "$test_dir/screen-off-export.mp4" | tee "$test_dir/full-hd-audit.json"

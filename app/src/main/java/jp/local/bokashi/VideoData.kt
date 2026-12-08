@@ -131,12 +131,22 @@ object Clips {
         }
     }
 
-    fun preview(ctx: Context, uri: Uri, info: ClipInfo, index: Int): Bitmap {
+    fun preview(ctx: Context, uri: Uri, info: ClipInfo, index: Int): Bitmap =
+        preview(ctx, uri, info, index, null, 960)
+
+    internal fun preview(
+        ctx: Context,
+        uri: Uri,
+        info: ClipInfo,
+        index: Int,
+        cached: MediaMetadataRetriever?,
+        maxEdge: Int,
+    ): Bitmap {
         if (info.needsExactPreview) return MovieCodec.preview(ctx, uri, info, index)
-        val r = MediaMetadataRetriever()
+        val r = cached ?: MediaMetadataRetriever()
         try {
-            r.setDataSource(ctx, uri)
-            val scale = min(1.0, 960.0 / max(info.displayWidth, info.displayHeight))
+            if (cached == null) r.setDataSource(ctx, uri)
+            val scale = min(1.0, maxEdge.toDouble() / max(info.displayWidth, info.displayHeight))
             return requireNotNull(
                 r.getScaledFrameAtTime(
                     info.times[index],
@@ -148,7 +158,7 @@ object Clips {
                 "プレビューを読み込めませんでした。"
             }
         } finally {
-            r.release()
+            if (cached == null) r.release()
         }
     }
 }

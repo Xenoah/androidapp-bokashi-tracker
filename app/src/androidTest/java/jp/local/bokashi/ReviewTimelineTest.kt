@@ -1,0 +1,125 @@
+package jp.local.bokashi
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
+import android.net.Uri
+import android.view.View
+import android.widget.ImageView
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import java.io.File
+import kotlin.math.abs
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+
+class ReviewTimelineTest {
+    @Test
+    fun displayedContinuousReviewUsesTheVisibleFrameOfATrimmedMovie() {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val ctx = inst.targetContext
+        val device = UiDevice.getInstance(inst)
+        val cut = File(ctx.cacheDir, "review-trimmed-fixture.mp4")
+        val raw = File(ctx.cacheDir, "review-full-fixture.mp4")
+        var activity: Activity? = null
+        try {
+            inst.context.assets.open("trimmed-timeline.mp4").use { source ->
+                cut.outputStream().use { source.copyTo(it) }
+            }
+            ctx.assets.open("sample/camera.mp4").use { source ->
+                raw.outputStream().use { source.copyTo(it) }
+            }
+            val clip = Clips.inspect(ctx, Uri.fromFile(cut))
+            assertEquals(12, clip.times.size)
+            val mask = Box(.40f, .33f, .64f, .61f)
+            val store = VideoStore(ctx)
+            val project = store.create(Uri.fromFile(cut), true)
+            // Known reviewed masks isolate frame selection from detector or tracker variation.
+            store.writePlan(
+                project,
+                Plan(clip.times.map { FrameMark(it, listOf(mask)) }, "0".repeat(64)),
+            )
+            store.state(JobState("ready", "解析完了", 100))
+            activity =
+                inst.startActivitySync(
+                    Intent(ctx, ReviewActivity::class.java)
+                        .putExtra("index", 11)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                )
+            assertTrue(device.wait(Until.hasObject(By.textContains("12 / 12 コマ")), 120_000))
+            var displayed: Bitmap? = null
+            inst.runOnMainSync {
+                val views = ArrayList<View>()
+                activity.window.decorView.findViewsWithText(
+                    views,
+                    "追跡結果の連続プレビュー",
+                    View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION,
+                )
+                val image = views.filterIsInstance<ImageView>().single()
+                displayed =
+                    (image.drawable as BitmapDrawable).bitmap.copy(Bitmap.Config.ARGB_8888, false)
+            }
+            val actual = requireNotNull(displayed)
+            try {
+                val original = Clips.inspect(ctx, Uri.fromFile(raw))
+                fun errorAgainst(physicalFrame: Int): Double {
+                    val src = Clips.preview(ctx, Uri.fromFile(raw), original, physicalFrame)
+                    val expected =
+                        try {
+                            Pictures.render(src, listOf(mask), project.strength)
+                        } finally {
+                            src.recycle()
+                        }
+                    try {
+                        assertEquals(expected.width, actual.width)
+                        assertEquals(expected.height, actual.height)
+                        var error = 0L
+                        var n = 0
+                        for (y in 104 until 200 step 2) for (x in 35 until 320 step 2) {
+                            error +=
+                                abs(
+                                    Color.green(expected.getPixel(x, y)) -
+                                        Color.green(actual.getPixel(x, y))
+                                )
+                            n++
+                        }
+                        return error.toDouble() / n
+                    } finally {
+                        expected.recycle()
+                    }
+                }
+                val visible = errorAgainst(23)
+                val hidden = errorAgainst(11)
+                val report =
+                    JSONObject()
+                        .put("reviewFrame", 11)
+                        .put("physicalFrame", 23)
+                        .put("visibleFrameMAE", visible)
+                        .put("hiddenFrameMAE", hidden)
+                TestEvidence.write(ctx, "continuous-trim.json", "application/json") {
+                    it.write(report.toString(2).toByteArray())
+                }
+                assertTrue(report.toString(), visible < 5 && hidden > 12)
+                TestEvidence.write(ctx, "review-trim.png", "image/png") { stream ->
+                    val ui = requireNotNull(inst.uiAutomation.takeScreenshot())
+                    try {
+                        check(ui.compress(Bitmap.CompressFormat.PNG, 100, stream))
+                    } finally {
+                        ui.recycle()
+                    }
+                }
+            } finally {
+                actual.recycle()
+            }
+        } finally {
+            activity?.let { inst.runOnMainSync { it.finish() } }
+            cut.delete()
+            raw.delete()
+        }
+    }
+}
