@@ -85,7 +85,7 @@ class MinimumFacesTest {
             assertFalse(device.findEditorLabel("動画を書き出す").isEnabled)
             MediaJob.start(ctx, "export")
             await("error")
-            assertTrue(store.state().message.contains("先頭コマ"))
+            assertEquals("自動検出を始めたコマの範囲を確認してください。", store.state().message)
             assertTrue(store.state().output.isEmpty())
             click("検出する最低人数を指定")
             val field = requireNotNull(device.wait(Until.findObject(By.desc("顔の最低人数")), 10_000))
