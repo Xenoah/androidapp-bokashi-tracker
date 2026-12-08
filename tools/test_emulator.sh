@@ -90,8 +90,9 @@ for evidence in platform-evaluation.json platform-tracking.json platform-bag-exp
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$evidence" "$test_dir/$evidence"
 done
 python3 tools/audit_movie.py --bag app/src/androidTest/assets/platform-bag.mp4 "$test_dir/platform-bag-export.mp4" "$test_dir/platform-tracking.json" | tee "$test_dir/platform-bag-audit.json"
-for evidence in large-photo.json large-export.png; do
+for evidence in large-photo.json large-export.png large-file.json large-file-export.png; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$evidence" "$test_dir/$evidence"
 done
 python3 tools/audit_large_photo.py app/src/androidTest/assets/large-chart.jpg "$test_dir/large-export.png" "$test_dir/large-photo.json" | tee "$test_dir/large-photo-audit.json"
+python3 tools/audit_large_photo.py app/src/androidTest/assets/large-chart.jpg "$test_dir/large-file-export.png" "$test_dir/large-file.json" | tee "$test_dir/large-file-audit.json"
 bash tools/test_process_loss.sh "$test_dir/process-loss"
