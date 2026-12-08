@@ -29,6 +29,7 @@ class VideoActivity : StudioActivity() {
     private var statusView:TextView?=null
     private var progressView:ProgressBar?=null
     private var runMode=""
+    private var showOriginal=false
     private var notice=""
     private val tick=object:Runnable {
         override fun run() {
@@ -49,13 +50,14 @@ class VideoActivity : StudioActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         page("動画の編集");add(text("動画を読み込んでいます…",18),top=20)
         index=state?.getInt("index") ?: 0
+        runMode=state?.getString("runMode").orEmpty()
         try {
             store.recover()
             val old=store.project()
             val demo=intent.getBooleanExtra("demo",false)
             val next=intent.data
             project=when {
-                old!=null && (VideoJob.active || state!=null || (!demo && next==null)) -> old
+                old!=null && (MediaJob.active || state!=null || (!demo && next==null)) -> old
                 demo -> {
                     val file=File(filesDir,"sample-camera.mp4")
                     assets.open("sample/camera.mp4").use { input -> file.outputStream().use { input.copyTo(it) } }
@@ -116,7 +118,7 @@ class VideoActivity : StudioActivity() {
     }
     private fun areas()=plan?.frames?.getOrNull(index)?.boxes ?: project.anchors[index]?.boxes.orEmpty()
     private fun change(next:Project,reanalyze:Boolean=true) {
-        if(VideoJob.active || loading) return
+        if(MediaJob.active || loading) return
         project=if(reanalyze) next.copy(revision=project.revision+1,coverGaps=false) else next
         store.save(project)
         if(reanalyze) { plan=null;store.state(JobState());phase="idle";notice="修正を保存しました。解析すると前後の動きが確認できます。" }
@@ -126,9 +128,10 @@ class VideoActivity : StudioActivity() {
     }
     private fun draw() {
         if(!::info.isInitialized || frame==null) return
+        val previousScroll=(column.parent as? ScrollView)?.scrollY ?: 0
         canvas?.dispose()
         val s=store.state()
-        val busy=s.running || VideoJob.active
+        val busy=s.running || MediaJob.active
         page("動画の編集")
         val scroll=column.parent as? ScrollView
         add(text(if(busy) "動画を処理しています" else if(plan==null) "追跡する場所を選ぶ" else "追跡結果を確認",25,ink,true),top=10)
@@ -137,7 +140,7 @@ class VideoActivity : StudioActivity() {
         val shown=if(unsafe && project.coverGaps) listOf(Box(0f,0f,1f,1f)) else areas()
         canvas=MaskCanvas(this).also { view ->
             view.contentDescription="動画のモザイク範囲";view.background=backdrop(ink,14);view.clipToOutline=true
-            view.source=frame;view.strength=project.strength;view.boxes=shown;view.selected=selected;view.editable=!busy
+            view.source=frame;view.showOriginal=showOriginal && !busy;view.strength=project.strength;view.boxes=shown;view.selected=selected;view.editable=!busy
             view.onEdit={ boxes,ix ->
                 if(!loading && !busy) {
                     if(boxes!=shown) anchor(boxes,project.anchors[index]?.auto ?: (project.faces || project.people))
@@ -173,12 +176,17 @@ class VideoActivity : StudioActivity() {
             progressView=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { max=100;progress=s.percent }
             add(progressView!!,16,8)
             add(text("ほかの画面に移っても処理を続けます。",14,muted),top=12)
-            add(button("処理をキャンセル") { VideoJob.interrupt() },48,10)
+            add(button("処理をキャンセル") { MediaJob.interrupt() },48,10)
             return
         }
         progressView=null
         pair("‹ 前のコマ","次のコマ ›",index>0,index<info.times.lastIndex,{ seek(index-1) },{ seek(index+1) })
-        if(unsafe) add(text("要確認　${mark?.issue}",15,rust,true),top=10)
+        if(unsafe) {
+            add(text("要確認　${mark?.issue}",15,rust,true),top=10)
+            if(areas().isNotEmpty()) add(button("この枠で追跡を再開") {
+                anchor(areas(),project.faces || project.people);selected=-1;draw()
+            },46,6)
+        }
         if(plan!=null && plan!!.ranges.isNotEmpty()) {
             val ranges=plan!!.ranges
             add(button("要確認区間へ　${ranges.size}件") {
@@ -189,6 +197,9 @@ class VideoActivity : StudioActivity() {
             })
         }
         if(plan!=null) {
+            add(button("連続プレビューで確認") {
+                startActivityForResult(Intent(this,ReviewActivity::class.java).putExtra("index",index),51)
+            },46,8)
             val ready=plan!!.ranges.isEmpty() || project.coverGaps
             add(button("動画を書き出す",true) { confirmExport() }.apply { isEnabled=ready;alpha=if(ready) 1f else .45f },50,8)
         }
@@ -200,6 +211,7 @@ class VideoActivity : StudioActivity() {
         val options=row()
         options.addView(checkbox("顔を検出",project.faces) { change(project.copy(faces=it));draw() })
         options.addView(checkbox("全身を検出",project.people) { change(project.copy(people=it));draw() })
+        options.addView(checkbox("原画を表示",showOriginal) { showOriginal=it;canvas?.showOriginal=it })
         add(options)
         add(button(if(plan==null) "動画を解析する" else "再解析する",plan==null) {
             if(project.anchors.isEmpty() && !project.faces && !project.people) {
@@ -232,7 +244,13 @@ class VideoActivity : StudioActivity() {
                 .setNegativeButton("戻る",null).setPositiveButton("対象なしにする"){_,_->anchor(emptyList(),false);selected=-1;draw()}.show()
         },46,6)
         add(button("素材選択に戻る") { finish() },46,10)
+        if(previousScroll>0) scroll?.post { scroll.scrollTo(0,previousScroll) }
         scroll?.isSmoothScrollingEnabled=true
+    }
+    @Deprecated("Platform review result")
+    override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
+        super.onActivityResult(requestCode,resultCode,data)
+        if(requestCode==51 && resultCode==RESULT_OK && ::info.isInitialized) seek(data?.getIntExtra("index",index) ?: index)
     }
     private fun confirmExport() {
         val marks=plan ?: return
@@ -242,13 +260,13 @@ class VideoActivity : StudioActivity() {
             .setNegativeButton("プレビューに戻る",null).setPositiveButton("書き出す"){_,_->start("export")}.show()
     }
     private fun start(mode:String) {
-        if(loading || VideoJob.active) return
+        if(loading || MediaJob.active) return
         if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED &&
             !getPreferences(MODE_PRIVATE).getBoolean("asked",false)) {
             runMode=mode;getPreferences(MODE_PRIVATE).edit().putBoolean("asked",true).apply()
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),42);return
         }
-        runCatching { VideoJob.start(this,mode);phase="queued";draw() }.onFailure { fail(it) }
+        runCatching { MediaJob.start(this,mode);phase="queued";draw() }.onFailure { fail(it) }
     }
     override fun onRequestPermissionsResult(requestCode:Int,perms:Array<out String>,results:IntArray) {
         super.onRequestPermissionsResult(requestCode,perms,results)
@@ -256,6 +274,6 @@ class VideoActivity : StudioActivity() {
     }
     override fun onResume() { super.onResume();handler.post(tick) }
     override fun onPause() { handler.removeCallbacks(tick);super.onPause() }
-    override fun onSaveInstanceState(out:Bundle) { super.onSaveInstanceState(out);out.putInt("index",index) }
+    override fun onSaveInstanceState(out:Bundle) { super.onSaveInstanceState(out);out.putInt("index",index);out.putString("runMode",runMode) }
     override fun onDestroy() { serial++;canvas?.dispose();io.shutdown();super.onDestroy() }
 }

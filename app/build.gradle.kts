@@ -9,10 +9,14 @@ android {
 
     defaultConfig {
         applicationId = "jp.local.bokashi"
+        providers.gradleProperty("targetAbi").orNull?.let { abi ->
+            require(abi in setOf("arm64-v8a","armeabi-v7a","x86","x86_64"))
+            ndk.abiFilters.add(abi)
+        }
         minSdk = 29
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
@@ -35,5 +39,6 @@ dependencies {
     implementation("org.opencv:opencv:4.13.0")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

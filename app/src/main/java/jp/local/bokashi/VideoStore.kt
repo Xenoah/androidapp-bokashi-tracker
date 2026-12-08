@@ -13,11 +13,7 @@ import java.util.UUID
 data class Project(val id:String,val uri:Uri,val sample:Boolean,val revision:Int=0,
                    val anchors:Map<Int,Anchor> = emptyMap(),val faces:Boolean=false,val people:Boolean=false,
                    val strength:Int=5,val coverGaps:Boolean=false)
-data class JobState(val phase:String="idle",val message:String="",val percent:Int=0,val output:String="") {
-    val running get() = phase in listOf("queued","analysis","export")
-}
-class VideoStore(val context:Context) {
-    val prefs=context.getSharedPreferences("video",Context.MODE_PRIVATE)
+class VideoStore(context:Context) : JobStorage(context,"video") {
     private val planFile=AtomicFile(File(context.filesDir,"video-plan.bin"))
     fun project():Project? {
         val o=prefs.getString("project",null)?.let(::JSONObject) ?: return null
@@ -55,22 +51,6 @@ class VideoStore(val context:Context) {
             context.contentResolver.releasePersistableUriPermission(old.uri,Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         return p
-    }
-    fun state():JobState = JobState(prefs.getString("phase","idle")!!,prefs.getString("message","")!!,
-        prefs.getInt("percent",0),prefs.getString("output","")!!)
-    fun state(s:JobState) { prefs.edit().putString("phase",s.phase).putString("message",s.message)
-        .putInt("percent",s.percent).putString("output",s.output).apply() }
-    fun pending(uri:Uri?) { check(prefs.edit().putString("pending",uri?.toString()).commit()) }
-    fun recover() {
-        if(VideoJob.active) return
-        prefs.getString("pending",null)?.let { raw ->
-            val uri=Uri.parse(raw);val resolver=context.contentResolver
-            resolver.query(uri,arrayOf(MediaStore.MediaColumns.IS_PENDING),null,null,null)?.use { c ->
-                if(c.moveToFirst() && c.getInt(0)==1) resolver.delete(uri,null,null)
-            }
-            pending(null)
-        }
-        if(state().running) state(JobState("interrupted","処理が中断されました。保存済みの枠から再実行できます。"))
     }
     fun writePlan(p:Project,plan:Plan) {
         val stream=planFile.startWrite()

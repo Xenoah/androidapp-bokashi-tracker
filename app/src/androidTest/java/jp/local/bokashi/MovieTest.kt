@@ -27,7 +27,7 @@ class MovieTest {
             x.selectTrack((0 until x.trackCount).first { Clips.track(x.getTrackFormat(it),"audio/") })
             val digest=MessageDigest.getInstance("SHA-256");val times=mutableListOf<Long>()
             val buf=ByteBuffer.allocate(16384)
-            while(x.sampleTime>=0) {
+            while(x.sampleTrackIndex>=0) {
                 buf.clear();val n=x.readSampleData(buf,0);if(n<0) break
                 times+=x.sampleTime;digest.update(buf.array(),0,n);if(!x.advance()) break
             }

@@ -18,6 +18,8 @@ class MaskCanvas(context: Context) : View(context) {
         set(value) { field=value; refresh() }
     var selected = -1
         set(value) { field=value; invalidate() }
+    var showOriginal=false
+        set(value) { field=value;invalidate() }
     var editable = true
     var onEdit: (List<Box>, Int) -> Unit = {_,_->}
     private var rendered: Bitmap? = null
@@ -46,7 +48,7 @@ class MaskCanvas(context: Context) : View(context) {
         paint.style=Paint.Style.FILL
         paint.color=Color.WHITE
         paint.isFilterBitmap=true
-        canvas.drawBitmap(rendered ?: b,null,viewport,paint)
+        canvas.drawBitmap(if(showOriginal) b else rendered ?: b,null,viewport,paint)
         if (!editable) return
         fun outline(box: Box,active:Boolean) {
             val r=RectF(viewport.left+box.left*viewport.width(),viewport.top+box.top*viewport.height(),

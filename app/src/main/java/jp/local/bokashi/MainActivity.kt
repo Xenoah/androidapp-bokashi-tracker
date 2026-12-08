@@ -34,11 +34,34 @@ class MainActivity : StudioActivity() {
     private var strength = 5
     private var busy = false
     private var status = ""
+    private val jobs by lazy { PhotoStore(this) }
+    private val handler=android.os.Handler(android.os.Looper.getMainLooper())
+    private var photoJobId:String?=null
+    private var permissionExport=false
+    private val observeJob=object:Runnable {
+        override fun run() {
+            if(photoJobId!=null && photo!=null) {
+                val state=jobs.state()
+                status=state.message
+                if(state.running) { busy=true;updateActions() }
+                else {
+                    busy=false;photoJobId=null
+                    if(state.output.isNotEmpty()) lastOutput=Uri.parse(state.output)
+                    editor()
+                }
+            }
+            handler.postDelayed(this,400)
+        }
+    }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        val previous=jobs.state()
+        jobs.recover()
         if (state!=null) {
+            photoJobId=state.getString("photoJobId")
+            permissionExport=state.getBoolean("permissionExport")
             uri=state.getString("uri")?.let(Uri::parse)
             sample=state.getBoolean("sample")
             boxes=state.getFloatArray("boxes").orEmptyList().chunked(4).map { Box(it[0],it[1],it[2],it[3]) }
@@ -48,12 +71,25 @@ class MainActivity : StudioActivity() {
             strength=state.getInt("strength",5)
             lastOutput=state.getString("output")?.let(Uri::parse)
         }
+        if(state==null && (intent.getBooleanExtra("restore_photo",false) || previous.running)) restoreRequest()
         home()
         if(uri!=null || sample) load()
+    }
+    private fun restoreRequest() {
+        val r=jobs.request() ?: return
+        uri=r.uri;sample=r.uri==null;boxes=r.boxes;kinds=boxes.map { "manual" };strength=r.strength
+        photoJobId=r.id
+    }
+    override fun onNewIntent(intent:Intent) {
+        super.onNewIntent(intent)
+        if(intent.getBooleanExtra("restore_photo",false) && !busy) {
+            restoreRequest();load()
+        }
     }
     private fun FloatArray?.orEmptyList() = this?.asList() ?: emptyList()
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
+        out.putString("photoJobId",photoJobId);out.putBoolean("permissionExport",permissionExport)
         out.putString("uri",uri?.toString());out.putBoolean("sample",sample)
         out.putFloatArray("boxes",boxes.flatMap { listOf(it.left,it.top,it.right,it.bottom) }.toFloatArray())
         out.putStringArrayList("kinds",ArrayList(kinds))
@@ -99,7 +135,9 @@ class MainActivity : StudioActivity() {
     override fun onResume() {
         super.onResume()
         if(photo==null && !busy) home()
+        handler.post(observeJob)
     }
+    override fun onPause() { handler.removeCallbacks(observeJob);super.onPause() }
     private fun openSample() {
         if(busy) return
         sample=true;uri=null;boxes=emptyList();kinds=emptyList();selection=-1;lastOutput=null;status="";load()
@@ -121,7 +159,7 @@ class MainActivity : StudioActivity() {
             runOnUiThread {
                 if(isDestroyed) return@runOnUiThread
                 busy=false
-                result.onSuccess { photo=it;editor() }.onFailure { clear();report(it) }
+                result.onSuccess { photo=it;busy=photoJobId!=null && jobs.state().running;editor() }.onFailure { clear();report(it) }
             }
         }
     }
@@ -133,7 +171,7 @@ class MainActivity : StudioActivity() {
         add(text("ドラッグで枠を追加。枠内で移動、右下の点で大きさを調整。",14,muted),top=7)
         canvas=MaskCanvas(this).also { view ->
             view.contentDescription="モザイク範囲の編集";view.background=backdrop(ink,14);view.clipToOutline=true
-            view.source=photo;view.strength=strength;view.boxes=boxes;view.selected=selection
+            view.source=photo;view.strength=strength;view.boxes=boxes;view.selected=selection;view.editable=!busy
             view.onEdit={ next,index ->
                 kinds=next.mapIndexed { i,b -> if(boxes.getOrNull(i)==b) kinds.getOrElse(i) { "manual" } else "manual" }
                 boxes=next;selection=index
@@ -176,6 +214,9 @@ class MainActivity : StudioActivity() {
         add(slider,44)
         subtitle=text("",14,muted);add(subtitle!!,top=2)
         save=button("加工した写真を保存",true) { export() };add(save!!,50,12)
+        if(photoJobId!=null && jobs.state().running) {
+            add(button("書き出しをキャンセル") { MediaJob.interrupt() },48,8)
+        }
         lastOutput?.let { saved ->
             add(button("保存した結果を開く") {
                 runCatching { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(saved,"image/png").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
@@ -210,6 +251,7 @@ class MainActivity : StudioActivity() {
         }
     }
     private fun updateActions() {
+        canvas?.editable=!busy
         save?.isEnabled=!busy && boxes.isNotEmpty()
         save?.alpha=if(save?.isEnabled==true) 1f else .48f
         remove?.isEnabled=selection in boxes.indices && !busy
@@ -218,23 +260,24 @@ class MainActivity : StudioActivity() {
     }
     private fun export() {
         if(busy || boxes.isEmpty()) return
-        val input=uri;val areas=boxes.toList();val level=strength
-        busy=true;status="書き出し中…";updateActions()
-        work.execute {
-            val result=runCatching {
-                val src=if(input==null) Pictures.peopleSample(this) else Pictures.decode(this,input,false)
-                try {
-                    val out=Pictures.render(src,areas,level)
-                    try { Pictures.saveImage(this,out) } finally { out.recycle() }
-                } finally { src.recycle() }
-            }
-            runOnUiThread {
-                if(isDestroyed) return@runOnUiThread
-                busy=false
-                result.onSuccess { lastOutput=it;status="「Pictures/Bokashi」に保存しました。";editor() }
-                    .onFailure { status="保存できませんでした。";updateActions();report(it) }
-            }
+        if(MediaJob.active) { status="ほかの素材を処理しています。完了後に保存してください。";updateActions();return }
+        if(android.os.Build.VERSION.SDK_INT>=33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED &&
+            !getPreferences(MODE_PRIVATE).getBoolean("asked",false)) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("asked",true).apply()
+            permissionExport=true
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),43)
+            return
         }
+        runCatching {
+            photoJobId=jobs.prepare(uri,boxes,strength)
+            MediaJob.start(this,"photo")
+            busy=true;status="書き出し中…";editor()
+        }.onFailure { photoJobId=null;busy=false;updateActions();report(it) }
+    }
+    override fun onRequestPermissionsResult(requestCode:Int,perms:Array<out String>,results:IntArray) {
+        super.onRequestPermissionsResult(requestCode,perms,results)
+        if(requestCode==43 && permissionExport) { permissionExport=false;export() }
     }
     private fun report(error:Throwable) {
         AlertDialog.Builder(this).setTitle("処理できませんでした").setMessage(error.localizedMessage ?: "素材を確認して、もう一度お試しください。")
@@ -242,6 +285,7 @@ class MainActivity : StudioActivity() {
     }
     private fun clear() {
         uri?.let { runCatching { contentResolver.releasePersistableUriPermission(it,Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
+        jobs.prefs.edit().remove("request").apply()
         uri=null;sample=false;boxes=emptyList();kinds=emptyList();selection=-1;photo=null;lastOutput=null;status="";home()
     }
     private fun leave() {

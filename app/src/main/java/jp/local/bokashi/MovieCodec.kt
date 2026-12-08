@@ -73,7 +73,7 @@ object MovieCodec {
         val marks=ArrayList<FrameMark>(info.times.size)
         val tracks=mutableListOf<PatchTracker>()
         var prev:GrayFrame?=null
-        var prevAuto=emptyList<Candidate>()
+        val continuity=DetectionHistory()
         var failed=false;var includeAi=true;var hasAnchor=false
         decode(ctx,uri,info,check) { index,pts,picture ->
             val gray=picture.gray(info)
@@ -101,13 +101,12 @@ object MovieCodec {
                 val bitmap=picture.bitmap(info)
                 val candidates=try { Detectors.get(ctx).detect(bitmap,faces,people) } finally { bitmap.recycle() }
                 for(c in candidates) if(boxes.none { it.overlap(c.box)>.8f }) boxes+=c.box
+                val missing=continuity.update(candidates,anchor!=null || cut)
                 if(candidates.isEmpty() && boxes.isEmpty()) issue="検出候補がありません"
-                else if(anchor==null && prevAuto.any { old -> candidates.none { it.kind==old.kind && it.box.overlap(old.box)>.12f } })
-                    issue="検出した対象が途切れました"
+                else if(missing>0) issue="検出した対象が途切れました（${missing}件）"
                 if(cut && anchor==null) issue="場面が変わりました"
-                prevAuto=candidates
             } else {
-                prevAuto=emptyList()
+                continuity.clear()
                 if(!hasAnchor) issue="開始範囲が未指定です"
             }
             marks+=FrameMark(pts,boxes.toList(),issue)
@@ -221,19 +220,35 @@ object MovieCodec {
             out.set(0,0,eos,MediaCodec.BUFFER_FLAG_END_OF_STREAM)
             mux.writeSampleData(videoTrack,ByteBuffer.allocate(0),out)
             for((source,target) in audio) {
-                ex.selectTrack(source);ex.seekTo(0,MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-                var buf=ByteBuffer.allocateDirect(64*1024)
-                while(ex.sampleTime>=0) {
-                    check()
-                    if(ex.sampleSize>buf.capacity()) buf=ByteBuffer.allocateDirect(Math.toIntExact(ex.sampleSize))
-                    buf.clear()
-                    val n=ex.readSampleData(buf,0)
-                    if(n<0) break
-                    val sync=if(ex.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC!=0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
-                    out.set(0,n,ex.sampleTime,sync);mux.writeSampleData(target,buf,out)
-                    if(!ex.advance()) break
-                }
-                ex.unselectTrack(source)
+                // A negative first PTS can carry AAC encoder priming. Starting at
+                // seekTo(0) drops it. MediaMuxer writes an edit list for this offset.
+                val reader=MediaExtractor()
+                try {
+                    reader.setDataSource(ctx,uri,null)
+                    reader.selectTrack(source)
+                    var buf=ByteBuffer.allocateDirect(64*1024)
+                    var lastTime=Long.MIN_VALUE
+                    while(reader.sampleTrackIndex>=0) {
+                        check()
+                        if(reader.sampleSize>buf.capacity()) buf=ByteBuffer.allocateDirect(Math.toIntExact(reader.sampleSize))
+                        buf.clear()
+                        val n=reader.readSampleData(buf,0)
+                        if(n<0) break
+                        require(reader.sampleFlags and MediaExtractor.SAMPLE_FLAG_ENCRYPTED==0) { "暗号化された音声は読み込めません。" }
+                        val sync=if(reader.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC!=0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
+                        lastTime=reader.sampleTime
+                        out.set(0,n,lastTime,sync);mux.writeSampleData(target,buf,out)
+                        if(!reader.advance()) break
+                    }
+                    val f=reader.getTrackFormat(source)
+                    if(lastTime!=Long.MIN_VALUE && f.containsKey(MediaFormat.KEY_DURATION)) {
+                        val endTime=f.getLong(MediaFormat.KEY_DURATION)
+                        if(endTime>lastTime) {
+                            out.set(0,0,endTime,MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                            mux.writeSampleData(target,ByteBuffer.allocate(0),out)
+                        }
+                    }
+                } finally { reader.release() }
             }
             mux.stop()
         } finally { try { codec.release() } finally { ex.release() } }

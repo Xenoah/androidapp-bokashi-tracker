@@ -48,7 +48,7 @@ object Pictures {
         return result
     }
 
-    fun saveImage(context: Context, bitmap: Bitmap): Uri {
+    fun saveImage(context: Context, bitmap: Bitmap, pending:(Uri?)->Unit={}, check:()->Unit={}): Uri {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, "Bokashi-${UUID.randomUUID()}.png")
             put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
@@ -58,15 +58,18 @@ object Pictures {
         val resolver = context.contentResolver
         val uri = requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values))
         return try {
+            pending(uri);check()
             requireNotNull(resolver.openOutputStream(uri)).use { stream: OutputStream ->
                 check(bitmap.compress(Bitmap.CompressFormat.PNG,100,stream)) { "画像を保存できませんでした。" }
             }
+            check()
             values.clear()
             values.put(MediaStore.MediaColumns.IS_PENDING,0)
             check(resolver.update(uri,values,null,null)==1)
+            pending(null)
             uri
         } catch (e: Throwable) {
-            resolver.delete(uri,null,null)
+            resolver.delete(uri,null,null);pending(null)
             throw e
         }
     }
