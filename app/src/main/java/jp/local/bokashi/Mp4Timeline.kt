@@ -1,6 +1,7 @@
 package jp.local.bokashi
 
 import android.content.Context
+import android.media.MediaFormat
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import java.nio.ByteBuffer
@@ -17,6 +18,7 @@ internal data class Mp4Edits(
     val audio: Map<Int, TrackEdit> = emptyMap(),
     val video: Map<Int, VideoEdit> = emptyMap(),
     val orientations: Map<Int, TrackOrientation> = emptyMap(),
+    val colors: Map<Int, VideoColor> = emptyMap(),
 )
 
 internal object Mp4Timeline {
@@ -137,6 +139,29 @@ internal object Mp4Timeline {
             return TrackOrientation(degrees, a.toLong() * d - b.toLong() * c < 0)
         }
 
+        // VisualSampleEntry has 78 fixed bytes before its optional child boxes (ISO/IEC 14496-12).
+        // A stream whose SPS has no VUI may carry its only range indication in an nclx box.
+        private fun Atom.videoColor(): VideoColor? {
+            val stsd = child("minf")?.child("stbl")?.child("stsd") ?: return null
+            if (stsd.field(4, 4).int != 1) return null
+            val entry = children(stsd.payload + 8, stsd.end).firstOrNull() ?: return null
+            if (entry.kind !in setOf("avc1", "avc3", "hvc1", "hev1", "vp09", "av01", "mp4v"))
+                return null
+            if (entry.end - entry.payload < 78) return null
+            val box =
+                children(entry.payload + 78, entry.end).firstOrNull { it.kind == "colr" }
+                    ?: return null
+            val type = String(box.field(0, 4).array(), Charsets.US_ASCII)
+            if (type !in setOf("nclx", "nclc")) return null
+            val matrix = box.field(8, 2).short.toInt() and 0xffff
+            val range =
+                if (type == "nclx") {
+                    if (box.field(10, 1).get().toInt() and 0x80 != 0) MediaFormat.COLOR_RANGE_FULL
+                    else MediaFormat.COLOR_RANGE_LIMITED
+                } else null
+            return VideoColor.fromIso(matrix, range)
+        }
+
         fun timelines(start: Long, end: Long): Mp4Edits {
             val firstKind = String(bytes(start + 4, 4).array(), Charsets.US_ASCII)
             if (firstKind !in setOf("ftyp", "moov", "mdat", "free", "wide", "skip"))
@@ -150,6 +175,7 @@ internal object Mp4Timeline {
             val audio = mutableMapOf<Int, TrackEdit>()
             val video = mutableMapOf<Int, VideoEdit>()
             val orientations = mutableMapOf<Int, TrackOrientation>()
+            val colors = mutableMapOf<Int, VideoColor>()
             for (track in children(movie.payload, movie.end).filter { it.kind == "trak" }) {
                 val media = track.child("mdia") ?: continue
                 val handler = media.child("hdlr") ?: continue
@@ -157,7 +183,10 @@ internal object Mp4Timeline {
                 if (kind != "soun" && kind != "vide") continue
                 val header = track.child("tkhd") ?: continue
                 val id = header.field(if (header.wide()) 20 else 12, 4).int
-                if (kind == "vide") orientations[id] = header.orientation()
+                if (kind == "vide") {
+                    orientations[id] = header.orientation()
+                    media.videoColor()?.let { colors[id] = it }
+                }
                 val edits = track.child("edts")?.child("elst") ?: continue
                 val mediaScale = media.child("mdhd")?.timeScale() ?: continue
                 val edit = readEdits(edits, movieScale, mediaScale) ?: continue
@@ -183,7 +212,7 @@ internal object Mp4Timeline {
                     video[id] = VideoEdit(Math.addExact(firstUs, edit.firstUs), edit.endUs, count)
                 }
             }
-            return Mp4Edits(audio, video, orientations)
+            return Mp4Edits(audio, video, orientations, colors)
         }
 
         private fun readEdits(box: Atom, movieScale: Long, mediaScale: Long): TrackEdit? {

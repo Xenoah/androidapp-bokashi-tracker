@@ -7,10 +7,30 @@ import androidx.media3.container.ParsableNalUnitBitArray
  * AVC may signal its YUV matrix while leaving the colour primaries unspecified. Android's combined
  * colour-standard field does not always expose that matrix to an app.
  */
-internal data class AvcColor(val standard: Int?, val range: Int) {
+internal data class VideoColor(val standard: Int?, val range: Int?) {
     companion object {
+        fun fromIso(matrix: Int, range: Int?): VideoColor {
+            val standard =
+                when (matrix) {
+                    1 -> MediaFormat.COLOR_STANDARD_BT709
+                    5,
+                    6 -> MediaFormat.COLOR_STANDARD_BT601_PAL
+                    9 -> MediaFormat.COLOR_STANDARD_BT2020
+                    else -> null
+                }
+            return VideoColor(standard, range)
+        }
+
+        fun resolve(format: MediaFormat, container: VideoColor?): VideoColor? {
+            val stream = fromFormat(format) ?: return container
+            return VideoColor(
+                stream.standard ?: container?.standard,
+                stream.range ?: container?.range,
+            )
+        }
+
         @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-        fun fromFormat(format: MediaFormat): AvcColor? {
+        fun fromFormat(format: MediaFormat): VideoColor? {
             if (format.getString(MediaFormat.KEY_MIME) != MediaFormat.MIMETYPE_VIDEO_AVC)
                 return null
             val buffer = format.getByteBuffer("csd-0")?.duplicate() ?: return null
@@ -36,7 +56,7 @@ internal data class AvcColor(val standard: Int?, val range: Int) {
 
         // ITU-T H.264, 7.3.2.1.1 and Annex E. Only walk to video_signal_type in the first SPS.
         @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-        internal fun fromSps(bytes: ByteArray, offset: Int, limit: Int = bytes.size): AvcColor? {
+        internal fun fromSps(bytes: ByteArray, offset: Int, limit: Int = bytes.size): VideoColor? {
             return try {
                 val bits = ParsableNalUnitBitArray(bytes, offset, limit)
                 fun ue(): Int {
@@ -104,15 +124,7 @@ internal data class AvcColor(val standard: Int?, val range: Int) {
                         bits.skipBits(16)
                         bits.readBits(8)
                     } else 2
-                val standard =
-                    when (matrix) {
-                        1 -> MediaFormat.COLOR_STANDARD_BT709
-                        5,
-                        6 -> MediaFormat.COLOR_STANDARD_BT601_PAL
-                        9 -> MediaFormat.COLOR_STANDARD_BT2020
-                        else -> null
-                    }
-                AvcColor(standard, range)
+                fromIso(matrix, range)
             } catch (_: RuntimeException) {
                 null // Incomplete or unsupported SPS. Let the platform supply its colour format.
             }
