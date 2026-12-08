@@ -1,0 +1,6 @@
+{
+  "input": "original unmasked 60-second generated camera video",
+  "expected": "reject",
+  "observed": "reject",
+  "comparison": "AssertionError: (0, 49.5682001119146, 49.5682001119146)"
+}
