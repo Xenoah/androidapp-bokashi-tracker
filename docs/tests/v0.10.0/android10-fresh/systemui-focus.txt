@@ -1,0 +1,6 @@
+  mWakefulness=Awake
+  mScreenOffTimeoutSetting=2147483647
+Display Power: state=ON
+  mCurrentFocus=Window{6199e4d u0 Application Not Responding: com.android.systemui}
+    mShowingDream=false mDreamingLockscreen=false mDreamingSleepToken=null
+2147483647
