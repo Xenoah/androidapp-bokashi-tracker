@@ -15,6 +15,7 @@ data class PhotoRequest(
     val faces: Boolean = true,
     val people: Boolean = false,
     val signature: String? = null,
+    val detail: Boolean = false,
 )
 
 class PhotoStore(context: Context) : JobStorage(context, "photo") {
@@ -26,10 +27,11 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
         faces: Boolean = true,
         people: Boolean = false,
         signature: String? = null,
+        detail: Boolean = false,
     ): String {
         require(boxes.size == kinds.size)
         val id = UUID.randomUUID().toString()
-        save(PhotoRequest(id, uri, boxes, strength, kinds, faces, people, signature))
+        save(PhotoRequest(id, uri, boxes, strength, kinds, faces, people, signature, detail))
         return id
     }
 
@@ -47,6 +49,7 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
                 .put("faces", spec.faces)
                 .put("people", spec.people)
                 .put("signature", spec.signature.orEmpty())
+                .put("detail", spec.detail)
         check(prefs.edit().putString("request", json.toString()).commit())
     }
 
@@ -72,6 +75,7 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
             obj.optBoolean("faces", true),
             obj.optBoolean("people", false),
             obj.optString("signature").takeIf { it.isNotEmpty() },
+            obj.optBoolean("detail", false),
         )
     }
 
@@ -84,7 +88,9 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
                 ?: Pictures.peopleSample(context)
         val candidates =
             try {
-                Detectors.get(context).detect(frame, spec.faces, spec.people) { complete, total ->
+                Detectors.get(context).detect(frame, spec.faces, spec.people, spec.detail) {
+                    complete,
+                    total ->
                     check()
                     progress(5 + complete * 90 / total, 100)
                 }

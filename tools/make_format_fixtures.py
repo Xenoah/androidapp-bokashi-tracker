@@ -94,3 +94,10 @@ for kind, lo, hi in children(*moov_range):
     struct.pack_into(">Ii", movie, elst + 8, movie_scale, start + scale)
     struct.pack_into(">I", movie, tkhd + 20, movie_scale)
 (assets / "trimmed-timeline.mp4").write_bytes(movie)
+
+# Six seconds of 1080p with B-frames and a fresh, continuous synthetic audio track.
+subprocess.run(common + ["-filter_threads", "1", "-stream_loop", "1", "-i", str(source),
+    "-f", "lavfi", "-i", "sine=frequency=660:sample_rate=48000:duration=6",
+    "-map", "0:v:0", "-map", "1:a:0", "-vf", "scale=1620:1080,pad=1920:1080:150:0",
+    "-frames:v", "72", "-c:v", "libx264", "-threads:v", "2", "-g", "12", "-bf", "2",
+    "-pix_fmt", "yuv420p", "-c:a", "aac", str(assets / "camera-1080.mp4")], check=True)

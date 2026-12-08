@@ -49,7 +49,7 @@ grep -qi 'Active default network: none' "$test_dir/environment.txt" || {
 }
 # The instrumentation publishes only synthetic fixtures in this emulator's Downloads.
 run_id="run-$(date +%s)-$$"
-"${device_adb[@]}" shell am instrument -w -r -e exerciseSystemTimeout true -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt"
+"${device_adb[@]}" shell am instrument -w -r -e exerciseSystemTimeout true -e exerciseScreenOff true -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt"
 grep -Eq '^OK \([0-9]+ tests\)' "$test_dir/android-test.txt"
 for screen in home photo track review playback result; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$screen.png" "$test_dir/screenshots/$screen.png"
@@ -66,3 +66,7 @@ python3 tools/audit_movie.py --audio app/src/androidTest/assets/dual-audio.mp4 "
 python3 tools/audit_movie.py --trim app/src/androidTest/assets/trimmed-audio.mp4 "$test_dir/trimmed-audio-export.mp4" | tee "$test_dir/trim-audit.json"
 "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/trimmed-video-export.mp4" "$test_dir/trimmed-video-export.mp4"
 python3 tools/audit_movie.py --video-edit app/src/androidTest/assets/trimmed-timeline.mp4 "$test_dir/trimmed-video-export.mp4" | tee "$test_dir/video-edit-audit.json"
+for evidence in small-subjects.json screen-off.json screen-off-export.mp4; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$evidence" "$test_dir/$evidence"
+done
+python3 tools/audit_movie.py --full-hd app/src/androidTest/assets/camera-1080.mp4 "$test_dir/screen-off-export.mp4" | tee "$test_dir/full-hd-audit.json"

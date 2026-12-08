@@ -60,24 +60,79 @@ class Detectors private constructor(private val context: Context) {
         bitmap: Bitmap,
         faces: Boolean,
         people: Boolean,
+        detail: Boolean = false,
         progress: Progress = { _, _ -> },
     ): List<Candidate> {
+        if (!faces && !people) return emptyList()
         val rgba = Mat()
-        return try {
+        try {
             Utils.bitmapToMat(bitmap, rgba)
-            buildList {
-                val total = listOf(faces, people).count { it }
-                if (total == 0) return@buildList
-                progress(0, total)
-                if (faces) {
-                    addAll(faces(rgba))
-                    progress(1, total)
-                }
-                if (people) {
-                    addAll(people(rgba))
-                    progress(total, total)
+            val w = rgba.cols()
+            val h = rgba.rows()
+            val whole = Rect(0, 0, w, h)
+            val windows = mutableListOf(whole)
+            if (detail && max(w, h) > (if (people) 416 else 640)) {
+                val tw = max(1, (w * .57).roundToInt())
+                val th = max(1, (h * .57).roundToInt())
+                for (y in listOf(0, h - th).distinct()) for (x in
+                    listOf(0, w - tw).distinct()) windows += Rect(x, y, tw, th)
+            }
+            val found = mutableListOf<Candidate>()
+            val total = windows.size * listOf(faces, people).count { it }
+            var steps = 0
+            progress(steps, total)
+            for (tile in windows) {
+                val patch = rgba.submat(tile)
+                try {
+                    fun addProposals(proposals: List<Candidate>) {
+                        if (tile == whole) found += proposals
+                        else
+                            for (candidate in proposals) {
+                                val b = candidate.box
+                                // A clipped proposal on an interior crop edge can cover half a
+                                // person.
+                                if (
+                                    (tile.x > 0 && b.left < .01f) ||
+                                        (tile.y > 0 && b.top < .01f) ||
+                                        (tile.x + tile.width < w && b.right > .99f) ||
+                                        (tile.y + tile.height < h && b.bottom > .99f)
+                                )
+                                    continue
+                                val mapped =
+                                    Box(
+                                        (tile.x + b.left * tile.width) / w,
+                                        (tile.y + b.top * tile.height) / h,
+                                        (tile.x + b.right * tile.width) / w,
+                                        (tile.y + b.bottom * tile.height) / h,
+                                    )
+                                val match =
+                                    found.indices
+                                        .filter { found[it].kind == candidate.kind }
+                                        .maxByOrNull { found[it].box.overlap(mapped) }
+                                if (match != null && found[match].box.overlap(mapped) >= .5f) {
+                                    val old = found[match]
+                                    found[match] =
+                                        old.copy(
+                                            box =
+                                                Box(
+                                                    min(old.box.left, mapped.left),
+                                                    min(old.box.top, mapped.top),
+                                                    max(old.box.right, mapped.right),
+                                                    max(old.box.bottom, mapped.bottom),
+                                                ),
+                                            confidence = max(old.confidence, candidate.confidence),
+                                        )
+                                } else found += candidate.copy(box = mapped)
+                            }
+                        progress(++steps, total)
+                    }
+                    if (faces) addProposals(faces(patch))
+                    if (people) addProposals(people(patch))
+                } finally {
+                    patch.release()
                 }
             }
+            return found
         } finally {
             rgba.release()
         }

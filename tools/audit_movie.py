@@ -1,5 +1,6 @@
 """Audit a default-strength export of the 36-frame bundled camera sample with FFmpeg."""
 from pathlib import Path
+from contextlib import ExitStack
 import hashlib
 import json
 import math
@@ -97,6 +98,64 @@ def audit_video_edit(source, output):
             "trimmed_audio": audit_trim(source, output)}
 
 
+def audit_full_hd(source, output):
+    width, height = 1920, 1080
+    pts, saved_pts = times(source), times(output)
+    assert len(pts) == len(saved_pts) == 72
+    assert all(abs(a - b) < .001 for a, b in zip(pts, saved_pts))
+    for path in (source, output):
+        info = probe(path, "-select_streams", "v:0", "-show_streams")["streams"][0]
+        assert (info["width"], info["height"]) == (width, height)
+
+    def decoder(path):
+        return subprocess.Popen(["ffmpeg", "-v", "error", "-threads", "2", "-filter_threads", "1",
+            "-i", str(path), "-an", "-f", "rawvideo", "-pix_fmt", "gray", "-threads", "1", "pipe:1"],
+            stdout=subprocess.PIPE)
+
+    inside, outside, grid = [], [], []
+    with ExitStack() as stack:
+        readers = [stack.enter_context(decoder(path)) for path in (source, output)]
+        try:
+            for index in range(len(pts)):
+                original, saved = (p.stdout.read(width * height) for p in readers)
+                assert len(original) == len(saved) == width * height
+                i = index % 36
+                x0 = round(150 + (45 + 6 * i) * 3.375)
+                y0 = round((115 + round(7 * math.sin(i * math.pi / 18))) * 3.375)
+                pixels = [y * width + x for y in range(y0 + 30, y0 + 205, 3)
+                          for x in range(x0 + 30, x0 + 365, 3)]
+                inside.append(statistics.mean(abs(saved[j] - original[j]) for j in pixels))
+                exterior = [y * width + x for y in range(0, height, 12) for x in range(0, width, 12)
+                            if x < x0-100 or x > x0+530 or y < y0-130 or y > y0+395]
+                outside.append(statistics.mean(abs(saved[j] - original[j]) for j in exterior))
+
+                # Measure the concentration of fine gradients along the 56-pixel mosaic grid.
+                step = 56
+                def phases(frame):
+                    xs, ys = [0] * step, [0] * step
+                    for y in range(y0+48, y0+186):
+                        for x in range(x0+60, x0+340):
+                            j = y * width + x
+                            xs[x % step] += abs(frame[j] - frame[j-1])
+                            ys[y % step] += abs(frame[j] - frame[j-width])
+                    return [max(sum(b[(q+d) % step] for d in (-1, 0, 1)) for q in range(step))
+                            / max(1, sum(b)) for b in (xs, ys)]
+                assert max(phases(original)) < .60, index
+                score = min(phases(saved))
+                assert score > .55, (index, score)
+                grid.append(score)
+            for process in readers:
+                assert not process.stdout.read(1) and process.wait() == 0
+        finally:
+            for process in readers:
+                if process.poll() is None: process.kill()
+
+    assert min(inside) > 10 and max(outside) < 7, (min(inside), max(outside))
+    return {"visible_frames": len(pts), "dimensions": [width, height],
+            "min_mask_luma_mae": round(min(inside), 3), "max_outside_luma_mae": round(max(outside), 3),
+            "min_mask_grid_edge_fraction": round(min(grid), 4), "audio": audit_audio(source, output)}
+
+
 def times(path):
     rows = probe(
         path, "-select_streams", "v:0", "-show_frames",
@@ -189,6 +248,8 @@ def audit(output):
 if __name__ == "__main__":
     if len(sys.argv) == 4 and sys.argv[1] == "--audio":
         report = audit_audio(Path(sys.argv[2]), Path(sys.argv[3]))
+    elif len(sys.argv) == 4 and sys.argv[1] == "--full-hd":
+        report = audit_full_hd(Path(sys.argv[2]), Path(sys.argv[3]))
     elif len(sys.argv) == 4 and sys.argv[1] == "--video-edit":
         report = audit_video_edit(Path(sys.argv[2]), Path(sys.argv[3]))
     elif len(sys.argv) == 4 and sys.argv[1] == "--trim":

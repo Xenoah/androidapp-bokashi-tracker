@@ -165,6 +165,7 @@ object MovieCodec {
         check: () -> Unit,
         progress: Progress,
         smart: Boolean = true,
+        detail: Boolean = false,
     ): Plan {
         val marks = ArrayList<FrameMark>(info.times.size)
         val tracks = ObjectTracks(ctx, smart)
@@ -175,7 +176,7 @@ object MovieCodec {
         var hasAnchor = false
         val signature =
             decode(ctx, uri, info, check) { index, pts, picture ->
-                AnalysisFrame(picture, info).use { frame ->
+                AnalysisFrame(picture, info, detail && (faces || people)).use { frame ->
                     val gray = frame.gray
                     val cut = prev?.let { gray.differsFrom(it) } ?: false
                     val anchor = anchors[index]
@@ -198,7 +199,10 @@ object MovieCodec {
                     }
                     if (failed && issue.isEmpty()) issue = "対象を見失いました"
                     if (includeAi && (faces || people)) {
-                        val candidates = Detectors.get(ctx).detect(frame.bitmap, faces, people)
+                        val candidates =
+                            Detectors.get(ctx).detect(frame.bitmap, faces, people, detail) { _, _ ->
+                                check()
+                            }
                         for (c in candidates) if (boxes.none { it.overlap(c.box) > .8f })
                             boxes += c.box
                         val missing = continuity.update(candidates, anchor != null || cut)
@@ -239,6 +243,9 @@ object MovieCodec {
             "モザイクをかける対象がありません。"
         }
         val resolver = ctx.contentResolver
+        require(MediaStore.VOLUME_EXTERNAL_PRIMARY in MediaStore.getExternalVolumeNames(ctx)) {
+            "端末の共有ストレージを開けません。ロックを解除してから再実行してください。"
+        }
         val values =
             ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, "Bokashi-${UUID.randomUUID()}.mp4")
@@ -247,7 +254,12 @@ object MovieCodec {
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
         val dest =
-            requireNotNull(resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values))
+            requireNotNull(
+                resolver.insert(
+                    MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+                    values,
+                )
+            )
         try {
             pending(dest)
             val fd = requireNotNull(resolver.openFileDescriptor(dest, "rw"))

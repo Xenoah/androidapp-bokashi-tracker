@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.os.SystemClock
 import java.util.concurrent.CancellationException
 import java.util.concurrent.Executors
@@ -15,6 +16,8 @@ class MediaJob : Service() {
     companion object {
         private const val CHANNEL = "local_processing"
         private const val ID = 71
+        // Renew only while the worker is making progress or checking cancellation.
+        private const val CPU_LEASE_MS = 20 * 60 * 1000L
         @Volatile private var activePhase: String? = null
         val active
             get() = activePhase != null
@@ -54,6 +57,25 @@ class MediaJob : Service() {
     private var isPhoto = false
     private var timedOut = false
     private var working = false
+    private var wakeLock: PowerManager.WakeLock? = null
+    private var renewAt = 0L
+
+    @Synchronized
+    private fun keepCpuAwake() {
+        val lock = wakeLock ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (now >= renewAt) {
+            lock.acquire(CPU_LEASE_MS)
+            renewAt = now + CPU_LEASE_MS / 2
+        }
+    }
+
+    @Synchronized
+    private fun releaseCpu() {
+        wakeLock?.let { if (it.isHeld) it.release() }
+        wakeLock = null
+    }
+
     private val manager by lazy { getSystemService(NotificationManager::class.java) }
 
     private fun notification(s: JobState, ongoing: Boolean): Notification {
@@ -112,7 +134,17 @@ class MediaJob : Service() {
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
                 else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
             startForeground(ID, notification(store.state(), true), type)
+            wakeLock =
+                getSystemService(PowerManager::class.java)
+                    .newWakeLock(
+                        PowerManager.PARTIAL_WAKE_LOCK,
+                        "jp.local.bokashi:media_processing",
+                    )
+                    .apply { setReferenceCounted(false) }
+            renewAt = 0L
+            keepCpuAwake()
         } catch (e: Exception) {
+            releaseCpu()
             activePhase = null
             store.state(JobState("error", "バックグラウンド処理を開始できませんでした。画面を開いて再実行してください。"))
             stopSelf()
@@ -132,7 +164,10 @@ class MediaJob : Service() {
                         }
                     store.state(JobState(mode, label))
                     var last = 0L
-                    val check = { if (cancel.get()) throw CancellationException() }
+                    val check = {
+                        if (cancel.get()) throw CancellationException()
+                        keepCpuAwake()
+                    }
                     val progress: Progress = { n, total ->
                         check()
                         val now = SystemClock.elapsedRealtime()
@@ -169,6 +204,7 @@ class MediaJob : Service() {
                                     check,
                                     progress,
                                     p.smart,
+                                    p.detail,
                                 )
                             check()
                             video.writePlan(p, plan)
@@ -194,6 +230,8 @@ class MediaJob : Service() {
                     JobState("cancelled", "キャンセルしました。保存済みの枠から再実行できます。")
                 } catch (e: Exception) {
                     JobState("error", e.localizedMessage ?: "処理できませんでした。")
+                } finally {
+                    releaseCpu()
                 }
             android.os.Handler(mainLooper).post {
                 val finished =
@@ -214,12 +252,15 @@ class MediaJob : Service() {
     override fun onTimeout(startId: Int, fgsType: Int) {
         timedOut = true
         interrupt()
+        releaseCpu()
         store.state(JobState("interrupted", "Androidの処理時間上限に達しました。画面から再実行してください。"))
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     override fun onDestroy() {
+        if (working) interrupt()
+        releaseCpu()
         worker.shutdown()
         super.onDestroy()
     }

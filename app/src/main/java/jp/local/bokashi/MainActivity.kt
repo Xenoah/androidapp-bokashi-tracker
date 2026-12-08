@@ -24,6 +24,7 @@ class MainActivity : StudioActivity() {
     private var kinds = emptyList<String>()
     private var wantFaces = true
     private var wantPeople = false
+    private var detail = false
     private var selection = -1
     private var strength = 5
     private var busy = false
@@ -74,6 +75,7 @@ class MainActivity : StudioActivity() {
             kinds = state.getStringArrayList("kinds") ?: boxes.map { "manual" }
             wantFaces = state.getBoolean("faces", true)
             wantPeople = state.getBoolean("people", false)
+            detail = state.getBoolean("detail", false)
             strength = state.getInt("strength", 5)
             lastOutput = state.getString("output")?.let(Uri::parse)
         }
@@ -98,6 +100,7 @@ class MainActivity : StudioActivity() {
         strength = r.strength
         wantFaces = r.faces
         wantPeople = r.people
+        detail = r.detail
         selection = -1
     }
 
@@ -125,6 +128,7 @@ class MainActivity : StudioActivity() {
         out.putStringArrayList("kinds", ArrayList(kinds))
         out.putBoolean("faces", wantFaces)
         out.putBoolean("people", wantPeople)
+        out.putBoolean("detail", detail)
         out.putInt("strength", strength)
         out.putString("output", lastOutput?.toString())
     }
@@ -329,6 +333,7 @@ class MainActivity : StudioActivity() {
             LinearLayout.LayoutParams(0, dp(48), 1f),
         )
         add(detection, top = 8)
+        add(option("小さい顔・人物も探す（時間がかかります）", detail) { detail = it })
         val controls = row()
         val label = text("モザイクの強さ  $strength", 15, ink, true)
         controls.addView(label, LinearLayout.LayoutParams(0, -2, 1f))
@@ -439,6 +444,7 @@ class MainActivity : StudioActivity() {
                         wantFaces,
                         wantPeople,
                         sourceSignature,
+                        detail,
                     )
                 MediaJob.start(this, mode)
                 busy = true

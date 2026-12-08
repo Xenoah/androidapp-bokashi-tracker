@@ -20,6 +20,7 @@ data class Project(
     val strength: Int = 5,
     val coverGaps: Boolean = false,
     val smart: Boolean = true,
+    val detail: Boolean = false,
 )
 
 class VideoStore(context: Context) : JobStorage(context, "video") {
@@ -56,6 +57,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
             o.getInt("strength"),
             o.getBoolean("cover"),
             o.optBoolean("smart", true),
+            o.optBoolean("detail", false),
         )
     }
 
@@ -78,6 +80,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                 .put("strength", p.strength)
                 .put("cover", p.coverGaps)
                 .put("smart", p.smart)
+                .put("detail", p.detail)
         check(prefs.edit().putString("project", json.toString()).commit()) { "編集内容を保存できませんでした。" }
     }
 

@@ -229,8 +229,8 @@ class Planar(val w: Int, val h: Int) {
         return GrayFrame(gw, gh, a)
     }
 
-    fun bitmap(info: ClipInfo): Bitmap {
-        val scale = min(1f, 640f / max(info.displayWidth, info.displayHeight))
+    fun bitmap(info: ClipInfo, maxEdge: Int = 640): Bitmap {
+        val scale = min(1f, maxEdge.toFloat() / max(info.displayWidth, info.displayHeight))
         val bw = max(1, (info.displayWidth * scale).roundToInt())
         val bh = max(1, (info.displayHeight * scale).roundToInt())
         val colors = IntArray(bw * bh)

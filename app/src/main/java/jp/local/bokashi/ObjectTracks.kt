@@ -12,9 +12,9 @@ import org.opencv.dnn.Dnn
 import org.opencv.imgproc.Imgproc
 import org.opencv.video.TrackerVit
 
-class AnalysisFrame(picture: Planar, info: ClipInfo) : Closeable {
+class AnalysisFrame(picture: Planar, info: ClipInfo, detail: Boolean = false) : Closeable {
     val gray = picture.gray(info)
-    private val color = lazy { picture.bitmap(info) }
+    private val color = lazy { picture.bitmap(info, if (detail) 1280 else 640) }
     val bitmap
         get() = color.value
 

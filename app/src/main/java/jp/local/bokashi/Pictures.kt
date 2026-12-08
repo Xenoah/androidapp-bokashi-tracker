@@ -105,6 +105,9 @@ object Pictures {
         pending: (Uri?) -> Unit = {},
         check: () -> Unit = {},
     ): Uri {
+        require(MediaStore.VOLUME_EXTERNAL_PRIMARY in MediaStore.getExternalVolumeNames(context)) {
+            "端末の共有ストレージを開けません。ロックを解除してから再実行してください。"
+        }
         val values =
             ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, "Bokashi-${UUID.randomUUID()}.png")
@@ -114,7 +117,12 @@ object Pictures {
             }
         val resolver = context.contentResolver
         val uri =
-            requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values))
+            requireNotNull(
+                resolver.insert(
+                    MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+                    values,
+                )
+            )
         return try {
             pending(uri)
             check()

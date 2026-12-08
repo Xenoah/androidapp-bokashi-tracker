@@ -403,6 +403,12 @@ class VideoActivity : StudioActivity() {
         )
         add(options)
         add(
+            checkbox("小さい顔・人物も探す（時間がかかります）", project.detail) {
+                change(project.copy(detail = it))
+                draw()
+            }
+        )
+        add(
             checkbox("手動枠の追跡にAIを使う", project.smart) {
                 change(project.copy(smart = it))
                 draw()
