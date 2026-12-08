@@ -19,6 +19,6 @@ JDK 17、Android SDK 35、Build Tools 35.0.0を使用します。
 
 出力APKは `app/build/outputs/apk/debug/app-debug.apk` です。配布用には環境変数 `BOKASHI_KEYSTORE` と `BOKASHI_KEY_PASSWORD` を設定して `./gradlew assembleRelease` を実行します。鍵のエイリアスは `bokashi` です。更新時は同じ鍵を使用してください。
 
-v0.2.0ではJVMの座標テスト4件、機内モードのAndroid 15（API 35・x86_64 AOSP ATD）で端末試験3件が合格しました。実際の重みで既知画像の顔・人物を検出し、一様な画像の誤検出ゼロ、保存したPNGの画素・公開状態を検査しました。実機とGitHub Actionsの実行は未確認です。[端末試験ログ](docs/tests/android-15.txt)・[モデルの出典・ライセンス](docs/MODELS.md)
+v0.2.1では半透明PNGの色と透明度を一緒に置き換えます。Android 10の機内モードでv0.2.0から同じ署名のまま上書きし、初回インストール日時を維持できることを確認しました。JVM 4件と署名済みAPKの端末試験4件が合格しました。試験には透過PNGを保存してモザイク内の画素を読み直す検査、既知の顔と人物の端末内検出を含みます。[端末試験ログ](docs/tests/v0.2.1-android10.txt)・[モデルと利用条件](docs/MODELS.md)
 
-スクリーンショットは署名済みv0.2.0の同梱サンプルをAndroid 11エミュレータで操作して撮影しました。`adb` をPATHに設定し、同じ版を入れた端末で `python3 tools/capture_sample.py docs/screenshots` を実行すると再撮影できます。
+画面例は署名済みv0.2.1の同梱サンプルをAndroid 10エミュレータで操作して撮影しました。[保存後の画面](docs/screenshots/saved.png)。同じ版を入れた専用エミュレータで `ANDROID_SERIAL=emulator-5554 python3 tools/capture_sample.py docs/screenshots` とすると再撮影できます。GitHub Actionsと実機での動作は未検証です。
