@@ -40,6 +40,7 @@ object MovieCodec {
             val track =
                 (0 until ex.trackCount).first { Clips.track(ex.getTrackFormat(it), "video/") }
             val format = ex.getTrackFormat(track)
+            val avcColor = AvcColor.fromFormat(format)
             // Bind reviewed boxes to the encoded pictures and their display orientation.
             val digest = java.security.MessageDigest.getInstance("SHA-256")
             val header = ByteBuffer.allocate(32)
@@ -78,7 +79,7 @@ object MovieCodec {
             val out = MediaCodec.BufferInfo()
             val frame =
                 Planar(info.width, info.height).apply {
-                    matrix = SdrMatrix.forDecoder(format, format)
+                    matrix = SdrMatrix.forDecoder(format, format, avcColor)
                 }
             var count = 0
             var fed = false
@@ -115,7 +116,7 @@ object MovieCodec {
                 }
                 val idx = codec.dequeueOutputBuffer(out, WAIT_US)
                 if (idx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                    frame.matrix = SdrMatrix.forDecoder(codec.outputFormat, format)
+                    frame.matrix = SdrMatrix.forDecoder(codec.outputFormat, format, avcColor)
                 }
                 if (idx >= 0) {
                     try {
@@ -370,6 +371,18 @@ object MovieCodec {
         )
     }
 
+    private fun copyColor(from: MediaFormat, into: MediaFormat) {
+        for (key in
+            listOf(
+                MediaFormat.KEY_COLOR_STANDARD,
+                MediaFormat.KEY_COLOR_RANGE,
+                MediaFormat.KEY_COLOR_TRANSFER,
+            )) {
+            if (from.containsKey(key) && from.getInteger(key) > 0)
+                into.setInteger(key, from.getInteger(key))
+        }
+    }
+
     private fun encode(
         ctx: Context,
         uri: Uri,
@@ -423,13 +436,10 @@ object MovieCodec {
                                     Clips.track(ex.getTrackFormat(it), "video/")
                                 }
                             )
-                        for (key in
-                            listOf(
-                                MediaFormat.KEY_COLOR_STANDARD,
-                                MediaFormat.KEY_COLOR_RANGE,
-                                MediaFormat.KEY_COLOR_TRANSFER,
-                            )) {
-                            if (source.containsKey(key)) setInteger(key, source.getInteger(key))
+                        copyColor(source, this)
+                        AvcColor.fromFormat(source)?.let { color ->
+                            color.standard?.let { setInteger(MediaFormat.KEY_COLOR_STANDARD, it) }
+                            setInteger(MediaFormat.KEY_COLOR_RANGE, color.range)
                         }
                     }
             codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
@@ -443,7 +453,15 @@ object MovieCodec {
                     require(videoTrack < 0)
                     videoTrack =
                         mux.addTrack(
-                            MediaFormatUtil.createFormatFromMediaFormat(codec.outputFormat)
+                            MediaFormatUtil.createFormatFromMediaFormat(
+                                codec.outputFormat.apply {
+                                    // Software encoders on API 29 can omit the colour description
+                                    // from
+                                    // their output format. These are the same YUV planes we
+                                    // submitted.
+                                    copyColor(format, this)
+                                }
+                            )
                         )
                 } else if (idx >= 0) {
                     try {

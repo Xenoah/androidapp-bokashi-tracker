@@ -42,3 +42,5 @@ MP4のコンテナ書き出しにはAndroidX Media3 muxer・container 1.9.4（Ap
 | `chart-709-full.mp4` | `5bcdd4d43fe0d7aacd61391c9af31678ddf729ce3b61f4d27fa0b29bb7ae1009` |
 | `chart-709-limited.mp4` | `67e14a28b98adff6c55d444d1da034c95f9f22322e690bbd94927894095af369` |
 | `face-dropout.mp4` | `bdc86873e5c2ad32f2ee1bff96fc3ce6ec9d7fcc033a05def6345e7fb299ac66` |
+
+Android 10では、AVCの原色・伝達関数が未指定で行列だけが指定された場合や、エンコーダーの出力情報から色が省かれた場合がありました。AVCのSPSに記録された行列とレンジを確認し、該当する値をMP4の映像トラックに渡します。[H.264のVUI仕様（Annex E）](https://www.itu.int/rec/T-REC-H.264)・[AndroidXのNAL単位のビット読み取り](https://developer.android.com/reference/androidx/media3/container/ParsableNalUnitBitArray)
