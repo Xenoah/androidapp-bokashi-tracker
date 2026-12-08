@@ -68,6 +68,35 @@ def audit_trim(source, output):
             "first_source_packet": 47, "last_source_packet": 94, "audio_duration_seconds": duration}
 
 
+def audit_video_edit(source, output):
+    def physical_video_count(path):
+        data = probe(path, "-ignore_editlist", "1", "-select_streams", "v:0", "-count_packets", "-show_streams")
+        return int(data["streams"][0]["nb_read_packets"])
+
+    assert physical_video_count(source) == 36 and physical_video_count(output) == 12
+    before, after = luma(SOURCE), luma(output)
+    stride = WIDTH * HEIGHT
+    assert len(before) == 36 * stride and len(after) == 12 * stride
+    # The fixed test mask ends at x=197. Compare the uncovered moving camera to
+    # every physical source frame, so merely rewriting timestamps cannot pass.
+    pixels = [y * WIDTH + x for y in range(105, 198, 2) for x in range(204, 345, 2)]
+    matches, errors = [], []
+    for i in range(12):
+        error = [
+            sum(abs(before[j * stride + pos] - after[i * stride + pos]) for pos in pixels) / len(pixels)
+            for j in range(36)
+        ]
+        best = min(range(36), key=error.__getitem__)
+        assert best == i + 12 and error[best] < 4, (i, best, error[best])
+        matches.append(best)
+        errors.append(error[best])
+    pts = times(output)
+    assert len(pts) == 12 and all(abs(t - i / 12) < .001 for i, t in enumerate(pts))
+    return {"physical_source_frames": 36, "physical_output_frames": 12,
+            "matching_source_indices": matches, "max_unmasked_luma_mae": round(max(errors), 4),
+            "trimmed_audio": audit_trim(source, output)}
+
+
 def times(path):
     rows = probe(
         path, "-select_streams", "v:0", "-show_frames",
@@ -160,6 +189,8 @@ def audit(output):
 if __name__ == "__main__":
     if len(sys.argv) == 4 and sys.argv[1] == "--audio":
         report = audit_audio(Path(sys.argv[2]), Path(sys.argv[3]))
+    elif len(sys.argv) == 4 and sys.argv[1] == "--video-edit":
+        report = audit_video_edit(Path(sys.argv[2]), Path(sys.argv[3]))
     elif len(sys.argv) == 4 and sys.argv[1] == "--trim":
         report = audit_trim(Path(sys.argv[2]), Path(sys.argv[3]))
     else:

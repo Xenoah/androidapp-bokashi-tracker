@@ -74,3 +74,23 @@ for kind, lo, hi in children(*moov_range):
     struct.pack_into(">I", movie, tkhd + 20, 1000)
     struct.pack_into(">Ii", movie, elst + 8, 1000, 49024)
 (assets / "trimmed-audio.mp4").write_bytes(movie)
+
+# Both tracks retain three physical seconds, with only the middle second presented.
+movie = bytearray(source.read_bytes())
+mvhd, _ = child(moov_range, b"mvhd")
+movie_scale = struct.unpack_from(">I", movie, mvhd + 12)[0]
+struct.pack_into(">I", movie, mvhd + 16, movie_scale)
+for kind, lo, hi in children(*moov_range):
+    if kind != b"trak":
+        continue
+    media = child((lo, hi), b"mdia")
+    mdhd, _ = child(media, b"mdhd")
+    scale = struct.unpack_from(">I", movie, mdhd + 12)[0]
+    tkhd, _ = child((lo, hi), b"tkhd")
+    elst, _ = child(child((lo, hi), b"edts"), b"elst")
+    assert movie[elst] == movie[mdhd] == movie[tkhd] == 0
+    assert struct.unpack_from(">I", movie, elst + 4)[0] == 1
+    start = struct.unpack_from(">i", movie, elst + 12)[0]
+    struct.pack_into(">Ii", movie, elst + 8, movie_scale, start + scale)
+    struct.pack_into(">I", movie, tkhd + 20, movie_scale)
+(assets / "trimmed-timeline.mp4").write_bytes(movie)

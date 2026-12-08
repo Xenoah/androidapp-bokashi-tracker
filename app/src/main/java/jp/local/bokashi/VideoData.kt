@@ -12,7 +12,18 @@ data class ClipInfo(
     val rotation: Int,
     val times: LongArray,
     val durationUs: Long,
+    val timeShiftUs: Long = 0,
+    val editEndUs: Long? = null,
+    val needsExactPreview: Boolean = false,
 ) {
+    fun visibleTime(rawUs: Long): Long? {
+        val time = Math.addExact(rawUs, timeShiftUs)
+        // Integer conversion from two MP4 time scales can put an exact boundary at -1 µs.
+        if (time < (if (editEndUs == null) 0L else -1L) || (editEndUs != null && time >= editEndUs))
+            return null
+        return time.coerceAtLeast(0)
+    }
+
     val displayWidth
         get() = if (rotation % 180 == 0) width else height
 
@@ -66,11 +77,28 @@ object Clips {
             }
             x.selectTrack(v.single())
             // Decode pre-roll samples but index only frames on the visible timeline.
+            val edit = Mp4Timeline.read(context, uri).video[number(f, MediaFormat.KEY_TRACK_ID, -1)]
+            val shift = edit?.let { Math.subtractExact(it.firstUs, x.sampleTime) } ?: 0L
+            val timeline =
+                ClipInfo(
+                    f.getInteger(MediaFormat.KEY_WIDTH),
+                    f.getInteger(MediaFormat.KEY_HEIGHT),
+                    number(f, MediaFormat.KEY_ROTATION, 0),
+                    longArrayOf(),
+                    0,
+                    shift,
+                    edit?.endUs,
+                )
+            var physicalCount = 0L
+            var hiddenBefore = false
             var buffer = LongArray(512)
             var count = 0
             while (x.sampleTrackIndex >= 0) {
-                val time = x.sampleTime
-                if (time >= 0) {
+                physicalCount++
+                val raw = x.sampleTime
+                val time = timeline.visibleTime(raw)
+                if (time == null && Math.addExact(raw, shift) < -1L) hiddenBefore = true
+                if (time != null) {
                     if (count == buffer.size) buffer = buffer.copyOf(Math.multiplyExact(count, 2))
                     buffer[count++] = time
                 }
@@ -80,15 +108,23 @@ object Clips {
             require(pts.isNotEmpty() && (1 until pts.size).all { pts[it] > pts[it - 1] }) {
                 "この動画のフレーム時刻に対応していません。"
             }
+            if (edit != null) {
+                require(physicalCount == edit.sampleCount) {
+                    "この端末では編集区間を確認できません。先に一本の動画に書き出してください。"
+                }
+                require(!hiddenBefore || pts.first() <= 1L) { "コマの途中で始まる動画です。先に一本の動画に書き出してください。" }
+            }
             val duration =
-                if (f.containsKey(MediaFormat.KEY_DURATION)) f.getLong(MediaFormat.KEY_DURATION)
-                else pts.last() + (if (pts.size > 1) pts.last() - pts[pts.lastIndex - 1] else 33333)
-            return ClipInfo(
-                f.getInteger(MediaFormat.KEY_WIDTH),
-                f.getInteger(MediaFormat.KEY_HEIGHT),
-                number(f, MediaFormat.KEY_ROTATION, 0),
-                pts,
-                duration,
+                edit?.endUs
+                    ?: if (f.containsKey(MediaFormat.KEY_DURATION))
+                        f.getLong(MediaFormat.KEY_DURATION)
+                    else
+                        pts.last() +
+                            (if (pts.size > 1) pts.last() - pts[pts.lastIndex - 1] else 33333)
+            return timeline.copy(
+                times = pts,
+                durationUs = duration,
+                needsExactPreview = edit != null && (shift != 0L || count.toLong() != physicalCount),
             )
         } finally {
             x.release()
@@ -96,6 +132,7 @@ object Clips {
     }
 
     fun preview(ctx: Context, uri: Uri, info: ClipInfo, index: Int): Bitmap {
+        if (info.needsExactPreview) return MovieCodec.preview(ctx, uri, info, index)
         val r = MediaMetadataRetriever()
         try {
             r.setDataSource(ctx, uri)

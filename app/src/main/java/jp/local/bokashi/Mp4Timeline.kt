@@ -7,13 +7,20 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 
 /** Absolute PTS of the first compressed audio packet and the end of the audible edit. */
-internal data class AudioEdit(val firstUs: Long, val audibleStartUs: Long, val endUs: Long)
+internal data class TrackEdit(val firstUs: Long, val startUs: Long, val endUs: Long)
 
-internal object AudioTimeline {
+internal data class VideoEdit(val firstUs: Long, val endUs: Long, val sampleCount: Long)
+
+internal data class Mp4Edits(
+    val audio: Map<Int, TrackEdit> = emptyMap(),
+    val video: Map<Int, VideoEdit> = emptyMap(),
+)
+
+internal object Mp4Timeline {
     // On Android 10 MediaExtractor reports audio decode times without the MP4 edit list.
     // Read only numeric timing fields. Neither source metadata nor source boxes enter the output.
-    fun read(context: Context, uri: Uri): Map<Int, AudioEdit> {
-        val asset = context.contentResolver.openAssetFileDescriptor(uri, "r") ?: return emptyMap()
+    fun read(context: Context, uri: Uri): Mp4Edits {
+        val asset = context.contentResolver.openAssetFileDescriptor(uri, "r") ?: return Mp4Edits()
         asset.use {
             val copy = ParcelFileDescriptor.dup(asset.fileDescriptor)
             ParcelFileDescriptor.AutoCloseInputStream(copy).use { input ->
@@ -22,12 +29,12 @@ internal object AudioTimeline {
                     try {
                         channel.size()
                     } catch (_: java.io.IOException) {
-                        return emptyMap()
+                        return Mp4Edits()
                     }
                 val start = asset.startOffset
                 val length = asset.declaredLength.takeIf { it >= 0 } ?: (size - start)
                 if (length < 8 || start < 0 || start > size || length > size - start)
-                    return emptyMap()
+                    return Mp4Edits()
                 return Reader(channel).timelines(start, start + length)
             }
         }
@@ -90,56 +97,79 @@ internal object AudioTimeline {
             )
         }
 
-        fun timelines(start: Long, end: Long): Map<Int, AudioEdit> {
+        fun timelines(start: Long, end: Long): Mp4Edits {
             val firstKind = String(bytes(start + 4, 4).array(), Charsets.US_ASCII)
             if (firstKind !in setOf("ftyp", "moov", "mdat", "free", "wide", "skip"))
-                return emptyMap()
-            val movie = children(start, end).firstOrNull { it.kind == "moov" } ?: return emptyMap()
-            val movieScale = movie.child("mvhd")?.timeScale() ?: return emptyMap()
-            return buildMap {
-                for (track in children(movie.payload, movie.end).filter { it.kind == "trak" }) {
-                    val media = track.child("mdia") ?: continue
-                    val handler = media.child("hdlr") ?: continue
-                    if (String(handler.field(8, 4).array(), Charsets.US_ASCII) != "soun") continue
-                    val edits = track.child("edts")?.child("elst") ?: continue
-                    val mediaScale = media.child("mdhd")?.timeScale() ?: continue
-                    val header = track.child("tkhd") ?: continue
-                    val id = header.field(if (header.wide()) 20 else 12, 4).int
-                    readEdits(edits, movieScale, mediaScale)?.let { put(id, it) }
+                return Mp4Edits()
+            val movie = children(start, end).firstOrNull { it.kind == "moov" } ?: return Mp4Edits()
+            val movieScale = movie.child("mvhd")?.timeScale() ?: return Mp4Edits()
+            val audio = mutableMapOf<Int, TrackEdit>()
+            val video = mutableMapOf<Int, VideoEdit>()
+            for (track in children(movie.payload, movie.end).filter { it.kind == "trak" }) {
+                val media = track.child("mdia") ?: continue
+                val handler = media.child("hdlr") ?: continue
+                val kind = String(handler.field(8, 4).array(), Charsets.US_ASCII)
+                if (kind != "soun" && kind != "vide") continue
+                val edits = track.child("edts")?.child("elst") ?: continue
+                val mediaScale = media.child("mdhd")?.timeScale() ?: continue
+                val header = track.child("tkhd") ?: continue
+                val id = header.field(if (header.wide()) 20 else 12, 4).int
+                val edit = readEdits(edits, movieScale, mediaScale) ?: continue
+                if (kind == "soun") {
+                    audio[id] = edit
+                } else {
+                    require(edit.startUs == 0L) { "先頭に空白のある映像です。一本の動画に書き出してから読み込んでください。" }
+                    val table = requireNotNull(media.child("minf")?.child("stbl"))
+                    val sizes = requireNotNull(table.child("stsz") ?: table.child("stz2"))
+                    val count = Integer.toUnsignedLong(sizes.field(8, 4).int)
+                    val offsets = table.child("ctts")
+                    val firstOffset =
+                        offsets?.let {
+                            if (it.field(4, 4).int == 0) 0L
+                            else {
+                                val value = it.field(12, 4).int
+                                if (it.wide()) value.toLong() else Integer.toUnsignedLong(value)
+                            }
+                        } ?: 0L
+                    val firstUs =
+                        if (firstOffset < 0) -micros(-firstOffset, mediaScale)
+                        else micros(firstOffset, mediaScale)
+                    video[id] = VideoEdit(Math.addExact(firstUs, edit.firstUs), edit.endUs, count)
                 }
             }
+            return Mp4Edits(audio, video)
         }
 
-        private fun readEdits(box: Atom, movieScale: Long, mediaScale: Long): AudioEdit? {
+        private fun readEdits(box: Atom, movieScale: Long, mediaScale: Long): TrackEdit? {
             val wide = box.wide()
             val count = Integer.toUnsignedLong(box.field(4, 4).int)
             val stride = if (wide) 20 else 12
-            require(count <= (box.end - box.payload - 8) / stride) { "音声の編集リストが不正です。" }
+            require(count <= (box.end - box.payload - 8) / stride) { "動画の編集リストが不正です。" }
             // MP4 recordings normally have an optional start offset, then one continuous audio
             // edit.
             // A cut-and-splice list needs sample selection; blindly copying every packet is unsafe.
-            require(count <= 2) { "複数の音声編集区間があります。先に一本の動画に書き出してください。" }
+            require(count <= 2) { "複数の編集区間があります。先に一本の動画に書き出してください。" }
             var lead = 0L
-            var edit: AudioEdit? = null
+            var edit: TrackEdit? = null
             repeat(count.toInt()) { i ->
                 val entry = box.field(8 + i * stride, stride)
                 val duration = if (wide) entry.long else Integer.toUnsignedLong(entry.int)
                 val mediaTime = if (wide) entry.long else entry.int.toLong()
-                require(entry.int == 0x10000 && edit == null) { "この音声の編集速度・区間には対応していません。" }
+                require(entry.int == 0x10000 && edit == null) { "この素材の編集速度・区間には対応していません。" }
                 if (mediaTime == -1L) lead = Math.addExact(lead, duration)
                 else if (duration > 0) {
                     require(lead == 0L || mediaTime == 0L) {
-                        "開始遅延とトリミングを同時に含む音声です。先に一本の動画に書き出してください。"
+                        "開始遅延とトリミングを同時に含む素材です。先に一本の動画に書き出してください。"
                     }
                     edit =
-                        AudioEdit(
+                        TrackEdit(
                             micros(lead, movieScale) - micros(mediaTime, mediaScale),
                             micros(lead, movieScale),
                             micros(Math.addExact(lead, duration), movieScale),
                         )
                 }
             }
-            require(edit != null || lead == 0L) { "音声の再生区間がありません。" }
+            require(edit != null || lead == 0L) { "素材の再生区間がありません。" }
             return edit
         }
     }

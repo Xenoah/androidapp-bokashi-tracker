@@ -29,6 +29,7 @@ object MovieCodec {
         uri: Uri,
         info: ClipInfo,
         check: () -> Unit,
+        previewIndex: Int? = null,
         visit: (Int, Long, Planar) -> Unit,
     ): String {
         val ex = MediaExtractor()
@@ -40,8 +41,9 @@ object MovieCodec {
             val format = ex.getTrackFormat(track)
             // Bind reviewed boxes to the encoded pictures and their display orientation.
             val digest = java.security.MessageDigest.getInstance("SHA-256")
-            val header = ByteBuffer.allocate(16)
+            val header = ByteBuffer.allocate(32)
             header.putInt(info.width).putInt(info.height).putInt(info.rotation)
+            header.putLong(info.timeShiftUs).putLong(info.editEndUs ?: -1L)
             digest.update(header.array(), 0, header.position())
             digest.update(
                 requireNotNull(format.getString(MediaFormat.KEY_MIME))
@@ -51,6 +53,13 @@ object MovieCodec {
                 format.getByteBuffer(key)?.duplicate()?.let { digest.update(it) }
             }
             ex.selectTrack(track)
+            val previewTime = previewIndex?.let { info.times[it] }
+            if (previewTime != null) {
+                ex.seekTo(
+                    (previewTime - info.timeShiftUs).coerceAtLeast(0),
+                    MediaExtractor.SEEK_TO_PREVIOUS_SYNC,
+                )
+            }
             val codec =
                 MediaCodec.createDecoderByType(
                     requireNotNull(format.getString(MediaFormat.KEY_MIME))
@@ -101,16 +110,19 @@ object MovieCodec {
                 val idx = codec.dequeueOutputBuffer(out, WAIT_US)
                 if (idx >= 0) {
                     try {
-                        if (out.size > 0 && out.presentationTimeUs >= 0) {
-                            require(
-                                count < info.times.size &&
-                                    info.times[count] == out.presentationTimeUs
-                            ) {
+                        val presented =
+                            if (out.size > 0) info.visibleTime(out.presentationTimeUs) else null
+                        if (
+                            presented != null && (previewTime == null || presented == previewTime)
+                        ) {
+                            val index = previewIndex ?: count
+                            require(index < info.times.size && info.times[index] == presented) {
                                 "フレームの時刻がプレビューと一致しません。"
                             }
                             requireNotNull(codec.getOutputImage(idx)) { "この動画形式の画素を読み出せません。" }
                                 .use { frame.read(it) }
-                            visit(count, out.presentationTimeUs, frame)
+                            visit(index, presented, frame)
+                            if (previewIndex != null) return ""
                             count++
                         }
                     } finally {
@@ -130,6 +142,17 @@ object MovieCodec {
                 ex.release()
             }
         }
+    }
+
+    internal fun preview(
+        ctx: Context,
+        uri: Uri,
+        info: ClipInfo,
+        index: Int,
+    ): android.graphics.Bitmap {
+        var result: android.graphics.Bitmap? = null
+        decode(ctx, uri, info, {}, index) { _, _, picture -> result = picture.bitmap(info) }
+        return requireNotNull(result) { "編集区間のコマを読み込めませんでした。" }
     }
 
     fun analyze(
@@ -295,7 +318,7 @@ object MovieCodec {
         val ex = MediaExtractor()
         try {
             ex.setDataSource(ctx, uri, null)
-            val audioEdits = AudioTimeline.read(ctx, uri)
+            val audioEdits = Mp4Timeline.read(ctx, uri).audio
             val audio =
                 (0 until ex.trackCount)
                     .filter { Clips.track(ex.getTrackFormat(it), "audio/") }
@@ -453,9 +476,9 @@ object MovieCodec {
                         // packets. Copying a whole hidden prefix would expose trimmed source audio.
                         val beforeEdit =
                             edit != null &&
-                                time < edit.audibleStartUs &&
+                                time < edit.startUs &&
                                 hasNext &&
-                                reader.sampleTime - delayUs < edit.audibleStartUs
+                                reader.sampleTime - delayUs < edit.startUs
                         if (!beforeEdit) {
                             lastTime = time
                             out.set(0, n, time, sync)

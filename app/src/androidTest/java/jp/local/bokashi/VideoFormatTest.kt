@@ -38,6 +38,60 @@ class VideoFormatTest {
     }
 
     @Test
+    fun editedVideoPreviewsAndExportsOnlyTheTwelveMiddleFrames() =
+        withExport("trimmed-timeline.mp4") { input, before, output, after ->
+            assertEquals(12, before.times.size)
+            assertEquals(12, after.times.size)
+            assertEquals(1_000_000L, before.durationUs)
+            assertTrue(abs(after.durationUs - before.durationUs) <= 1_000L)
+            for (index in before.times.indices) {
+                assertTrue(abs(before.times[index] - index * 1_000_000L / 12) <= 1L)
+                assertTrue(abs(before.times[index] - after.times[index]) <= 1_000L)
+            }
+            val original = File(ctx.cacheDir, "trim-visible-reference.mp4")
+            try {
+                ctx.assets.open("sample/camera.mp4").use { stream ->
+                    original.outputStream().use { stream.copyTo(it) }
+                }
+                val uri = Uri.fromFile(original)
+                val uncut = Clips.inspect(ctx, uri)
+                for (index in listOf(0, 6, 11)) {
+                    val expected = Clips.preview(ctx, uri, uncut, index + 12)
+                    val actual = Clips.preview(ctx, input, before, index)
+                    try {
+                        assertEquals(expected.width, actual.width)
+                        assertEquals(expected.height, actual.height)
+                        // Sample where the camera has moved since the hidden opening.
+                        var error = 0L
+                        var samples = 0
+                        for (y in 104 until 200 step 2) for (x in 35 until 320 step 2) {
+                            error +=
+                                abs(
+                                    android.graphics.Color.green(expected.getPixel(x, y)) -
+                                        android.graphics.Color.green(actual.getPixel(x, y))
+                                )
+                            samples++
+                        }
+                        assertTrue(
+                            "preview frame $index MAE=" + error.toDouble() / samples,
+                            error.toDouble() / samples < 5.0,
+                        )
+                    } finally {
+                        expected.recycle()
+                        actual.recycle()
+                    }
+                }
+            } finally {
+                original.delete()
+            }
+            TestEvidence.write(ctx, "trimmed-video-export.mp4", "video/mp4") { stream ->
+                requireNotNull(ctx.contentResolver.openInputStream(output)).use {
+                    it.copyTo(stream)
+                }
+            }
+        }
+
+    @Test
     fun trimmedAudioDropsHiddenPacketsOutsideTheAudibleSecond() =
         withExport("trimmed-audio.mp4") { _, _, output, _ ->
             val reader = MediaExtractor()

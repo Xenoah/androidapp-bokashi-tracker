@@ -32,7 +32,10 @@ fi
 sdk="$("${device_adb[@]}" shell getprop ro.build.version.sdk | tr -d '\r')"
 if (( sdk >= 30 )); then "${device_adb[@]}" shell cmd connectivity airplane-mode enable; fi
 "${device_adb[@]}" shell svc wifi disable
-"${device_adb[@]}" shell svc data disable
+# Wi-Fi-only images have no telephony service. Verify the actual network state below.
+if "${device_adb[@]}" shell service check phone | grep -q 'phone: found'; then
+  "${device_adb[@]}" shell svc data disable
+fi
 {
   sha256sum "$app_apk"
   "${device_adb[@]}" shell getprop ro.build.fingerprint
@@ -61,3 +64,5 @@ python3 tools/audit_movie.py "$test_dir/camera-export.mp4" | tee "$test_dir/fram
 python3 tools/audit_movie.py --audio app/src/androidTest/assets/dual-audio.mp4 "$test_dir/dual-audio-export.mp4" | tee "$test_dir/audio-audit.json"
 "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/trimmed-audio-export.mp4" "$test_dir/trimmed-audio-export.mp4"
 python3 tools/audit_movie.py --trim app/src/androidTest/assets/trimmed-audio.mp4 "$test_dir/trimmed-audio-export.mp4" | tee "$test_dir/trim-audit.json"
+"${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/trimmed-video-export.mp4" "$test_dir/trimmed-video-export.mp4"
+python3 tools/audit_movie.py --video-edit app/src/androidTest/assets/trimmed-timeline.mp4 "$test_dir/trimmed-video-export.mp4" | tee "$test_dir/video-edit-audit.json"
