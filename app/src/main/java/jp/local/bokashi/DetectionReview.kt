@@ -4,6 +4,7 @@ package jp.local.bokashi
 internal class DetectionReview(size: Int) {
     companion object {
         private const val PREFIX = "後のコマで"
+
         fun needsEarlierReview(frame: FrameMark?) = frame?.issue?.startsWith(PREFIX) == true
     }
 
@@ -30,12 +31,14 @@ internal class DetectionReview(size: Int) {
             val people = personCounts[i]
             if (faces >= 0) {
                 if (frames[i].issue.isEmpty() && (faces < facesLater || people < peopleLater)) {
-                    val subject = when {
-                        faces < facesLater && people < peopleLater -> "顔と全身"
-                        faces < facesLater -> "顔"
-                        else -> "全身"
-                    }
-                    frames[i] = frames[i].copy(issue = "${PREFIX}${subject}の候補が増えています。登場前か見落としかを確認してください")
+                    val subject =
+                        when {
+                            faces < facesLater && people < peopleLater -> "顔と全身"
+                            faces < facesLater -> "顔"
+                            else -> "全身"
+                        }
+                    frames[i] =
+                        frames[i].copy(issue = "${PREFIX}${subject}の候補が増えています。登場前か見落としかを確認してください")
                 }
                 facesLater = maxOf(facesLater, faces)
                 peopleLater = maxOf(peopleLater, people)

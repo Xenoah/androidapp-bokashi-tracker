@@ -21,3 +21,8 @@ subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-nostdin","-y","-lo
                 "-color_range","tv","-colorspace","smpte170m","-color_primaries","smpte170m",
                 "-color_trc","bt709","-c:a","aac","-movflags","+faststart",str(assets/"initial-faces.mp4")],
                check=True)
+# A genuine later entrance, used to exercise the editor's explicit confirmation.
+subprocess.run(["ffmpeg","-v","error","-y","-i",str(assets/"initial-faces.mp4"),"-vf",
+                "drawbox=x=0:y=0:w=240:h=320:color=0xc0c0c0:t=fill:enable='lt(n,3)'",
+                "-c:v","libx264","-crf","18","-threads","1","-g","6","-c:a","copy",
+                "-movflags","+faststart",str(assets/"face-entrance.mp4")], check=True)

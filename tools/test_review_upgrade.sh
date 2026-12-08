@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 device=(adb -s "${ANDROID_SERIAL:?Set ANDROID_SERIAL to a dedicated emulator}")
 old=${BOKASHI_PREVIOUS_APK:?Supply the expected installed APK}
 new=${BOKASHI_UPGRADE_APK:?Supply the signed APK carrying the new review rules}
-driver=${BOKASHI_SIGNED_TEST_APK:?Supply this revision's instrumentation APK signed by the same key}
+driver=${BOKASHI_SIGNED_TEST_APK:?Supply the matching instrumentation APK signed by the same key}
 out="${1:-build/review-upgrade}"
 mkdir -p "$out"
 if [[ "$("${device[@]}" shell getprop ro.boot.qemu | tr -d '\r')" != 1 ]]; then

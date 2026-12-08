@@ -16,26 +16,42 @@ class InitialFacesTest {
         val file = File(ctx.cacheDir, "initial-faces.mp4")
         val saved = mutableListOf<Uri>()
         try {
-            inst.context.assets.open(file.name).use { input -> file.outputStream().use(input::copyTo) }
+            inst.context.assets.open(file.name).use { input ->
+                file.outputStream().use(input::copyTo)
+            }
             val source = Uri.fromFile(file)
             val info = Clips.inspect(ctx, source)
-            val plan = MovieCodec.analyze(ctx, source, info, emptyMap(), true, false, {}, { _, _ -> })
+            val plan =
+                MovieCodec.analyze(ctx, source, info, emptyMap(), true, false, {}, { _, _ -> })
             fun export(cover: Boolean, name: String): Uri {
-                val output = MovieCodec.export(ctx, source, info, plan, 9, cover, {}, {}, { _, _ -> })
+                val output =
+                    MovieCodec.export(ctx, source, info, plan, 9, cover, {}, {}, { _, _ -> })
                 saved += output
                 TestEvidence.write(ctx, name, "video/mp4") { stream ->
-                    requireNotNull(ctx.contentResolver.openInputStream(output)).use { it.copyTo(stream) }
+                    requireNotNull(ctx.contentResolver.openInputStream(output)).use {
+                        it.copyTo(stream)
+                    }
                 }
                 return output
             }
-            val denial = runCatching { export(false, "initial-faces-unreviewed.mp4") }.exceptionOrNull()
+            val denial =
+                runCatching { export(false, "initial-faces-unreviewed.mp4") }.exceptionOrNull()
             val covered = export(true, "initial-faces-covered.mp4")
-            val rows = plan.frames.map { f ->
-                JSONObject().put("pts_us", f.pts).put("issue", f.issue).put("boxes",
-                    JSONArray(f.boxes.map { listOf(it.left, it.top, it.right, it.bottom) }))
-            }
-            val report = JSONObject().put("frames", JSONArray(rows)).put("gaps", JSONArray(plan.gaps))
-                .put("unchecked_export_blocked", denial?.message?.contains("要確認") == true)
+            val rows =
+                plan.frames.map { f ->
+                    JSONObject()
+                        .put("pts_us", f.pts)
+                        .put("issue", f.issue)
+                        .put(
+                            "boxes",
+                            JSONArray(f.boxes.map { listOf(it.left, it.top, it.right, it.bottom) }),
+                        )
+                }
+            val report =
+                JSONObject()
+                    .put("frames", JSONArray(rows))
+                    .put("gaps", JSONArray(plan.gaps))
+                    .put("unchecked_export_blocked", denial?.message?.contains("要確認") == true)
             TestEvidence.write(ctx, "initial-faces.json", "application/json") {
                 it.write(report.toString(2).toByteArray())
             }

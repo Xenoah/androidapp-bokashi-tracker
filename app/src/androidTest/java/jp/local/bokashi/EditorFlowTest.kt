@@ -338,7 +338,7 @@ class EditorFlowTest {
                 // or Search index. The folder path is available as soon as the file is published.
                 if (InstrumentationRegistry.getArguments().getString("preferFolder") == "true" ||
                     !device.wait(Until.hasObject(file), 3_000)) {
-                    device.browseFixtureFolder(ctx, isVideo)
+                    device.browseFixtureFolder(ctx, isVideo, display)
                 }
                 // DocumentsUI can replace a row after its thumbnail or provider metadata arrives.
                 await(timeout) {
