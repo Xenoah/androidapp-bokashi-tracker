@@ -52,6 +52,77 @@ class PictureTest {
     }
 
     @Test
+    fun everyExifRotationAndReflectionIsBakedIntoTheSavedPng() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val colors = intArrayOf(Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW)
+        val order = listOf("0123", "1032", "3210", "2301", "0213", "2031", "3120", "1302")
+        val jpeg = java.io.File(ctx.cacheDir, "eight-orientations.jpg")
+        val source = Bitmap.createBitmap(160, 100, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(source)
+        val paint = android.graphics.Paint()
+        for (index in colors.indices) {
+            val left = index % 2 * 80f
+            val top = index / 2 * 50f
+            paint.color = colors[index]
+            canvas.drawRect(left, top, left + 80, top + 50, paint)
+        }
+        try {
+            for ((index, expected) in order.withIndex()) {
+                jpeg.outputStream().use {
+                    assertTrue(source.compress(Bitmap.CompressFormat.JPEG, 100, it))
+                }
+                android.media.ExifInterface(jpeg.absolutePath).apply {
+                    setAttribute(
+                        android.media.ExifInterface.TAG_ORIENTATION,
+                        (index + 1).toString(),
+                    )
+                    saveAttributes()
+                }
+                val decoded = Pictures.decode(ctx, android.net.Uri.fromFile(jpeg), false)
+                val masked = Pictures.render(decoded, listOf(Box(.45f, .45f, .55f, .55f)), 7)
+                val saved =
+                    try {
+                        Pictures.saveImage(ctx, masked)
+                    } finally {
+                        masked.recycle()
+                        decoded.recycle()
+                    }
+                try {
+                    val actual =
+                        requireNotNull(ctx.contentResolver.openInputStream(saved)).use {
+                            android.graphics.BitmapFactory.decodeStream(it)
+                        }
+                    try {
+                        assertEquals(if (index < 4) 160 else 100, actual.width)
+                        assertEquals(if (index < 4) 100 else 160, actual.height)
+                        for (corner in colors.indices) {
+                            val x = (if (corner % 2 == 0) 1 else 3) * actual.width / 4
+                            val y = (if (corner < 2) 1 else 3) * actual.height / 4
+                            val pixel = actual.getPixel(x, y)
+                            val reference = colors[expected[corner].digitToInt()]
+                            val error =
+                                kotlin.math.abs(Color.red(pixel) - Color.red(reference)) +
+                                    kotlin.math.abs(Color.green(pixel) - Color.green(reference)) +
+                                    kotlin.math.abs(Color.blue(pixel) - Color.blue(reference))
+                            assertTrue(
+                                "EXIF " + (index + 1) + " corner " + corner + " RGB error " + error,
+                                error < 15,
+                            )
+                        }
+                    } finally {
+                        actual.recycle()
+                    }
+                } finally {
+                    ctx.contentResolver.delete(saved, null, null)
+                }
+            }
+        } finally {
+            jpeg.delete()
+            source.recycle()
+        }
+    }
+
+    @Test
     fun orientationIsAppliedAndLocationIsRemoved() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val jpeg = java.io.File(ctx.cacheDir, "orientation-fixture.jpg")
