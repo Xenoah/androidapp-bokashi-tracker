@@ -1,0 +1,32 @@
+{
+  "commit": "80a6c16203f4007e2dcff3e07a2638ba8ed2cc2c",
+  "source_tag": "v0.12.1",
+  "run": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48186876613",
+  "build": "debug x86_64",
+  "jobs": [
+    {
+      "api": 30,
+      "android_cases": 49,
+      "host_checks_and_process_recovery": "success",
+      "four_chart_maximum_channel_errors": [
+        3,
+        2,
+        3,
+        2
+      ],
+      "job": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48186876613/job/147904145940"
+    },
+    {
+      "api": 35,
+      "android_cases": 50,
+      "host_checks_and_process_recovery": "success",
+      "four_chart_maximum_channel_errors": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "job": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48186876613/job/147904146316"
+    }
+  ]
+}
