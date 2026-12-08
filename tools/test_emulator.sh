@@ -69,6 +69,13 @@ if ((runner_status != 0)) || ! grep -Eq '^OK \([0-9]+ tests\)' "$test_dir/androi
   if "${device_adb[@]}" shell test -d "/sdcard/Download/BokashiTests/$run_id"; then
     mkdir -p "$test_dir/partial"
     "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/." "$test_dir/partial/" || true
+    # Keep independent decoder results even when a different test prevented the full run.
+    if [[ -s "$test_dir/partial/sdr-charts.json" ]]; then
+      python3 tools/audit_sdr.py "$test_dir/partial" | tee "$test_dir/sdr-audit.json" || true
+    fi
+    if [[ -s "$test_dir/partial/baked-review.json" ]]; then
+      python3 tools/audit_baked_review.py "$test_dir/partial" | tee "$test_dir/baked-review-audit.json" || true
+    fi
   fi
   exit 1
 fi
