@@ -1,0 +1,5 @@
+Performing Push Install
+Success
+a44cd1e5162d2de93e1b53885385849868a66e3d5b0e8f38bf2dc402198219b2  /data/app/jp.local.bokashi.test-di4m0uEAURf__HVQ7XOE2Q==/base.apk
+d588aae500fc64601858ea4e87087294c750952ff657085533a86e932b1360e4  /data/app/jp.local.bokashi-gKZeWWGHFPfWkWb2EU3MGQ==/base.apk
+6cf6a3d5666c9aefcc988bc6b918a1e4aa6ac3f01b25f88e608f0af133236743  /data/app/jp.local.bokashi-1qqFOLdzPmlvK5MvthFLCA==/base.apk

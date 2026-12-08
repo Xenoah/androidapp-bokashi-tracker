@@ -1,6 +1,6 @@
 {
-  "tests": 16,
+  "tests": 18,
+  "skipped": 0,
   "failures": 0,
-  "errors": 0,
-  "skipped": 0
+  "errors": 0
 }

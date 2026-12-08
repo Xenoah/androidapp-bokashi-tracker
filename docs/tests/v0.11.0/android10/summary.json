@@ -1,0 +1,102 @@
+{
+  "runs": [
+    {
+      "file": "calibration.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "passed": 2
+      }
+    },
+    {
+      "file": "faces.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "privacy.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "editor.txt",
+      "declared": 6,
+      "ended": true,
+      "status_counts": {
+        "passed": 6
+      }
+    }
+  ],
+  "unique_cases": 10,
+  "latest_counts": {
+    "passed": 10
+  },
+  "attempts": {
+    "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave": [
+      {
+        "file": "editor.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#sampleVideoContinuesBehindHomeAndProducesPlayableExport": [
+      {
+        "file": "editor.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.FaceDropoutTest#aSecondVisibleFaceDoesNotClearTheReviewForAnOccludedFace": [
+      {
+        "file": "faces.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.OverlappingRegionsTest#selectMoveAndRemoveOnlyTheFaceInsideAFullBody": [
+      {
+        "file": "editor.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PrivatePreviewTest#importedMarkerStaysOutOfScreenshotsAndTheTaskOverview": [
+      {
+        "file": "privacy.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#displayedContinuousReviewUsesTheVisibleFrameOfATrimmedMovie": [
+      {
+        "file": "editor.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail": [
+      {
+        "file": "editor.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.SdrColorTest#exactDecoderAndSavedVideoMatchAnIndependentSdrChart": [
+      {
+        "file": "calibration.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.SdrReviewTest#mirroredFullRangePatchesMatchTheDisplayedReviewFromTheEditor": [
+      {
+        "file": "calibration.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#continuousReviewShowsTheMirroredChartWithItsMaskAtDisplayCoordinates": [
+      {
+        "file": "editor.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

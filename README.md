@@ -12,7 +12,7 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 
 ## 実際の画面
 
-Android 11で署名済みv0.10.0の最終候補を操作し、アプリに同梱した生成素材で撮影しました。
+Android 10で署名済みv0.11.0の最終候補を操作し、アプリに同梱した生成素材で撮影しました。
 
 | 素材を選ぶ | 写真の顔・全身を確認 | 動画で追跡する範囲 |
 | --- | --- | --- |
@@ -20,13 +20,17 @@ Android 11で署名済みv0.10.0の最終候補を操作し、アプリに同梱
 
 | 追跡結果を確認 | 書き出し中 | 保存した動画を再生 |
 | --- | --- | --- |
-| <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export.png" alt="1／36フレームを書き出している実画面とキャンセルボタン" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
+| <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export.png" alt="動画を書き出している実画面とキャンセルボタン" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
+
+ホーム画面に戻った後も、通知から動画の解析状況を確認できます。[Androidの通知を開いた実画面](docs/screenshots/notification.png)
 
 顔と全身の枠が重なる位置でタップを繰り返すと、移動する枠を選べます。[顔だけを動かした実画面](docs/screenshots/overlap-edit.png)
 
 保存した写真は結果画面で実際のピクセル寸法を確認できます。[900 × 600の写真を保存した画面](docs/screenshots/photo-result.png)
 
 書き出し前に連続プレビューを再生し、途中のコマから修正できます。[連続プレビューの実画面](docs/screenshots/playback.png)・[反転・回転した動画の連続プレビュー](docs/screenshots/review-mirror.png)
+
+鏡像のBT.709フルレンジ動画で、確認画面に表示された8色を元映像と照合しました。[色票を表示した実画面](docs/screenshots/review-sdr.png)
 
 ## 使い方
 
@@ -48,6 +52,12 @@ Android 15以降では、アプリを画面に表示していない間のメデ�
 - 顔はYuNet、全身はNanoDet、任意枠にはViTTrackと模様照合を使います。「手動枠の追跡にAIを使う」を外すと軽量な模様照合に切り替わります。[モデル・素材の出典、ライセンス、SHA-256](docs/MODELS.md)
 
 ## 保存ファイルの検証
+
+v0.11.0では、オフラインのAndroid 10で8色の色票を使い、BT.601・BT.709のフルレンジとリミテッドレンジをそれぞれ調べました。元映像と保存後の厳密なコマ表示をFFmpegと比べ、RGB各成分の最大誤差は修正前32から修正後3に減りました（255段階）。鏡像の連続プレビューでは32から1でした。保存後のファイルでは、AVCに色情報がなくMP4のコンテナだけに指定される場合も検査しました。別のFFmpeg検査で4本すべての色の行列・レンジ、モザイクの画素、全12コマの時刻を照合しました。[色票の照合](docs/verification/v0.11.0/android10/after-charts.json)・[MP4の検査](docs/verification/v0.11.0/android10/sdr-audit.json)
+
+架空の2人のうち1人の顔を2コマだけ隠した動画では、その2コマで書き出し前の確認が必要になりました。全面モザイクを選んで保存し、該当2コマは衣服までモザイクがかかり、ほかの4コマでは顔の周囲に限って画素が変わったことを確認しました。取り込んだ写真を使った画面保護試験では、テストの縞模様は編集画面内で26行に見え、Androidのタスク一覧では0行でした。[顔が隠れた6コマ](docs/verification/v0.11.0/android10/face-audit.json)・[画面保護の結果](docs/verification/v0.11.0/android10/private-preview.json)
+
+書き出し途中でプロセスを実際に終了し、v0.9.0にv0.11.0の候補を上書きインストールしました。アプリのUID・初回インストール日時と編集が残り、未完成の出力を取り除いてから1080p全72コマとAAC283パケットを再保存できました。[上書き更新後の復旧](docs/verification/v0.11.0/android10/upgrade.json)・[再保存した動画の検査](docs/verification/v0.11.0/android10/upgrade-export-audit.json)
 
 | 生成した試験素材 | 測定結果 |
 | --- | --- |

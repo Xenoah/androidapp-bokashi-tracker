@@ -1,0 +1,5 @@
+d588aae500fc64601858ea4e87087294c750952ff657085533a86e932b1360e4  /data/app/jp.local.bokashi-gKZeWWGHFPfWkWb2EU3MGQ==/base.apk
+package:jp.local.bokashi uid:10121
+    versionCode=11 minSdk=29 targetSdk=35
+    versionName=0.9.0
+    firstInstallTime=2026-12-08 22:04:59

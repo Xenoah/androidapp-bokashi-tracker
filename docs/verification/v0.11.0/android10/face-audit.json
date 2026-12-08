@@ -1,0 +1,101 @@
+{
+  "frames": [
+    {
+      "index": 0,
+      "full_frame_mosaic": false,
+      "regions": [
+        {
+          "original_cell_mae": 45.368,
+          "encoded_cell_mae": 0.582
+        },
+        {
+          "original_cell_mae": 51.802,
+          "encoded_cell_mae": 0.789
+        }
+      ],
+      "outside_face_clothing_mae": 1.596
+    },
+    {
+      "index": 1,
+      "full_frame_mosaic": false,
+      "regions": [
+        {
+          "original_cell_mae": 45.368,
+          "encoded_cell_mae": 0.582
+        },
+        {
+          "original_cell_mae": 51.802,
+          "encoded_cell_mae": 0.789
+        }
+      ],
+      "outside_face_clothing_mae": 1.601
+    },
+    {
+      "index": 2,
+      "full_frame_mosaic": true,
+      "regions": [
+        {
+          "original_cell_mae": 9.899,
+          "encoded_cell_mae": 0.798
+        }
+      ],
+      "outside_face_clothing_mae": 16.313
+    },
+    {
+      "index": 3,
+      "full_frame_mosaic": true,
+      "regions": [
+        {
+          "original_cell_mae": 9.901,
+          "encoded_cell_mae": 0.762
+        }
+      ],
+      "outside_face_clothing_mae": 16.391
+    },
+    {
+      "index": 4,
+      "full_frame_mosaic": false,
+      "regions": [
+        {
+          "original_cell_mae": 45.368,
+          "encoded_cell_mae": 0.582
+        },
+        {
+          "original_cell_mae": 51.802,
+          "encoded_cell_mae": 0.777
+        }
+      ],
+      "outside_face_clothing_mae": 0.995
+    },
+    {
+      "index": 5,
+      "full_frame_mosaic": false,
+      "regions": [
+        {
+          "original_cell_mae": 45.368,
+          "encoded_cell_mae": 0.582
+        },
+        {
+          "original_cell_mae": 51.802,
+          "encoded_cell_mae": 0.777
+        }
+      ],
+      "outside_face_clothing_mae": 0.969
+    }
+  ],
+  "timestamps": [
+    "0.000000",
+    "0.250000",
+    "0.500000",
+    "0.750000",
+    "1.000000",
+    "1.250000"
+  ],
+  "audio": {
+    "identical_audio_packets_by_track": [
+      72
+    ],
+    "max_audio_pts_drift_seconds": 0.0,
+    "presentation_duration_seconds": 1.5
+  }
+}
