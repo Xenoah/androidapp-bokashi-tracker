@@ -1,0 +1,56 @@
+{
+  "runs": [
+    {
+      "file": "editor-and-notification.txt",
+      "declared": 3,
+      "ended": true,
+      "status_counts": {
+        "passed": 3
+      }
+    },
+    {
+      "file": "editor-flows.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "passed": 2
+      }
+    }
+  ],
+  "unique_cases": 5,
+  "latest_counts": {
+    "passed": 5
+  },
+  "attempts": {
+    "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave": [
+      {
+        "file": "editor-flows.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#sampleVideoContinuesBehindHomeAndProducesPlayableExport": [
+      {
+        "file": "editor-flows.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#displayedContinuousReviewUsesTheVisibleFrameOfATrimmedMovie": [
+      {
+        "file": "editor-and-notification.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail": [
+      {
+        "file": "editor-and-notification.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ScreenOffTest#fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock": [
+      {
+        "file": "editor-and-notification.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

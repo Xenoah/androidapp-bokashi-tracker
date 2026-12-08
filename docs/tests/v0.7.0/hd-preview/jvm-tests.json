@@ -1,0 +1,19 @@
+{
+  "tests": 11,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "cases": [
+    "jp.local.bokashi.DetectionHistoryTest#twoPriorSubjectsCannotBothMatchOneNewBox",
+    "jp.local.bokashi.DetectionHistoryTest#tracksConsecutiveMissesEvenWithAnotherPersonVisible",
+    "jp.local.bokashi.GeometryTest#lineHasNoArea",
+    "jp.local.bokashi.GeometryTest#moveStaysOnImage",
+    "jp.local.bokashi.GeometryTest#reverseDragAndBoundary",
+    "jp.local.bokashi.GeometryTest#invalidCoordinatesRejected",
+    "jp.local.bokashi.TrackerTest#missingTargetStops",
+    "jp.local.bokashi.TrackerTest#partlyOverlappingBoxesHaveCorrectIou",
+    "jp.local.bokashi.TrackerTest#followsAcrossTwentyFrames",
+    "jp.local.bokashi.TrackerTest#texturelessSelectionRequiresReview",
+    "jp.local.bokashi.TrackerTest#hardCutIsDetected"
+  ]
+}

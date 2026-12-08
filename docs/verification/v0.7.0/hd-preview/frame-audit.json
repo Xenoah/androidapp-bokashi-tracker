@@ -1,0 +1,11 @@
+{
+  "frames": 36,
+  "duration_seconds": 3.0,
+  "max_pts_drift_seconds": 0.0,
+  "identical_audio_packets": 142,
+  "min_mask_luma_mae": 38.744,
+  "mean_mask_luma_mae": 39.904,
+  "max_outside_luma_mae": 0.23,
+  "min_mask_grid_edge_fraction": 0.8392,
+  "file_sha256": "74c117c40a0114b06facbbdf2eb14cf9e9c38e9ea9c870c5bb54b2d824d312d5"
+}
