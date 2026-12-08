@@ -106,3 +106,8 @@ for chart in 601-full 601-limited 709-full 709-limited; do
 done
 "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/sdr-charts.json" "$test_dir/colors/sdr-charts.json"
 python3 tools/audit_sdr.py "$test_dir/colors" | tee "$test_dir/sdr-audit.json"
+mkdir -p "$test_dir/face-dropout"
+for file in face-dropout.json face-dropout-export.mp4; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/face-dropout/$file"
+done
+python3 tools/audit_face_dropout.py "$test_dir/face-dropout" | tee "$test_dir/face-dropout-audit.json"
