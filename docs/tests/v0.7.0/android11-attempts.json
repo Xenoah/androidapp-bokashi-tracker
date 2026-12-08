@@ -1,0 +1,87 @@
+{
+  "runs": [
+    {
+      "file": "special.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "passed": 2
+      }
+    },
+    {
+      "file": "added-ui-formats.txt",
+      "declared": 4,
+      "ended": true,
+      "status_counts": {
+        "failed": 1,
+        "passed": 3
+      }
+    },
+    {
+      "file": "detail-ui-rerun.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "failed": 1
+      }
+    },
+    {
+      "file": "detail-ui-cold.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 6,
+  "latest_counts": {
+    "passed": 6
+  },
+  "attempts": {
+    "jp.local.bokashi.EditorFlowTest#pickSmallFacesEnableDetailAndReopenTheDetectedPhoto": [
+      {
+        "file": "added-ui-formats.txt",
+        "status": "failed"
+      },
+      {
+        "file": "detail-ui-rerun.txt",
+        "status": "failed"
+      },
+      {
+        "file": "detail-ui-cold.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#everyExifRotationAndReflectionIsBakedIntoTheSavedPng": [
+      {
+        "file": "added-ui-formats.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#originalExifThumbnailIsAbsentFromPublishedPng": [
+      {
+        "file": "added-ui-formats.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ScreenOffTest#fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock": [
+      {
+        "file": "special.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.SmallSubjectTest#tiledScanFindsSmallFacesAndMapsThemBackToBothCorners": [
+      {
+        "file": "special.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#originalEmbeddedCoverIsAbsentFromTheSavedMovie": [
+      {
+        "file": "added-ui-formats.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

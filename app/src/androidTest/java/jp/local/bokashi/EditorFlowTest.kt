@@ -233,7 +233,8 @@ class EditorFlowTest {
             val until = SystemClock.elapsedRealtime() + 12_000
             val movie = VideoStore(ctx)
             while (
-                movie.state().let { it.running && it.percent == 0 } &&
+                movie.state().running &&
+                    !device.hasObject(By.textContains("フレーム")) &&
                     SystemClock.elapsedRealtime() < until
             ) SystemClock.sleep(100)
             if (movie.state().running) screenshot("export")
