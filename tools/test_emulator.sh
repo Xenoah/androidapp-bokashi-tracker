@@ -39,6 +39,12 @@ if (( sdk >= 30 )); then "${device_adb[@]}" shell cmd connectivity airplane-mode
 if "${device_adb[@]}" shell service check phone | grep -q 'phone: found'; then
   "${device_adb[@]}" shell svc data disable
 fi
+# ConnectivityService can publish its new default after the radio command returns.
+network_deadline=$((SECONDS + 45))
+while ! "${device_adb[@]}" shell dumpsys connectivity | grep -Fi 'Active default network: none' > /dev/null; do
+  if (( SECONDS >= network_deadline )); then break; fi
+  sleep 2
+done
 {
   sha256sum "$app_apk"
   "${device_adb[@]}" shell getprop ro.build.fingerprint
