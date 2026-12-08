@@ -12,6 +12,14 @@ dest="$(cd "$dest" && pwd)"
 stage="$(mktemp -d "$dest/.pack.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 signer=""
+revision=""
+if [[ -n ${BOKASHI_RELEASE_REF:-} ]]; then
+  revision="$(git rev-parse --verify --end-of-options "$BOKASHI_RELEASE_REF^{commit}")"
+  [[ "$(git rev-parse HEAD)" == "$revision" && -z "$(git status --porcelain)" ]] || {
+    echo "指定した配布版のコミットを、変更のない作業ツリーでビルドしてください。" >&2
+    exit 1
+  }
+fi
 for variant in arm64 universal; do
   gradle_args=()
   suffix=""
@@ -28,7 +36,7 @@ for variant in arm64 universal; do
     exit 1
   fi
   "$tools/zipalign" -c -P 16 4 "$stage/$apk"
-  python3 tools/verify_payload.py "$stage/$apk" "$variant" > "$stage/$apk.payload.json"
+  python3 tools/verify_payload.py "$stage/$apk" "$variant" "$revision" > "$stage/$apk.payload.json"
   "$tools/apksigner" verify --verbose --print-certs "$stage/$apk" > "$stage/signature-full"
   grep -E 'Verified using v|certificate SHA-256 digest' "$stage/signature-full" > "$stage/$apk.signature.txt"
   digest="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$stage/$apk.signature.txt")"

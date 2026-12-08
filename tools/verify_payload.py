@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import struct
 import sys
 from zipfile import ZipFile, ZIP_STORED
@@ -30,9 +31,14 @@ def elf_alignment(data):
     )
 
 
-def inspect(path, expected_abis):
+def inspect(path, expected_abis, expected_revision=None):
     native = {}
     with ZipFile(path) as apk:
+        provenance = "META-INF/version-control-info.textproto"
+        revisions = (re.findall(r'revision: "([0-9a-f]{40,64})"', apk.read(provenance).decode())
+                     if provenance in apk.namelist() else [])
+        if expected_revision and revisions != [expected_revision]:
+            raise ValueError(f"APK source revision {revisions} differs from {expected_revision}")
         actual_models = {
             entry.removeprefix("assets/models/"): hashlib.sha256(apk.read(entry)).hexdigest()
             for entry in apk.namelist() if entry.startswith("assets/models/") and not entry.endswith("/")
@@ -51,9 +57,10 @@ def inspect(path, expected_abis):
         for abi, libs in native.items():
             if "libopencv_java4.so" not in libs:
                 raise ValueError(f"Missing OpenCV for {abi}")
-    return {"apk": path.name, "model_sha256": actual_models, "elf_load_alignment": native}
+    return {"apk": path.name, "source_revisions": revisions, "model_sha256": actual_models, "elf_load_alignment": native}
 
 
 if __name__ == "__main__":
     path = Path(sys.argv[1])
-    print(json.dumps(inspect(path, {"arm64-v8a"} if len(sys.argv) > 2 and sys.argv[2] == "arm64" else ABIS), indent=2))
+    abis = {"arm64-v8a"} if len(sys.argv) > 2 and sys.argv[2] == "arm64" else ABIS
+    print(json.dumps(inspect(path, abis, sys.argv[3] if len(sys.argv) > 3 else None), indent=2))
