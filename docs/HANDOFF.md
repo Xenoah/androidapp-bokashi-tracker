@@ -33,3 +33,13 @@ BOKASHI_TEST_RELEASE_APK="$PWD/build/distribution/bokashi-0.6.2.apk" \
 Android 10は `emulator-5562`、Android 15の16 KiBページ・ARM64変換実行環境は `emulator-5564`。Android 11フルシステムとAndroid 15 AOSP ATDのAVDもツールチェーンの `avd/` にある。ホストはソフトウェアCPU。ARM実機の処理速度は未計測。
 
 GitHubへのアクセスが付与されたら、`gh repo view Xenoah/androidapp-bokashi-tracker --json isPrivate,viewerPermission` と `git ls-remote origin` で公開範囲・既存履歴を確認する。対応するタグのビルド、署名、チェックサム、試験・実画面を照合してからpushし、版ごとにReleaseに添付する。鍵・資格情報・同じ鍵で署名した試験用APKは配布物に含めない。CI設定は `.github/workflows/android.yml`。
+
+## 17時59分UTCの引き継ぎ
+
+動画版の配布候補 `v0.6.2`（機能コミット `391ce87`）はAndroid 10で `v0.6.1` から初回インストール時刻を維持して更新できた。端末の動画形式試験6件に合格。元動画36コマの中央だけを見せるMP4では、出力の物理12コマが元のコマ12～23（ゼロ始まり）に一致し、それ以外の映像を含まないことをホスト側でも確認した。別々の周波数のAAC2本は142＋125パケットの時刻とデータが一致した。[試験ログ](tests/v0.6.2/android10-formats.txt)・[独立検査](verification/v0.6.2)
+
+署名済み `bokashi-0.6.2.apk`（全ABI）を本人用の保存済みファイルに登録済み。SHA-256は `aec6b6b3bc7b620f71fb3b365ebfb5958353dfef082f25e40d69d9f931100050`。ARM64版のSHA-256は `c899bf0ef28e6e2384060a8f4991e4b05f85ea90ea0c3f7724b9e3857a3a04ac`。実画面と残りの試験が揃ったらタグとRelease用資料を確定する。
+
+追加機能は `screen-off` ブランチの `4fb7d28`、作業ツリーは `/workspace/bokashi-background`。小さい顔・人物のための任意の分割検出と、画面を消したときの通知付き処理、1080p・72コマの試験を追加した。署名済み `v0.7.0` 候補は `/workspace/artifacts/v0.7.0/` にある。端末での分割検出の成績と画面消灯試験は未確定。
+
+実行中のAndroid 10端末試験は `/workspace/artifacts/v0.6.2/android10/gui.txt` と `engine-platform.txt`。前回の割り込み後に写真編集が復元されたため、先頭のファイル選択試験は開始画面の待機で失敗した。画面が落ち着いた専用機で再実行する。API 35の16 KiBイメージではARM64版をインストールできた。端末側の共有ストレージが起動時のタイムアウトでマウントされないため、ストレージに依存しないモデル試験を別に実行中。エミュレータのARM変換と物理ARM端末は区別して記録する。
