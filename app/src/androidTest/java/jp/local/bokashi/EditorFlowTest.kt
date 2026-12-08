@@ -360,8 +360,10 @@ class EditorFlowTest {
     @Test
     fun pickLargeRotatedPhotoAndApproveTheDisplayedExportSize() {
         grantNotification()
+        noteLargePhotoStage("opening system file picker")
         withPickedSample(false, testPhotoAsset = "large-chart.jpg") {
             find("隠す場所を選ぶ")
+            noteLargePhotoStage("48 MP document preview opened")
             assertImportedWindowIsPrivate()
             val rect = device.findObject(By.desc("モザイク範囲の編集")).visibleBounds
             device.click(rect.centerX(), rect.centerY())
@@ -372,6 +374,18 @@ class EditorFlowTest {
             val expected = PhotoSize(6000, 8000).fit(Pictures.outputPixelBudget)
             click("加工した写真を保存")
             find("写真の保存サイズ")
+            noteLargePhotoStage("export size prompt shown")
+            if (InstrumentationRegistry.getArguments().getString("captureSizePrompt") == "true") {
+                // Preserve the normal secure window. Only capture what Android exposes.
+                TestEvidence.write(ctx, "size-confirmation.png", "image/png") { out ->
+                    val screen = requireNotNull(inst.uiAutomation.takeScreenshot())
+                    try {
+                        check(screen.compress(Bitmap.CompressFormat.PNG, 100, out))
+                    } finally {
+                        screen.recycle()
+                    }
+                }
+            }
             assertTrue(device.hasObject(By.textContains("6000 × 8000")))
             assertTrue(device.hasObject(By.textContains("${expected.width} × ${expected.height}")))
             click("編集に戻る")
@@ -380,6 +394,7 @@ class EditorFlowTest {
             assertEquals(before, store.state().output)
             click("加工した写真を保存")
             click("縮小して保存")
+            noteLargePhotoStage("reduced export approved")
             await {
                 store.request()?.id != prior &&
                     store.state().phase in setOf("done", "error", "interrupted")
@@ -388,6 +403,7 @@ class EditorFlowTest {
             assertEquals(state.message, "done", state.phase)
             val request = requireNotNull(store.request())
             assertEquals(expected, request.outputSize)
+            noteLargePhotoStage("PNG published")
             val output = android.net.Uri.parse(state.output)
             try {
                 val source = requireNotNull(request.uri)
