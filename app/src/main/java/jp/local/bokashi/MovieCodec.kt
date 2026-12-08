@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.MediaStore
+import androidx.media3.common.ColorInfo
 import androidx.media3.common.util.MediaFormatUtil
 import androidx.media3.container.Mp4OrientationData
 import androidx.media3.muxer.BufferInfo as Mp4BufferInfo
@@ -467,25 +468,36 @@ object MovieCodec {
                     }
             // Some accelerated AVC encoders accept a full-range input but emit limited-range
             // SPS flags. Use a supported software encoder for these inputs when available.
-            val fullRange = format.getInteger(MediaFormat.KEY_COLOR_RANGE, 0) == MediaFormat.COLOR_RANGE_FULL
+            val fullRange =
+                format.getInteger(MediaFormat.KEY_COLOR_RANGE, 0) == MediaFormat.COLOR_RANGE_FULL
             if (normalizeFullRange) {
                 check(fullRange)
                 format.setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
             }
-            val software = if (fullRange) {
-                MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.firstOrNull { candidate ->
-                    candidate.isEncoder && candidate.isSoftwareOnly && !candidate.isAlias &&
-                        candidate.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) } &&
-                        candidate.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).isFormatSupported(format)
-                }
-            } else null
-            val codec = if (software != null) MediaCodec.createByCodecName(software.name)
+            val software =
+                if (fullRange) {
+                    MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.firstOrNull { candidate
+                        ->
+                        candidate.isEncoder &&
+                            candidate.isSoftwareOnly &&
+                            !candidate.isAlias &&
+                            candidate.supportedTypes.any {
+                                it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true)
+                            } &&
+                            candidate
+                                .getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
+                                .isFormatSupported(format)
+                    }
+                } else null
+            val codec =
+                if (software != null) MediaCodec.createByCodecName(software.name)
                 else MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
             encoder = codec
             codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             codec.start()
             val out = MediaCodec.BufferInfo()
             var videoTrack = -1
+            var correctedColor: IntArray? = null
             var written = 0
             fun drain(timeout: Long): Boolean {
                 val idx = codec.dequeueOutputBuffer(out, timeout)
@@ -493,10 +505,32 @@ object MovieCodec {
                     require(videoTrack < 0)
                     val outputFormat = codec.outputFormat
                     val codedRange = VideoColor.fromFormat(outputFormat)?.range
-                    if (fullRange && !normalizeFullRange && codedRange == MediaFormat.COLOR_RANGE_LIMITED)
+                    if (
+                        fullRange &&
+                            !normalizeFullRange &&
+                            codedRange == MediaFormat.COLOR_RANGE_LIMITED
+                    )
                         throw EncoderUsesLimitedRange()
                     require(!normalizeFullRange || codedRange != MediaFormat.COLOR_RANGE_FULL) {
                         "この端末では動画の色域を正しく書き出せません。"
+                    }
+                    val targetColor = MediaFormatUtil.createFormatFromMediaFormat(format).colorInfo
+                    val csd = outputFormat.getByteBuffer("csd-0")?.duplicate()
+                    if (targetColor != null && csd != null && csd.remaining() in 5..65536) {
+                        val fields =
+                            intArrayOf(
+                                ColorInfo.colorSpaceToIsoColorPrimaries(targetColor.colorSpace),
+                                ColorInfo.colorTransferToIsoTransferCharacteristics(
+                                    targetColor.colorTransfer
+                                ),
+                                ColorInfo.colorSpaceToIsoMatrixCoefficients(targetColor.colorSpace),
+                            )
+                        val bytes = ByteArray(csd.remaining()).also(csd::get)
+                        VideoColor.correctIdentityMatrix(bytes, fields[0], fields[1], fields[2])
+                            ?.let {
+                                outputFormat.setByteBuffer("csd-0", ByteBuffer.wrap(it))
+                                correctedColor = fields
+                            }
                     }
                     videoTrack =
                         mux.addTrack(
@@ -516,11 +550,41 @@ object MovieCodec {
                             out.size > 0 && out.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0
                         ) {
                             check(videoTrack >= 0)
-                            mux.writeSample(
-                                videoTrack,
-                                requireNotNull(codec.getOutputBuffer(idx)),
-                                out,
-                            )
+                            val buffer = requireNotNull(codec.getOutputBuffer(idx))
+                            val fields = correctedColor
+                            // Some encoders repeat their SPS inside sync samples. Keep the
+                            // in-band header consistent with the track configuration.
+                            val fixed =
+                                if (
+                                    fields != null &&
+                                        out.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0 &&
+                                        VideoColor.hasParameterSetBeforePicture(
+                                            buffer,
+                                            out.offset,
+                                            out.size,
+                                        )
+                                ) {
+                                    val copy =
+                                        buffer.duplicate().apply {
+                                            position(out.offset)
+                                            limit(out.offset + out.size)
+                                        }
+                                    val bytes = ByteArray(copy.remaining()).also(copy::get)
+                                    VideoColor.correctIdentityMatrix(
+                                        bytes,
+                                        fields[0],
+                                        fields[1],
+                                        fields[2],
+                                    )
+                                } else null
+                            if (fixed == null) mux.writeSample(videoTrack, buffer, out)
+                            else {
+                                val corrected =
+                                    MediaCodec.BufferInfo().apply {
+                                        set(0, fixed.size, out.presentationTimeUs, out.flags)
+                                    }
+                                mux.writeSample(videoTrack, ByteBuffer.wrap(fixed), corrected)
+                            }
                             written++
                         }
                     } finally {
