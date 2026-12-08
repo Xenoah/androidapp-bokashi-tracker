@@ -9,6 +9,10 @@
     83,
     125
   ],
+  "video_track_end_us": [
+    60000000,
+    60000000
+  ],
   "maximum_video_pts_drift_us": 0,
   "minimum_original_cell_mae": 47.764,
   "maximum_saved_cell_mae": 0.797,
