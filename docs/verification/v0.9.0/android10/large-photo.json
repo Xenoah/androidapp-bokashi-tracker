@@ -1,0 +1,16 @@
+{
+  "sourceDisplayWidth": 6000,
+  "sourceDisplayHeight": 8000,
+  "outputWidth": 4898,
+  "outputHeight": 6531,
+  "memoryClassBytes": 536870912,
+  "sourceFileSha256AfterSave": "5d91a7209fc108cc545d6790ba230aa1fb422f36c3d197e5b206d5b0a78ec7a0",
+  "normalizedMask": [
+    0.435,
+    0.43340257,
+    0.565,
+    0.56340253
+  ],
+  "maskGreenChannelMAE": 95.95121951219512,
+  "sampledPixels": 5002
+}
