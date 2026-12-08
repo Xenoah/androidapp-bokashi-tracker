@@ -6,7 +6,10 @@ serial=${ANDROID_SERIAL:?Set ANDROID_SERIAL to the dedicated emulator}
 out=${1:-build/process-recovery}
 mkdir -p "$out"
 adb_device=(adb -s "$serial")
-[[ "$("${adb_device[@]}" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+# Android 10 reports the legacy property; modern emulator images set ro.boot.qemu.
+boot_qemu="$("${adb_device[@]}" shell getprop ro.boot.qemu | tr -d '\r')"
+kernel_qemu="$("${adb_device[@]}" shell getprop ro.kernel.qemu | tr -d '\r')"
+[[ "$boot_qemu" == 1 || "$kernel_qemu" == 1 ]] || { echo '専用エミュレータで実行してください。'; exit 2; }
 upgrade=${BOKASHI_TEST_UPGRADE_APK:-}
 package_record() {
   local path

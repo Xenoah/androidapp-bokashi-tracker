@@ -6,7 +6,10 @@ device=${ANDROID_SERIAL:?Set ANDROID_SERIAL to the emulator serial from adb devi
 device_adb=(adb -s "$device")
 test_dir=${1:-build/device-evidence}
 mkdir -p "$test_dir/screenshots"
-[[ "$("${device_adb[@]}" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]] || { echo '専用エミュレータで実行してください。'; exit 2; }
+# Android 10 reports the legacy property; modern emulator images set ro.boot.qemu.
+boot_qemu="$("${device_adb[@]}" shell getprop ro.boot.qemu | tr -d '\r')"
+kernel_qemu="$("${device_adb[@]}" shell getprop ro.kernel.qemu | tr -d '\r')"
+[[ "$boot_qemu" == 1 || "$kernel_qemu" == 1 ]] || { echo '専用エミュレータで実行してください。'; exit 2; }
 ./gradlew -PtargetAbi=x86_64 testDebugUnitTest assembleDebug assembleDebugAndroidTest
 app_apk=app/build/outputs/apk/debug/app-debug.apk
 test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
@@ -42,9 +45,11 @@ fi
   "${device_adb[@]}" shell getprop ro.product.cpu.abi
   "${device_adb[@]}" shell getconf PAGE_SIZE
   echo "API $sdk"
+  echo "ro.boot.qemu=$boot_qemu ro.kernel.qemu=$kernel_qemu"
   "${device_adb[@]}" shell dumpsys connectivity | grep 'Active default network'
 } > "$test_dir/environment.txt"
 grep -qi 'Active default network: none' "$test_dir/environment.txt" || {
+  cat "$test_dir/environment.txt"
   echo '端末がオフラインになってから実行してください。'; exit 2;
 }
 # The instrumentation publishes only synthetic fixtures in this emulator's Downloads.
