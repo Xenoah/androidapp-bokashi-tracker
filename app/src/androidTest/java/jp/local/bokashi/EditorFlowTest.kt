@@ -221,6 +221,20 @@ class EditorFlowTest {
                 }
         }
         device.pressHome()
+        if (
+            InstrumentationRegistry.getArguments().getString("captureNotification") == "true" &&
+                device.openNotification()
+        ) {
+            try {
+                if (
+                    device.wait(Until.hasObject(By.textContains("解析")), 8_000) &&
+                        VideoStore(ctx).state().running
+                )
+                    screenshot("notification")
+            } finally {
+                device.pressBack()
+            }
+        }
         await(30 * 60_000L) {
             VideoStore(ctx).state().phase in listOf("ready", "error", "interrupted")
         }
@@ -286,11 +300,12 @@ class EditorFlowTest {
     }
 
     private fun withPickedSample(isVideo: Boolean, image: Bitmap? = null, edit: () -> Unit) {
-        val type = when {
-            isVideo -> "video/mp4"
-            image != null -> "image/png"
-            else -> "image/jpeg"
-        }
+        val type =
+            when {
+                isVideo -> "video/mp4"
+                image != null -> "image/png"
+                else -> "image/jpeg"
+            }
         val sample = if (isVideo) "camera.mp4" else "studio.jpg"
         val token = "BKT${System.currentTimeMillis()%10_000_000}"
         val extension = if (image != null) "png" else sample.substringAfterLast('.')
@@ -378,9 +393,7 @@ class EditorFlowTest {
                 val option = "小さい顔・人物も探す（時間がかかります）"
                 click(option)
                 click("自動検出")
-                await(12 * 60_000L) {
-                    store.request()?.id != oldId && !store.state().running
-                }
+                await(12 * 60_000L) { store.request()?.id != oldId && !store.state().running }
                 assertEquals(store.state().message, "detected", store.state().phase)
                 val request = requireNotNull(store.request())
                 assertTrue(request.detail)

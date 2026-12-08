@@ -15,7 +15,11 @@ import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
-internal data class SmallSubjectScene(val image: Bitmap, val faces: List<Box>, val bodies: List<Box>)
+internal data class SmallSubjectScene(
+    val image: Bitmap,
+    val faces: List<Box>,
+    val bodies: List<Box>,
+)
 
 internal fun smallSubjectScene(ctx: Context): SmallSubjectScene {
     val source = Pictures.peopleSample(ctx)
