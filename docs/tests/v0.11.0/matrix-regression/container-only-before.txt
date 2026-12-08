@@ -1,0 +1,56 @@
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.SdrColorTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+jp.local.bokashi.SdrColorTest:
+INSTRUMENTATION_STATUS: test=exactDecoderAndSavedVideoMatchAnIndependentSdrChart
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.SdrColorTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Maximum channel error 16: {"chart-601-full.mp4":{"original_preview":{"rgb":[[8,8,8],[33,45,59],[64,185,118],[221,59,46],[242,242,242],[55,90,210],[212,170,58],[122,122,122]],"max_channel_error":2},"saved_preview":{"rgb":[[0,0,0],[19,32,48],[56,194,118],[236,51,36],[255,255,255],[46,86,223],[227,180,52],[123,123,123]],"max_channel_error":16}},"chart-601-limited.mp4":{"original_preview":{"rgb":[[8,8,8],[33,45,59],[65,186,118],[219,60,45],[242,242,242],[55,90,210],[213,170,59],[122,122,122]],"max_channel_error":2},"saved_preview":{"rgb":[[9,9,9],[32,44,58],[65,186,118],[221,61,47],[242,242,242],[55,90,210],[213,170,59],[121,121,121]],"max_channel_error":3}},"chart-709-full.mp4":{"original_preview":{"rgb":[[8,8,8],[35,45,59],[65,185,118],[220,59,44],[242,242,242],[55,90,210],[214,170,58],[122,122,122]],"max_channel_error":1},"saved_preview":{"rgb":[[0,0,0],[22,34,50],[58,195,118],[234,51,34],[255,255,255],[46,86,223],[229,179,52],[123,123,123]],"max_channel_error":16}},"chart-709-limited.mp4":{"original_preview":{"rgb":[[8,8,8],[33,46,59],[65,185,119],[219,59,45],[242,242,242],[53,90,211],[212,170,59],[122,122,122]],"max_channel_error":2},"saved_preview":{"rgb":[[9,9,9],[33,46,59],[64,184,118],[220,60,47],[242,242,242],[53,90,211],[212,170,59],[123,123,123]],"max_channel_error":3}}}
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at jp.local.bokashi.SdrColorTest.exactDecoderAndSavedVideoMatchAnIndependentSdrChart(SdrColorTest.kt:96)
+
+INSTRUMENTATION_STATUS: stream=
+Error in exactDecoderAndSavedVideoMatchAnIndependentSdrChart(jp.local.bokashi.SdrColorTest):
+java.lang.AssertionError: Maximum channel error 16: {"chart-601-full.mp4":{"original_preview":{"rgb":[[8,8,8],[33,45,59],[64,185,118],[221,59,46],[242,242,242],[55,90,210],[212,170,58],[122,122,122]],"max_channel_error":2},"saved_preview":{"rgb":[[0,0,0],[19,32,48],[56,194,118],[236,51,36],[255,255,255],[46,86,223],[227,180,52],[123,123,123]],"max_channel_error":16}},"chart-601-limited.mp4":{"original_preview":{"rgb":[[8,8,8],[33,45,59],[65,186,118],[219,60,45],[242,242,242],[55,90,210],[213,170,59],[122,122,122]],"max_channel_error":2},"saved_preview":{"rgb":[[9,9,9],[32,44,58],[65,186,118],[221,61,47],[242,242,242],[55,90,210],[213,170,59],[121,121,121]],"max_channel_error":3}},"chart-709-full.mp4":{"original_preview":{"rgb":[[8,8,8],[35,45,59],[65,185,118],[220,59,44],[242,242,242],[55,90,210],[214,170,58],[122,122,122]],"max_channel_error":1},"saved_preview":{"rgb":[[0,0,0],[22,34,50],[58,195,118],[234,51,34],[255,255,255],[46,86,223],[229,179,52],[123,123,123]],"max_channel_error":16}},"chart-709-limited.mp4":{"original_preview":{"rgb":[[8,8,8],[33,46,59],[65,185,119],[219,59,45],[242,242,242],[53,90,211],[212,170,59],[122,122,122]],"max_channel_error":2},"saved_preview":{"rgb":[[9,9,9],[33,46,59],[64,184,118],[220,60,47],[242,242,242],[53,90,211],[212,170,59],[123,123,123]],"max_channel_error":3}}}
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at jp.local.bokashi.SdrColorTest.exactDecoderAndSavedVideoMatchAnIndependentSdrChart(SdrColorTest.kt:96)
+
+INSTRUMENTATION_STATUS: test=exactDecoderAndSavedVideoMatchAnIndependentSdrChart
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.SdrReviewTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+jp.local.bokashi.SdrReviewTest:
+INSTRUMENTATION_STATUS: test=mirroredFullRangePatchesMatchTheDisplayedReviewFromTheEditor
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.SdrReviewTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=mirroredFullRangePatchesMatchTheDisplayedReviewFromTheEditor
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 26.397
+There was 1 failure:
+1) exactDecoderAndSavedVideoMatchAnIndependentSdrChart(jp.local.bokashi.SdrColorTest)
+java.lang.AssertionError: Maximum channel error 16: {"chart-601-full.mp4":{"original_preview":{"rgb":[[8,8,8],[33,45,59],[64,185,118],[221,59,46],[242,242,242],[55,90,210],[212,170,58],[122,122,122]],"max_channel_error":2},"saved_preview":{"rgb":[[0,0,0],[19,32,48],[56,194,118],[236,51,36],[255,255,255],[46,86,223],[227,180,52],[123,123,123]],"max_channel_error":16}},"chart-601-limited.mp4":{"original_preview":{"rgb":[[8,8,8],[33,45,59],[65,186,118],[219,60,45],[242,242,242],[55,90,210],[213,170,59],[122,122,122]],"max_channel_error":2},"saved_preview":{"rgb":[[9,9,9],[32,44,58],[65,186,118],[221,61,47],[242,242,242],[55,90,210],[213,170,59],[121,121,121]],"max_channel_error":3}},"chart-709-full.mp4":{"original_preview":{"rgb":[[8,8,8],[35,45,59],[65,185,118],[220,59,44],[242,242,242],[55,90,210],[214,170,58],[122,122,122]],"max_channel_error":1},"saved_preview":{"rgb":[[0,0,0],[22,34,50],[58,195,118],[234,51,34],[255,255,255],[46,86,223],[229,179,52],[123,123,123]],"max_channel_error":16}},"chart-709-limited.mp4":{"original_preview":{"rgb":[[8,8,8],[33,46,59],[65,185,119],[219,59,45],[242,242,242],[53,90,211],[212,170,59],[122,122,122]],"max_channel_error":2},"saved_preview":{"rgb":[[9,9,9],[33,46,59],[64,184,118],[220,60,47],[242,242,242],[53,90,211],[212,170,59],[123,123,123]],"max_channel_error":3}}}
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at jp.local.bokashi.SdrColorTest.exactDecoderAndSavedVideoMatchAnIndependentSdrChart(SdrColorTest.kt:96)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
