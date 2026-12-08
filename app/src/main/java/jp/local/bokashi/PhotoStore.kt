@@ -16,6 +16,7 @@ data class PhotoRequest(
     val people: Boolean = false,
     val signature: String? = null,
     val detail: Boolean = false,
+    val outputSize: PhotoSize? = null,
 )
 
 class PhotoStore(context: Context) : JobStorage(context, "photo") {
@@ -28,10 +29,24 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
         people: Boolean = false,
         signature: String? = null,
         detail: Boolean = false,
+        outputSize: PhotoSize? = null,
     ): String {
         require(boxes.size == kinds.size)
         val id = UUID.randomUUID().toString()
-        save(PhotoRequest(id, uri, boxes, strength, kinds, faces, people, signature, detail))
+        save(
+            PhotoRequest(
+                id,
+                uri,
+                boxes,
+                strength,
+                kinds,
+                faces,
+                people,
+                signature,
+                detail,
+                outputSize,
+            )
+        )
         return id
     }
 
@@ -50,6 +65,12 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
                 .put("people", spec.people)
                 .put("signature", spec.signature.orEmpty())
                 .put("detail", spec.detail)
+                .apply {
+                    spec.outputSize?.let {
+                        put("outputWidth", it.width)
+                        put("outputHeight", it.height)
+                    }
+                }
         check(prefs.edit().putString("request", json.toString()).commit())
     }
 
@@ -76,6 +97,9 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
             obj.optBoolean("people", false),
             obj.optString("signature").takeIf { it.isNotEmpty() },
             obj.optBoolean("detail", false),
+            if (obj.has("outputWidth") && obj.has("outputHeight"))
+                PhotoSize(obj.getInt("outputWidth"), obj.getInt("outputHeight"))
+            else null,
         )
     }
 
@@ -116,7 +140,8 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
         progress(5, 100)
         val source =
             spec.uri?.let {
-                Pictures.checkedDecode(context, it, false, spec.signature, check).first
+                Pictures.checkedDecode(context, it, false, spec.signature, check, spec.outputSize)
+                    .first
             } ?: Pictures.peopleSample(context)
         try {
             check()

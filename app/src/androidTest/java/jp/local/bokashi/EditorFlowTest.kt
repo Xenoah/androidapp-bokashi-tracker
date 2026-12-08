@@ -10,6 +10,8 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.*
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -262,7 +264,12 @@ class EditorFlowTest {
         }
     }
 
-    private fun withPickedSample(isVideo: Boolean, image: Bitmap? = null, edit: () -> Unit) {
+    private fun withPickedSample(
+        isVideo: Boolean,
+        image: Bitmap? = null,
+        testPhotoAsset: String? = null,
+        edit: () -> Unit,
+    ) {
         val type =
             when {
                 isVideo -> "video/mp4"
@@ -290,6 +297,8 @@ class EditorFlowTest {
         try {
             ctx.contentResolver.openOutputStream(input)!!.use { out ->
                 if (image != null) check(image.compress(Bitmap.CompressFormat.PNG, 100, out))
+                else if (testPhotoAsset != null)
+                    inst.context.assets.open(testPhotoAsset).use { it.copyTo(out) }
                 else ctx.assets.open("sample/$sample").use { it.copyTo(out) }
             }
             vals.clear()
@@ -344,6 +353,112 @@ class EditorFlowTest {
             device.click(rect.centerX(), rect.centerY())
             assertTrue(device.wait(Until.hasObject(By.text("モザイク 1か所")), timeout))
         }
+
+    @Test
+    fun pickLargeRotatedPhotoAndApproveTheDisplayedExportSize() {
+        grantNotification()
+        withPickedSample(false, testPhotoAsset = "large-chart.jpg") {
+            find("隠す場所を選ぶ")
+            assertImportedWindowIsPrivate()
+            val rect = device.findObject(By.desc("モザイク範囲の編集")).visibleBounds
+            device.click(rect.centerX(), rect.centerY())
+            find("モザイク 1か所")
+            val store = PhotoStore(ctx)
+            val prior = store.request()?.id
+            val before = store.state().output
+            val expected = PhotoSize(6000, 8000).fit(Pictures.outputPixelBudget)
+            click("加工した写真を保存")
+            find("写真の保存サイズ")
+            assertTrue(device.hasObject(By.textContains("6000 × 8000")))
+            assertTrue(device.hasObject(By.textContains("${expected.width} × ${expected.height}")))
+            click("編集に戻る")
+            find("モザイク 1か所")
+            assertEquals(prior, store.request()?.id)
+            assertEquals(before, store.state().output)
+            click("加工した写真を保存")
+            click("縮小して保存")
+            await {
+                store.request()?.id != prior &&
+                    store.state().phase in setOf("done", "error", "interrupted")
+            }
+            val state = store.state()
+            assertEquals(state.message, "done", state.phase)
+            val request = requireNotNull(store.request())
+            assertEquals(expected, request.outputSize)
+            val output = android.net.Uri.parse(state.output)
+            try {
+                val source = requireNotNull(request.uri)
+                assertNotEquals(source, output)
+                val original = Pictures.checkedDecode(ctx, source, true, request.signature).first
+                val encoded = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                ctx.contentResolver.openInputStream(output)!!.use {
+                    BitmapFactory.decodeStream(it, null, encoded)
+                }
+                assertEquals(expected.width, encoded.outWidth)
+                assertEquals(expected.height, encoded.outHeight)
+                val reduced = Pictures.decode(ctx, output, true)
+                try {
+                    assertEquals(original.width, reduced.width)
+                    assertEquals(original.height, reduced.height)
+                    val topLeft = reduced.getPixel(reduced.width / 12, reduced.height / 12)
+                    val topRight = reduced.getPixel(reduced.width * 11 / 12, reduced.height / 12)
+                    assertTrue(
+                        android.graphics.Color.red(topLeft) > 175 &&
+                            android.graphics.Color.blue(topLeft) < 90
+                    )
+                    assertTrue(
+                        android.graphics.Color.blue(topRight) > 155 &&
+                            android.graphics.Color.red(topRight) < 90
+                    )
+                    val region =
+                        Pictures.pixels(request.boxes.single(), reduced.width, reduced.height)
+                    var inside = 0L
+                    var count = 0
+                    for (y in region.top + 2 until region.bottom - 2 step 2) for (x in
+                        region.left + 2 until region.right - 2 step 2) {
+                        inside +=
+                            kotlin.math.abs(
+                                android.graphics.Color.green(original.getPixel(x, y)) -
+                                    android.graphics.Color.green(reduced.getPixel(x, y))
+                            )
+                        count++
+                    }
+                    val mae = inside.toDouble() / count
+                    assertTrue("mask MAE=$mae", mae > 35)
+                    val report =
+                        JSONObject()
+                            .put("sourceDisplayWidth", 6000)
+                            .put("sourceDisplayHeight", 8000)
+                            .put("outputWidth", encoded.outWidth)
+                            .put("outputHeight", encoded.outHeight)
+                            .put("memoryClassBytes", Runtime.getRuntime().maxMemory())
+                            .put("sourceFileSha256AfterSave", request.signature)
+                            .put(
+                                "normalizedMask",
+                                request.boxes.single().let {
+                                    JSONArray(listOf(it.left, it.top, it.right, it.bottom))
+                                },
+                            )
+                            .put("maskGreenChannelMAE", mae)
+                            .put("sampledPixels", count)
+                    TestEvidence.write(ctx, "large-photo.json", "application/json") {
+                        it.write(report.toString(2).toByteArray())
+                    }
+                    TestEvidence.write(ctx, "large-export.png", "image/png") { stream ->
+                        ctx.contentResolver.openInputStream(output)!!.use { it.copyTo(stream) }
+                    }
+                } finally {
+                    original.recycle()
+                    reduced.recycle()
+                }
+                click("保存した結果を開く")
+                find("保存した写真")
+                assertImportedWindowIsPrivate()
+            } finally {
+                ctx.contentResolver.delete(output, null, null)
+            }
+        }
+    }
 
     @Test
     fun pickSmallFacesEnableDetailAndReopenTheDetectedPhoto() {

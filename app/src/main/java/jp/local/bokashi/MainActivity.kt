@@ -19,6 +19,7 @@ class MainActivity : StudioActivity() {
     private var sample = false
     private var sourceSignature: String? = null
     private var photo: Bitmap? = null
+    private var originalPhotoSize: PhotoSize? = null
     private var lastOutput: Uri? = null
     private var boxes = listOf<Box>()
     private var kinds = emptyList<String>()
@@ -263,16 +264,28 @@ class MainActivity : StudioActivity() {
         val input = uri
         val expected = sourceSignature
         work.execute {
+            var size: PhotoSize? = null
             val result = runCatching {
                 if (input == null) Pictures.peopleSample(this) to null
-                else Pictures.checkedDecode(this, input, true, expected)
+                else
+                    Pictures.checkedDecode(
+                        this,
+                        input,
+                        true,
+                        expected,
+                        onSourceSize = { size = it },
+                    )
             }
             runOnUiThread {
-                if (isDestroyed) return@runOnUiThread
+                if (isDestroyed || isFinishing || input != uri) {
+                    result.getOrNull()?.first?.recycle()
+                    return@runOnUiThread
+                }
                 busy = false
                 result
                     .onSuccess {
                         photo = it.first
+                        originalPhotoSize = size ?: PhotoSize(it.first.width, it.first.height)
                         sourceSignature = it.second
                         busy = photoJobId != null && jobs.state().running
                         editor()
@@ -412,7 +425,9 @@ class MainActivity : StudioActivity() {
     }
 
     private fun startPhoto(mode: String) {
-        if (busy || photo == null || (mode == "photo" && boxes.isEmpty())) return
+        val resized = mode == "photo_reduced"
+        val action = if (resized) "photo" else mode
+        if (busy || photo == null || (action == "photo" && boxes.isEmpty())) return
         if (mode == "photo_detect" && !wantFaces && !wantPeople) {
             status = "顔か全身を選んでください。"
             updateActions()
@@ -421,6 +436,19 @@ class MainActivity : StudioActivity() {
         if (MediaJob.active) {
             status = "ほかの素材を処理しています。完了後に実行してください。"
             updateActions()
+            return
+        }
+        val original = originalPhotoSize ?: return
+        val target = original.fit(Pictures.outputPixelBudget)
+        if (action == "photo" && target != original && !resized) {
+            AlertDialog.Builder(this)
+                .setTitle("写真の保存サイズ")
+                .setMessage(
+                    "元の写真は ${original.width} × ${original.height} ピクセルです。この端末で処理できる ${target.width} × ${target.height} ピクセルに縮小して保存しますか？"
+                )
+                .setNegativeButton("編集に戻る", null)
+                .setPositiveButton("縮小して保存") { _, _ -> startPhoto("photo_reduced") }
+                .show()
             return
         }
         if (
@@ -445,8 +473,9 @@ class MainActivity : StudioActivity() {
                         wantPeople,
                         sourceSignature,
                         detail,
+                        if (resized) target else null,
                     )
-                MediaJob.start(this, mode)
+                MediaJob.start(this, action)
                 busy = true
                 status = if (mode == "photo_detect") "端末内で検出しています…" else "書き出し中…"
                 editor()
@@ -497,6 +526,7 @@ class MainActivity : StudioActivity() {
         kinds = emptyList()
         selection = -1
         photo = null
+        originalPhotoSize = null
         lastOutput = null
         status = ""
         home()

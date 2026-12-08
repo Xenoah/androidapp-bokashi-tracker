@@ -10,7 +10,16 @@ import java.util.UUID
 import kotlin.math.*
 
 object Pictures {
-    fun decode(context: Context, uri: Uri, preview: Boolean): Bitmap =
+    val outputPixelBudget
+        get() = minOf(32_000_000L, Runtime.getRuntime().maxMemory() / 15L)
+
+    fun decode(
+        context: Context,
+        uri: Uri,
+        preview: Boolean,
+        outputSize: PhotoSize? = null,
+        onSourceSize: (PhotoSize) -> Unit = {},
+    ): Bitmap =
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) {
             decoder,
             info,
@@ -19,6 +28,8 @@ object Pictures {
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             val w = info.size.width
             val h = info.size.height
+            val original = PhotoSize(w, h)
+            onSourceSize(original)
             if (preview && max(w, h) > 1280) {
                 val scale = 1280.0 / max(w, h)
                 decoder.setTargetSize(
@@ -26,8 +37,19 @@ object Pictures {
                     max(1, (h * scale).roundToInt()),
                 )
             } else if (!preview) {
-                val budget = minOf(32_000_000L, Runtime.getRuntime().maxMemory() / 15L)
-                require(w.toLong() * h <= budget) { "画像が大きすぎます。この端末では縮小してから読み込んでください。" }
+                val target = outputSize ?: original
+                require(target.pixels <= outputPixelBudget) {
+                    "この写真は原寸で処理できません。編集画面で保存サイズを確認してください。"
+                }
+                require(
+                    target.width <= w &&
+                        target.height <= h &&
+                        abs(target.width.toLong() * h - target.height.toLong() * w) <=
+                            max(w, h).toLong()
+                ) {
+                    "写真の大きさが変わりました。素材を選び直してください。"
+                }
+                if (target != original) decoder.setTargetSize(target.width, target.height)
             }
             decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
         }
@@ -38,6 +60,8 @@ object Pictures {
         preview: Boolean,
         expected: String?,
         check: () -> Unit = {},
+        outputSize: PhotoSize? = null,
+        onSourceSize: (PhotoSize) -> Unit = {},
     ): Pair<Bitmap, String> {
         fun signature(): String {
             val digest = java.security.MessageDigest.getInstance("SHA-256")
@@ -54,7 +78,7 @@ object Pictures {
         }
         val before = signature()
         require(expected == null || before == expected) { "元の写真が変わりました。素材を選び直して範囲を確認してください。" }
-        val bitmap = decode(context, uri, preview)
+        val bitmap = decode(context, uri, preview, outputSize, onSourceSize)
         return try {
             require(signature() == before) { "写真が読み込み中に変更されました。もう一度開いてください。" }
             bitmap to before
