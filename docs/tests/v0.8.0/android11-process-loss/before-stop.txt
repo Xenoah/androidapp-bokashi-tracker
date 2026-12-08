@@ -1,0 +1,14 @@
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.ProcessLossTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+jp.local.bokashi.ProcessLossTest:
+INSTRUMENTATION_STATUS: test=startActualExportAndWaitForHostProcessStop
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: exportPercent=4
+INSTRUMENTATION_STATUS: pendingOutput=content://media/external_primary/video/media/120
+INSTRUMENTATION_STATUS: projectBeforeStop=b187a8e5-61db-4d1a-8c20-275f51262ed6
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
