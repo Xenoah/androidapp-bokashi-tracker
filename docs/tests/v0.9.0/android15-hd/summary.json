@@ -1,0 +1,62 @@
+{
+  "runs": [
+    {
+      "file": "selected.txt",
+      "declared": 7,
+      "ended": true,
+      "status_counts": {
+        "passed": 6,
+        "failed": 1
+      }
+    }
+  ],
+  "unique_cases": 7,
+  "latest_counts": {
+    "passed": 6,
+    "failed": 1
+  },
+  "attempts": {
+    "jp.local.bokashi.LargePhotoTest#oversizedFileNeedsAnApprovedSizeAndProducesASeparateRotatedMaskedPng": [
+      {
+        "file": "selected.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#displayedContinuousReviewUsesTheVisibleFrameOfATrimmedMovie": [
+      {
+        "file": "selected.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail": [
+      {
+        "file": "selected.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.TimeoutFlowTest#systemMediaProcessingTimeoutPreservesTheProjectAndAllowsRetry": [
+      {
+        "file": "selected.txt",
+        "status": "failed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#changedOrientationInvalidatesReviewedMasksAndUnsupportedTransformsAreExplained": [
+      {
+        "file": "selected.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#continuousReviewShowsTheMirroredChartWithItsMaskAtDisplayCoordinates": [
+      {
+        "file": "selected.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#previewAndBakedMovieCoverTheSelectedDisplayRegionInAllEightOrientations": [
+      {
+        "file": "selected.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
