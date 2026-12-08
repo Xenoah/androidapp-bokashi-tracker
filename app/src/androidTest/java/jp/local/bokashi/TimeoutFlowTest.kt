@@ -29,7 +29,8 @@ class TimeoutFlowTest {
                 .use { it.readText().trim() }
         assumeTrue(
             InstrumentationRegistry.getArguments().getString("exerciseSystemTimeout") == "true" &&
-                shell("getprop ro.kernel.qemu") == "1"
+                (shell("getprop ro.boot.qemu").trim() == "1" ||
+                    shell("getprop ro.kernel.qemu").trim() == "1")
         )
         val key = "media_processing_fgs_timeout_duration"
         val original = shell("device_config get activity_manager $key")

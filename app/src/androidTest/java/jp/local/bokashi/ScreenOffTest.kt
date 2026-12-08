@@ -31,7 +31,8 @@ class ScreenOffTest {
                 .use { it.readText() }
         assumeTrue(
             InstrumentationRegistry.getArguments().getString("exerciseScreenOff") == "true" &&
-                shell("getprop ro.kernel.qemu").trim() == "1"
+                (shell("getprop ro.boot.qemu").trim() == "1" ||
+                    shell("getprop ro.kernel.qemu").trim() == "1")
         )
         val oldIdleTimeout = Configurator.getInstance().waitForIdleTimeout
         Configurator.getInstance().setWaitForIdleTimeout(250)
