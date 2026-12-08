@@ -1,0 +1,48 @@
+{
+  "runs": [
+    {
+      "file": "orientation-timeout.txt",
+      "declared": 5,
+      "ended": true,
+      "status_counts": {
+        "passed": 5
+      }
+    }
+  ],
+  "unique_cases": 5,
+  "latest_counts": {
+    "passed": 5
+  },
+  "attempts": {
+    "jp.local.bokashi.ReviewTimelineTest#displayedContinuousReviewUsesTheVisibleFrameOfATrimmedMovie": [
+      {
+        "file": "orientation-timeout.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.TimeoutFlowTest#systemMediaProcessingTimeoutPreservesTheProjectAndAllowsRetry": [
+      {
+        "file": "orientation-timeout.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#changedOrientationInvalidatesReviewedMasksAndUnsupportedTransformsAreExplained": [
+      {
+        "file": "orientation-timeout.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#continuousReviewShowsTheMirroredChartWithItsMaskAtDisplayCoordinates": [
+      {
+        "file": "orientation-timeout.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#previewAndBakedMovieCoverTheSelectedDisplayRegionInAllEightOrientations": [
+      {
+        "file": "orientation-timeout.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
