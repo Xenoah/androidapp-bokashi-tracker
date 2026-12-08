@@ -111,6 +111,10 @@ class VideoActivity : StudioActivity() {
                 res.onSuccess { (clip, marks) ->
                         info = clip
                         plan = marks
+                        if (marks == null && (project.faces || project.people) &&
+                            store.state().phase in listOf("ready", "done")) {
+                            store.state(JobState(message = "以前の自動検出結果を更新します。保存済みの修正点から、もう一度解析してください。"))
+                        }
                         index = index.coerceIn(info.times.indices)
                         seek(index)
                     }
