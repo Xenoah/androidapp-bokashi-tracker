@@ -45,6 +45,7 @@ object MovieCodec {
             val header = ByteBuffer.allocate(32)
             header.putInt(info.width).putInt(info.height).putInt(info.rotation)
             header.putLong(info.timeShiftUs).putLong(info.editEndUs ?: -1L)
+            if (info.mirrorInput) header.putInt(1)
             digest.update(header.array(), 0, header.position())
             digest.update(
                 requireNotNull(format.getString(MediaFormat.KEY_MIME))
@@ -122,6 +123,7 @@ object MovieCodec {
                             }
                             requireNotNull(codec.getOutputImage(idx)) { "この動画形式の画素を読み出せません。" }
                                 .use { frame.read(it) }
+                            if (info.mirrorInput) frame.mirrorHorizontally()
                             visit(index, presented, frame)
                             if (previewIndex != null) return ""
                             count++
@@ -152,7 +154,7 @@ object MovieCodec {
         index: Int,
     ): android.graphics.Bitmap {
         var result: android.graphics.Bitmap? = null
-        decode(ctx, uri, info, {}, index) { _, _, picture -> result = picture.bitmap(info) }
+        decode(ctx, uri, info, {}, index) { _, _, picture -> result = picture.bitmap(info, 960) }
         return requireNotNull(result) { "編集区間のコマを読み込めませんでした。" }
     }
 

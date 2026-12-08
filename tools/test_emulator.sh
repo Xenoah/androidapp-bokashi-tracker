@@ -71,3 +71,7 @@ for evidence in small-subjects.json screen-off.json screen-off-export.mp4; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$evidence" "$test_dir/$evidence"
 done
 python3 tools/audit_movie.py --full-hd app/src/androidTest/assets/camera-1080.mp4 "$test_dir/screen-off-export.mp4" | tee "$test_dir/full-hd-audit.json"
+for evidence in video-orientations.json mirror-90-export.mp4; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$evidence" "$test_dir/$evidence"
+done
+python3 tools/audit_movie.py --mirror app/src/androidTest/assets/orientation-chart.mp4 "$test_dir/mirror-90-export.mp4" | tee "$test_dir/mirror-audit.json"

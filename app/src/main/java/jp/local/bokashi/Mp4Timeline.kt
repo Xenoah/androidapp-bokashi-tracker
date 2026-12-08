@@ -11,9 +11,12 @@ internal data class TrackEdit(val firstUs: Long, val startUs: Long, val endUs: L
 
 internal data class VideoEdit(val firstUs: Long, val endUs: Long, val sampleCount: Long)
 
+internal data class TrackOrientation(val clockwise: Int, val mirrorInput: Boolean)
+
 internal data class Mp4Edits(
     val audio: Map<Int, TrackEdit> = emptyMap(),
     val video: Map<Int, VideoEdit> = emptyMap(),
+    val orientations: Map<Int, TrackOrientation> = emptyMap(),
 )
 
 internal object Mp4Timeline {
@@ -97,23 +100,66 @@ internal object Mp4Timeline {
             )
         }
 
+        private fun Atom.orientation(): TrackOrientation {
+            // ISO BMFF track matrices use row vectors with 16.16 affine coefficients.
+            // Decompose the eight orthogonal orientations as a horizontal flip, then rotation.
+            val m = field(if (wide()) 52 else 40, 44)
+            val a = m.int
+            val b = m.int
+            val u = m.int
+            val c = m.int
+            val d = m.int
+            val v = m.int
+            val x = m.int.toLong()
+            val y = m.int.toLong()
+            val w = m.int
+            val width = Integer.toUnsignedLong(m.int)
+            val height = Integer.toUnsignedLong(m.int)
+            val one = 1 shl 16
+            val unsupported = "この動画の表示変形には対応していません。元のアプリで一本の動画に書き出してください。"
+            require(u == 0 && v == 0 && w == (1 shl 30)) { unsupported }
+            val degrees =
+                when {
+                    c == 0 && d == one && b == 0 && (a == one || a == -one) -> 0
+                    c == -one && d == 0 && a == 0 && (b == one || b == -one) -> 90
+                    c == 0 && d == -one && b == 0 && (a == one || a == -one) -> 180
+                    c == one && d == 0 && a == 0 && (b == one || b == -one) -> 270
+                    else -> error(unsupported)
+                }
+            fun edge(first: Int, second: Int) =
+                when {
+                    first < 0 -> width
+                    second < 0 -> height
+                    else -> 0L
+                }
+            // A single upright video can carry either a zero translation or an origin correction.
+            require((x == 0L || x == edge(a, c)) && (y == 0L || y == edge(b, d))) { unsupported }
+            return TrackOrientation(degrees, a.toLong() * d - b.toLong() * c < 0)
+        }
+
         fun timelines(start: Long, end: Long): Mp4Edits {
             val firstKind = String(bytes(start + 4, 4).array(), Charsets.US_ASCII)
             if (firstKind !in setOf("ftyp", "moov", "mdat", "free", "wide", "skip"))
                 return Mp4Edits()
             val movie = children(start, end).firstOrNull { it.kind == "moov" } ?: return Mp4Edits()
-            val movieScale = movie.child("mvhd")?.timeScale() ?: return Mp4Edits()
+            val movieHeader = movie.child("mvhd") ?: return Mp4Edits()
+            val movieScale = movieHeader.timeScale()
+            val matrix = movieHeader.field(if (movieHeader.wide()) 48 else 36, 36)
+            val identity = intArrayOf(1 shl 16, 0, 0, 0, 1 shl 16, 0, 0, 0, 1 shl 30)
+            require(identity.all { matrix.int == it }) { "ムービー全体に表示変形があります。元のアプリで一本の動画に書き出してください。" }
             val audio = mutableMapOf<Int, TrackEdit>()
             val video = mutableMapOf<Int, VideoEdit>()
+            val orientations = mutableMapOf<Int, TrackOrientation>()
             for (track in children(movie.payload, movie.end).filter { it.kind == "trak" }) {
                 val media = track.child("mdia") ?: continue
                 val handler = media.child("hdlr") ?: continue
                 val kind = String(handler.field(8, 4).array(), Charsets.US_ASCII)
                 if (kind != "soun" && kind != "vide") continue
-                val edits = track.child("edts")?.child("elst") ?: continue
-                val mediaScale = media.child("mdhd")?.timeScale() ?: continue
                 val header = track.child("tkhd") ?: continue
                 val id = header.field(if (header.wide()) 20 else 12, 4).int
+                if (kind == "vide") orientations[id] = header.orientation()
+                val edits = track.child("edts")?.child("elst") ?: continue
+                val mediaScale = media.child("mdhd")?.timeScale() ?: continue
                 val edit = readEdits(edits, movieScale, mediaScale) ?: continue
                 if (kind == "soun") {
                     audio[id] = edit
@@ -137,7 +183,7 @@ internal object Mp4Timeline {
                     video[id] = VideoEdit(Math.addExact(firstUs, edit.firstUs), edit.endUs, count)
                 }
             }
-            return Mp4Edits(audio, video)
+            return Mp4Edits(audio, video, orientations)
         }
 
         private fun readEdits(box: Atom, movieScale: Long, mediaScale: Long): TrackEdit? {

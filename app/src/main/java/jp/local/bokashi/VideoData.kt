@@ -15,6 +15,7 @@ data class ClipInfo(
     val timeShiftUs: Long = 0,
     val editEndUs: Long? = null,
     val needsExactPreview: Boolean = false,
+    val mirrorInput: Boolean = false,
 ) {
     fun visibleTime(rawUs: Long): Long? {
         val time = Math.addExact(rawUs, timeShiftUs)
@@ -77,17 +78,24 @@ object Clips {
             }
             x.selectTrack(v.single())
             // Decode pre-roll samples but index only frames on the visible timeline.
-            val edit = Mp4Timeline.read(context, uri).video[number(f, MediaFormat.KEY_TRACK_ID, -1)]
+            val movie = Mp4Timeline.read(context, uri)
+            val trackId = number(f, MediaFormat.KEY_TRACK_ID, -1)
+            val edit = movie.video[trackId] ?: movie.video.values.singleOrNull()
+            val orientation =
+                movie.orientations[trackId] ?: movie.orientations.values.singleOrNull()
+            val rotation = orientation?.clockwise ?: number(f, MediaFormat.KEY_ROTATION, 0)
+            require(rotation in setOf(0, 90, 180, 270)) { "この動画の回転角度には対応していません。" }
             val shift = edit?.let { Math.subtractExact(it.firstUs, x.sampleTime) } ?: 0L
             val timeline =
                 ClipInfo(
                     f.getInteger(MediaFormat.KEY_WIDTH),
                     f.getInteger(MediaFormat.KEY_HEIGHT),
-                    number(f, MediaFormat.KEY_ROTATION, 0),
+                    rotation,
                     longArrayOf(),
                     0,
                     shift,
                     edit?.endUs,
+                    mirrorInput = orientation?.mirrorInput == true,
                 )
             var physicalCount = 0L
             var hiddenBefore = false
@@ -124,7 +132,9 @@ object Clips {
             return timeline.copy(
                 times = pts,
                 durationUs = duration,
-                needsExactPreview = edit != null && (shift != 0L || count.toLong() != physicalCount),
+                needsExactPreview =
+                    timeline.mirrorInput ||
+                        (edit != null && (shift != 0L || count.toLong() != physicalCount)),
             )
         } finally {
             x.release()
@@ -193,6 +203,23 @@ class Planar(val w: Int, val h: Int) {
         plane(image, 0, y, false)
         plane(image, 1, u, false)
         plane(image, 2, v, false)
+    }
+
+    fun mirrorHorizontally() {
+        fun flip(rows: ByteArray, width: Int) {
+            for (row in rows.indices step width) {
+                var left = row
+                var right = row + width - 1
+                while (left < right) {
+                    val before = rows[left]
+                    rows[left++] = rows[right]
+                    rows[right--] = before
+                }
+            }
+        }
+        flip(y, w)
+        flip(u, w / 2)
+        flip(v, w / 2)
     }
 
     fun write(image: Image) {

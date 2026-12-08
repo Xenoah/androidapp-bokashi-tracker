@@ -221,6 +221,40 @@ def compare_pixels(source, output):
     }
 
 
+def audit_mirror(source, output):
+    # The input supplied by the instrumentation is horizontally reflected and then rotated
+    # clockwise. Construct that reference from the original unmodified RGB chart on the host.
+    def rgb(path, filters=None):
+        args = ["ffmpeg", "-v", "error", "-i", str(path), "-map", "0:v:0"]
+        if filters:
+            args += ["-vf", filters]
+        return subprocess.check_output(args + ["-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"])
+
+    width, height, count = 96, 160, 3
+    reference = rgb(source, "hflip,transpose=clock")
+    observed = rgb(output)
+    size = width * height * 3
+    assert len(reference) == len(observed) == count * size
+    mask = (math.floor(.12 * width), math.floor(.18 * height),
+            math.ceil(.42 * width), math.ceil(.46 * height))
+    inside, outside = [], []
+    for index in range(count):
+        changes = [[], []]
+        for y in range(height):
+            for x in range(width):
+                at = index * size + (y * width + x) * 3
+                masked = mask[0] <= x < mask[2] and mask[1] <= y < mask[3]
+                changes[masked].append(abs(reference[at + 1] - observed[at + 1]))
+        inside.append(statistics.mean(changes[1]))
+        outside.append(statistics.mean(changes[0]))
+    assert min(inside) > 18 and max(outside) < 12, (inside, outside)
+    streams = probe(output, "-select_streams", "v:0", "-show_streams")["streams"]
+    assert len(streams) == 1 and streams[0]["width"] == 160 and streams[0]["height"] == 96
+    return {"frames_checked": count, "display_width": width, "display_height": height,
+            "mask_green_mae_by_frame": inside, "outside_green_mae_by_frame": outside,
+            **audit_audio(source, output)}
+
+
 def audit(output):
     source_time, output_time = times(SOURCE), times(output)
     assert len(source_time) == len(output_time) == 36, (len(source_time), len(output_time))
@@ -250,6 +284,8 @@ if __name__ == "__main__":
         report = audit_audio(Path(sys.argv[2]), Path(sys.argv[3]))
     elif len(sys.argv) == 4 and sys.argv[1] == "--full-hd":
         report = audit_full_hd(Path(sys.argv[2]), Path(sys.argv[3]))
+    elif len(sys.argv) == 4 and sys.argv[1] == "--mirror":
+        report = audit_mirror(Path(sys.argv[2]), Path(sys.argv[3]))
     elif len(sys.argv) == 4 and sys.argv[1] == "--video-edit":
         report = audit_video_edit(Path(sys.argv[2]), Path(sys.argv[3]))
     elif len(sys.argv) == 4 and sys.argv[1] == "--trim":
