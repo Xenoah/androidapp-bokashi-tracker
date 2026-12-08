@@ -49,9 +49,17 @@ grep -qi 'Active default network: none' "$test_dir/environment.txt" || {
 }
 # The instrumentation publishes only synthetic fixtures in this emulator's Downloads.
 run_id="run-$(date +%s)-$$"
-"${device_adb[@]}" shell am instrument -w -r -e exerciseSystemTimeout true -e captureNotification true -e exerciseScreenOff true -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt"
+runner_status=0
+"${device_adb[@]}" shell am instrument -w -r -e exerciseSystemTimeout true -e captureNotification true -e exerciseScreenOff true -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt" || runner_status=$?
 python3 tools/summarize_tests.py "$test_dir/android-test.txt" > "$test_dir/test-summary.json"
-grep -Eq '^OK \([0-9]+ tests\)' "$test_dir/android-test.txt"
+if ((runner_status != 0)) || ! grep -Eq '^OK \([0-9]+ tests\)' "$test_dir/android-test.txt"; then
+  # Keep already captured synthetic screens and media when a later case fails.
+  if "${device_adb[@]}" shell test -d "/sdcard/Download/BokashiTests/$run_id"; then
+    mkdir -p "$test_dir/partial"
+    "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/." "$test_dir/partial/" || true
+  fi
+  exit 1
+fi
 for screen in home photo track review playback result; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$screen.png" "$test_dir/screenshots/$screen.png"
 done

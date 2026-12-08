@@ -199,7 +199,7 @@ class EditorFlowTest {
             assertEquals(600, saved.height)
             click("保存した結果を開く")
             find("保存した写真")
-            find("保存先　Pictures/Bokashi")
+            find(ctx.getString(R.string.saved_photo_folder))
         } finally {
             ctx.contentResolver.delete(output, null, null)
         }
