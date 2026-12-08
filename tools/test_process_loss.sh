@@ -7,6 +7,24 @@ out=${1:-build/process-recovery}
 mkdir -p "$out"
 adb_device=(adb -s "$serial")
 [[ "$("${adb_device[@]}" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+upgrade=${BOKASHI_TEST_UPGRADE_APK:-}
+package_record() {
+  local path
+  path=$("${adb_device[@]}" shell pm path jp.local.bokashi | sed -n 's/^package://p' | head -1 | tr -d '\r')
+  [[ $path == /data/app/*/base.apk ]]
+  "${adb_device[@]}" shell sha256sum "$path"
+  "${adb_device[@]}" shell cmd package list packages -U jp.local.bokashi | tr -d '\r' | grep '^package:jp.local.bokashi uid:'
+  "${adb_device[@]}" shell dumpsys package jp.local.bokashi | tr -d '\r' | grep -E 'versionCode=|versionName=|firstInstallTime='
+}
+if [[ -n $upgrade ]]; then
+  aapt="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?}}/build-tools/35.0.0/aapt"
+  metadata=$("$aapt" dump badging "$upgrade" | sed -n '1p')
+  [[ "$metadata" == "package: name='jp.local.bokashi' "* ]]
+  package_record > "$out/package-before.txt"
+  before=$(sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' "$out/package-before.txt" | head -1)
+  target=$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$metadata")
+  [[ -n $before && -n $target && $target -gt $before ]]
+fi
 runner=jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner
 case_name=jp.local.bokashi.ProcessLossTest
 run="loss-$(date +%s)-$$"
@@ -27,6 +45,16 @@ project=$(get_status projectBeforeStop)
 [[ "$pending" =~ ^content://media/(external|external_primary)/video/media/[0-9]+$ && "$project" =~ ^[a-f0-9-]{36}$ ]]
 "${adb_device[@]}" shell am force-stop jp.local.bokashi
 wait "$driver" || true
+if [[ -n $upgrade ]]; then
+  "${adb_device[@]}" install --no-streaming -r "$upgrade" > "$out/upgrade-install.txt"
+  package_record > "$out/package-after.txt"
+  before_identity=$(grep -E '^package:|firstInstallTime=' "$out/package-before.txt")
+  after_identity=$(grep -E '^package:|firstInstallTime=' "$out/package-after.txt")
+  [[ "$before_identity" == "$after_identity" ]]
+  grep -q "versionCode=$target " "$out/package-after.txt"
+  expected=$(sha256sum "$upgrade" | cut -d' ' -f1)
+  grep -q "^$expected " "$out/package-after.txt"
+fi
 "${adb_device[@]}" shell am instrument -w -r -e exerciseProcessLoss recover -e pendingOutput "$pending" \
   -e projectBeforeStop "$project" -e evidenceRun "$run" \
   -e class "$case_name#reopenTheSavedEditAndRetryAfterARealProcessStop" "$runner" > "$out/after-restart.txt"
