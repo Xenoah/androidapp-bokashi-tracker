@@ -29,7 +29,17 @@ for name, chart in reference.items():
     # on a device that cannot signal full range. RGB error is verified below for both paths.
     output_range = stream["color_range"]
     assert output_range == chart["range"] or (chart["range"], output_range) == ("pc", "tv"), (name,stream)
-    assert stream["color_space"] == chart["matrix"], (name,stream)
+    if stream["color_space"] != chart["matrix"]:
+        # Print just the public calibration clip's colour fields for device-specific failures.
+        headers = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(output), "-map", "0:v:0",
+                                  "-c", "copy", "-bsf:v", "trace_headers", "-f", "null", "-"],
+                                 capture_output=True, text=True, check=True).stderr
+        description = [line.split("] ", 1)[-1] for line in headers.splitlines()
+                       if any(field in line for field in ("matrix_coefficients", "colour_primaries",
+                                                          "colour_description_present", "video_full_range"))]
+        header = output.read_bytes()
+        at = header.find(b"colrnclx")
+        raise AssertionError((name, stream, description, header[at:at+15].hex() if at >= 0 else None))
     assert [f["best_effort_timestamp_time"] for f in original["frames"]] == [f["best_effort_timestamp_time"] for f in encoded["frames"]]
     a,b = pixels(source),pixels(output)
     assert len(a)==len(b)==3*192*96*3

@@ -472,7 +472,7 @@ object MovieCodec {
                 check(fullRange)
                 format.setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
             }
-            val software = if (fullRange && !normalizeFullRange) {
+            val software = if (fullRange) {
                 MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.firstOrNull { candidate ->
                     candidate.isEncoder && candidate.isSoftwareOnly && !candidate.isAlias &&
                         candidate.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) } &&
