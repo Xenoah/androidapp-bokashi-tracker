@@ -4,7 +4,7 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 
 ## 実際の画面
 
-Android 10で署名済みv0.7.0を操作し、アプリに同梱した生成素材で撮影しました。
+Android 11で署名済みv0.8.0を操作し、アプリに同梱した生成素材で撮影しました。
 
 | 素材を選ぶ | 写真の顔・全身を確認 | 動画で追跡する範囲 |
 | --- | --- | --- |
@@ -12,9 +12,9 @@ Android 10で署名済みv0.7.0を操作し、アプリに同梱した生成素�
 
 | 追跡結果を確認 | 書き出し中 | 保存した動画を再生 |
 | --- | --- | --- |
-| <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export-progress.png" alt="通知から戻った編集画面で、書き出し6／72コマとキャンセルボタンを確認" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
+| <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export.png" alt="書き出し1／36フレームの進捗とキャンセルボタン" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
 
-書き出し前に連続プレビューを再生し、途中のコマから修正できます。[連続プレビューの実画面](docs/screenshots/playback.png)
+書き出し前に連続プレビューを再生し、途中のコマから修正できます。[連続プレビューの実画面](docs/screenshots/playback.png)・[反転・回転した動画の連続プレビュー](docs/screenshots/review-mirror.png)
 
 ## 使い方
 
@@ -37,7 +37,7 @@ Android 15以降では、アプリを画面に表示していない間のメデ�
 
 ## 保存ファイルの検証
 
-Android 11・オフラインのv0.8.0で、向き・見落とし・追跡の修正を確認しました。
+Android 11・オフラインのv0.8.0で、向き・見落とし・追跡の修正を確認しました。最終候補では写真・動画の編集画面、1080p素材、トリミングと鏡像の連続プレビューを含む7項目が最終試行で合格しました。初回はシステムUIの応答停止ダイアログが表示され、1項目を同じAPKで再試行しました。[端末ごとの試行](docs/tests/v0.8.0/android11-hd/final-attempts.json)・[保存した36コマと音声](docs/verification/v0.8.0/android11-hd/frame-audit.json)
 
 | 素材 | 実測結果 |
 | --- | --- |

@@ -105,3 +105,9 @@ Android 10で実際のタグ版を更新インストールし、35項目の全�
 次版の `display-orientation` では、Android 11専用エミュレータ起動時のシステムサービス再起動を経て、回転・鏡像の結果表示と実際の書き出しを確認した。初回のトリミング連続プレビュー試験はSystem UI応答停止ダイアログが重なって失敗し、ダイアログの「Wait」を選んでから同じ署名済みAPKで再試験する。`large-photos` の48MP写真はAndroid 15で保存PNGを検査済み。Android 10の実ファイル選択からの再検証はv0.7.0の通し試験に続けて行う。`overlap-editing` は同じ位置に重なった顔・全身の編集と1分間の可変フレームレート素材の検証中。未確定の版を公開しない。
 
 GitHubの対象privateリポジトリは19時49分UTCでも照会できず、リポジトリ作成は権限不足で拒否されたまま。push、GitHub Releases、Actionsは保留。配布鍵はこの環境のGit管理外に保管し、ソースアーカイブと試験資料には含めていない。
+
+## 20時14分UTCの引き継ぎ
+
+v0.8.0の署名済み最終候補をAndroid 11でオフライン確認した。1080p編集、トリミングと鏡像の連続プレビュー、向きが変わった原本の検出、8通りの向き、写真・動画の編集操作の7項目が最終試行で合格。初回のトリミング試験はシステムUIの応答停止ダイアログに重なり失敗、同一APKの再試行で合格した。[初回・再試験のログ](tests/v0.8.0/android11-hd)・[検査](verification/v0.8.0/android11-hd)。READMEに生成素材の実画面を保存した。Android 15の先行候補でも5項目合格した。
+
+次はタグを再ビルドし、両ABI版の署名・モデル・ランタイム内容を照合する。Android 11では `ANDROID_SERIAL=emulator-5554 BOKASHI_TEST_RELEASE_APK=/workspace/artifacts/v0.8.0/release/bokashi-0.8.0.apk bash tools/test_emulator.sh /workspace/artifacts/v0.8.0/release/tagged` で全項目とプロセス中断からの復元を再実行する。GitHubの作成権限は引き続き保留。
