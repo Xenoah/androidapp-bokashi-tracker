@@ -1,0 +1,55 @@
+{
+  "frames_checked": 12,
+  "full_frame_mosaic": [
+    5,
+    6,
+    7
+  ],
+  "output_block_mean_error": [
+    0.92,
+    1.575,
+    1.429,
+    1.135,
+    1.056,
+    0.75,
+    0.625,
+    0.635,
+    1.27,
+    0.62,
+    0.985,
+    0.872
+  ],
+  "source_block_mean_error": [
+    18.333,
+    17.479,
+    20.565,
+    21.163,
+    21.621,
+    26.042,
+    25.971,
+    26.448,
+    18.023,
+    18.378,
+    19.256,
+    19.985
+  ],
+  "outside_mae": [
+    2.035,
+    2.053,
+    2.081,
+    2.06,
+    2.043,
+    null,
+    null,
+    null,
+    0.694,
+    0.703,
+    0.721,
+    0.722
+  ],
+  "identical_audio_packets_by_track": [
+    95
+  ],
+  "max_audio_pts_drift_seconds": 0.0,
+  "presentation_duration_seconds": 2.0
+}
