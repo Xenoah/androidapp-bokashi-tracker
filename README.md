@@ -12,7 +12,7 @@ Android 10で署名済みv0.7.0を操作し、アプリに同梱した生成素�
 
 | 追跡結果を確認 | 書き出し中 | 保存した動画を再生 |
 | --- | --- | --- |
-| <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export.png" alt="通知付きの動画書き出しとキャンセル操作" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
+| <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export-progress.png" alt="通知から戻った編集画面で、書き出し6／72コマとキャンセルボタンを確認" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
 
 書き出し前に連続プレビューを再生し、途中のコマから修正できます。[連続プレビューの実画面](docs/screenshots/playback.png)
 
@@ -46,6 +46,8 @@ v0.7.0の端末内処理をネットワーク切断状態で確認しました�
 | Android 10・3秒の動画 | 実際の編集画面から追跡・修正・保存・再生。全36コマのモザイク、表示時刻、AAC142パケットを確認しました。[画素・音声の検査](docs/verification/v0.7.0/frame-audit.json) |
 
 Android 15（API 35）の専用エミュレータで、OSのメディア処理時間上限を短縮して中断・再実行を確認しました。動画形式・写真・未完出力の回収を含む17項目に合格しました。[Android 15の試験結果](docs/tests/v0.7.0/android15/summary.json)
+
+Android 10では、端末が1080p素材のサムネイルを返さないときにも編集画面を開けるようにしました。書き出し中に通知を押すと進捗とキャンセル操作に戻れます。実際に6／72コマの画面を開いて消灯し、44.8秒後も画面を消した状態で保存が完了しました。[修正前後の端末試験](docs/tests/v0.7.0/hd-preview)・[出力全コマと音声](docs/verification/v0.7.0/hd-preview/full-hd-audit.json)
 
 Android 11では、ファイル選択から詳細検出を実行し、開き直して設定と顔4件が残るところまで確認しました。初回のSystem UI応答停止と再試行時のDocumentsUI終了を含む全試行を記録しています。[Android 11の6項目・再試行履歴](docs/tests/v0.7.0/android11-attempts.json)
 
