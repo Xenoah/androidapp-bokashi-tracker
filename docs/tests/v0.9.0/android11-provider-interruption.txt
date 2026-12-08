@@ -1,0 +1,5 @@
+12-08 19:09:47.303   518  3273 E ActivityManager: ANR in com.android.providers.media.module
+12-08 19:09:47.303   518  3273 E ActivityManager: Reason: ContentProvider not responding
+12-08 19:12:12.916   518  3440 E ActivityManager: ANR in com.android.providers.media.module
+12-08 19:12:12.916   518  3440 E ActivityManager: Reason: ContentProvider not responding
+12-08 19:12:20.285   518  1154 I ActivityManager: Killing 3396:jp.local.bokashi/u0a135 (adj 0): depends on provider com.android.providers.media.module/com.android.providers.media.MediaDocumentsProvider in dying proc com.android.providers.media.module (adj -700)

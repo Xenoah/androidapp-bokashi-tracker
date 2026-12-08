@@ -1,0 +1,56 @@
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.EditorFlowTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+jp.local.bokashi.EditorFlowTest:
+INSTRUMENTATION_STATUS: test=pickLargeRotatedPhotoAndApproveTheDisplayedExportSize
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.EditorFlowTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Volume external_primary not found
+	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:172)
+	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+	at android.content.ContentProviderProxy.delete(ContentProviderNative.java:624)
+	at android.content.ContentResolver.delete(ContentResolver.java:2289)
+	at android.content.ContentResolver.delete(ContentResolver.java:2255)
+	at jp.local.bokashi.EditorFlowTest.withPickedSample(EditorFlowTest.kt:343)
+	at jp.local.bokashi.EditorFlowTest.withPickedSample$default(EditorFlowTest.kt:267)
+	at jp.local.bokashi.EditorFlowTest.pickLargeRotatedPhotoAndApproveTheDisplayedExportSize(EditorFlowTest.kt:360)
+
+INSTRUMENTATION_STATUS: stream=
+Error in pickLargeRotatedPhotoAndApproveTheDisplayedExportSize(jp.local.bokashi.EditorFlowTest):
+java.lang.IllegalArgumentException: Volume external_primary not found
+	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:172)
+	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+	at android.content.ContentProviderProxy.delete(ContentProviderNative.java:624)
+	at android.content.ContentResolver.delete(ContentResolver.java:2289)
+	at android.content.ContentResolver.delete(ContentResolver.java:2255)
+	at jp.local.bokashi.EditorFlowTest.withPickedSample(EditorFlowTest.kt:343)
+	at jp.local.bokashi.EditorFlowTest.withPickedSample$default(EditorFlowTest.kt:267)
+	at jp.local.bokashi.EditorFlowTest.pickLargeRotatedPhotoAndApproveTheDisplayedExportSize(EditorFlowTest.kt:360)
+
+INSTRUMENTATION_STATUS: test=pickLargeRotatedPhotoAndApproveTheDisplayedExportSize
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 54.399
+There was 1 failure:
+1) pickLargeRotatedPhotoAndApproveTheDisplayedExportSize(jp.local.bokashi.EditorFlowTest)
+java.lang.IllegalArgumentException: Volume external_primary not found
+	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:172)
+	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:142)
+	at android.content.ContentProviderProxy.delete(ContentProviderNative.java:624)
+	at android.content.ContentResolver.delete(ContentResolver.java:2289)
+	at android.content.ContentResolver.delete(ContentResolver.java:2255)
+	at jp.local.bokashi.EditorFlowTest.withPickedSample(EditorFlowTest.kt:343)
+	at jp.local.bokashi.EditorFlowTest.withPickedSample$default(EditorFlowTest.kt:267)
+	at jp.local.bokashi.EditorFlowTest.pickLargeRotatedPhotoAndApproveTheDisplayedExportSize(EditorFlowTest.kt:360)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
