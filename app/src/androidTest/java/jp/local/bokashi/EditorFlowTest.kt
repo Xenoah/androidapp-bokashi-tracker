@@ -312,7 +312,9 @@ class EditorFlowTest {
                 launch()
                 click("写真・動画を選ぶ")
                 val file = By.text(display)
-                if (!device.wait(Until.hasObject(file), 12_000)) {
+                if (InstrumentationRegistry.getArguments().getString("preferFolder") == "true") {
+                    device.browseFixtureFolder(ctx, isVideo)
+                } else if (!device.wait(Until.hasObject(file), 12_000)) {
                     // The provider can replace both its search field and its rows while indexing.
                     val search = By.res(java.util.regex.Pattern.compile(".*:id/option_menu_search"))
                     val field = By.clazz(android.widget.EditText::class.java)
