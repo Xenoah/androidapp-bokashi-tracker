@@ -1,0 +1,82 @@
+{
+  "runs": [
+    {
+      "file": "baked.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "orientation.txt",
+      "declared": 4,
+      "ended": true,
+      "status_counts": {
+        "passed": 4
+      }
+    },
+    {
+      "file": "editor.txt",
+      "declared": 3,
+      "ended": true,
+      "status_counts": {
+        "passed": 3
+      }
+    }
+  ],
+  "unique_cases": 8,
+  "latest_counts": {
+    "passed": 8
+  },
+  "attempts": {
+    "jp.local.bokashi.BakedReviewTest#reviewedMosaicBlocksMatchTheFileSavedFromTheSamePlan": [
+      {
+        "file": "baked.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave": [
+      {
+        "file": "editor.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#sampleVideoContinuesBehindHomeAndProducesPlayableExport": [
+      {
+        "file": "editor.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.OverlappingRegionsTest#selectMoveAndRemoveOnlyTheFaceInsideAFullBody": [
+      {
+        "file": "editor.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#displayedContinuousReviewUsesTheVisibleFrameOfATrimmedMovie": [
+      {
+        "file": "orientation.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail": [
+      {
+        "file": "orientation.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.SdrReviewTest#mirroredFullRangePatchesMatchTheDisplayedReviewFromTheEditor": [
+      {
+        "file": "orientation.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#continuousReviewShowsTheMirroredChartWithItsMaskAtDisplayCoordinates": [
+      {
+        "file": "orientation.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

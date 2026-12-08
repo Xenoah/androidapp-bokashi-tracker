@@ -18,3 +18,5 @@
 実画面と試験記録は、表の各タグの `docs/screenshots` と `docs/tests` にあります。端末試験はAndroidエミュレータで実行しています。GitHub Actionsの記録は実行ごとに確認できます。[Actions](https://github.com/Xenoah/androidapp-bokashi-tracker/actions)
 
 v0.10.0の配布APKはAndroid 11の端末試験44件が最終試行で合格しました。再試行は1件です。実際の処理中にプロセスを終了し、保存済みの編集計画から再度1080p全72コマを保存しました。[端末試験とFFmpeg検査](../tests/v0.10.0/tagged-android11/test-summary.json)・[配布物の照合](../tests/v0.10.0/tagged-android11/distribution.json)
+
+Android 11のオフライン試験でも、v0.12.0候補の8件が合格しました。同じ端末上で修正前と修正後を比較し、2枠のモザイクの表示と保存後の平均誤差は15.268から1.536／255になりました。映像36コマと音声142パケットの時刻も一致しました。 一方、v0.12.0タグのGitHub ActionsはAndroid 11が49件中47件、Android 15が50件中47件の合格でした。Android 11の高速化エミュレータでは、フルレンジSDRの保存後に色票の最大チャンネル誤差が16／255でした。Android 15では、書き出しが先に終わって消灯中の処理を確認できない試行がありました。両方の環境で写真編集のUI操作にも失敗がありました。 [Android 11の試験](../tests/v0.12.0/android11/summary.json)・[FFmpegによる画素照合](../verification/v0.12.0/android11/baked-audit.json)・[タグのGitHub Actions](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48177632745)

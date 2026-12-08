@@ -1,0 +1,41 @@
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.BakedReviewTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+jp.local.bokashi.BakedReviewTest:
+INSTRUMENTATION_STATUS: test=reviewedMosaicBlocksMatchTheFileSavedFromTheSamePlan
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.BakedReviewTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: {"frame":35,"samples":71410,"masked_green_mae":14.546814171684638,"mask":[0.12,0.25,0.93,0.84]}
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at jp.local.bokashi.BakedReviewTest.reviewedMosaicBlocksMatchTheFileSavedFromTheSamePlan(BakedReviewTest.kt:138)
+
+INSTRUMENTATION_STATUS: stream=
+Error in reviewedMosaicBlocksMatchTheFileSavedFromTheSamePlan(jp.local.bokashi.BakedReviewTest):
+java.lang.AssertionError: {"frame":35,"samples":71410,"masked_green_mae":14.546814171684638,"mask":[0.12,0.25,0.93,0.84]}
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at jp.local.bokashi.BakedReviewTest.reviewedMosaicBlocksMatchTheFileSavedFromTheSamePlan(BakedReviewTest.kt:138)
+
+INSTRUMENTATION_STATUS: test=reviewedMosaicBlocksMatchTheFileSavedFromTheSamePlan
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 74.107
+There was 1 failure:
+1) reviewedMosaicBlocksMatchTheFileSavedFromTheSamePlan(jp.local.bokashi.BakedReviewTest)
+java.lang.AssertionError: {"frame":35,"samples":71410,"masked_green_mae":14.546814171684638,"mask":[0.12,0.25,0.93,0.84]}
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at jp.local.bokashi.BakedReviewTest.reviewedMosaicBlocksMatchTheFileSavedFromTheSamePlan(BakedReviewTest.kt:138)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
