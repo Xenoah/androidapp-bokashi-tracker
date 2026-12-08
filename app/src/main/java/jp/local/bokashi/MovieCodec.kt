@@ -40,7 +40,10 @@ object MovieCodec {
             val track =
                 (0 until ex.trackCount).first { Clips.track(ex.getTrackFormat(it), "video/") }
             val format = ex.getTrackFormat(track)
-            val avcColor = AvcColor.fromFormat(format)
+            val container =
+                Mp4Timeline.read(ctx, uri)
+                    .colors[Clips.number(format, MediaFormat.KEY_TRACK_ID, -1)]
+            val signaled = VideoColor.resolve(format, container)
             // Bind reviewed boxes to the encoded pictures and their display orientation.
             val digest = java.security.MessageDigest.getInstance("SHA-256")
             val header = ByteBuffer.allocate(32)
@@ -78,7 +81,7 @@ object MovieCodec {
             val out = MediaCodec.BufferInfo()
             val frame =
                 Planar(info.width, info.height).apply {
-                    matrix = SdrMatrix.forDecoder(format, format, avcColor)
+                    matrix = SdrMatrix.forDecoder(format, format, signaled)
                 }
             var count = 0
             var fed = false
@@ -115,7 +118,7 @@ object MovieCodec {
                 }
                 val idx = codec.dequeueOutputBuffer(out, WAIT_US)
                 if (idx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                    frame.matrix = SdrMatrix.forDecoder(codec.outputFormat, format, avcColor)
+                    frame.matrix = SdrMatrix.forDecoder(codec.outputFormat, format, signaled)
                 }
                 if (idx >= 0) {
                     try {
@@ -355,7 +358,8 @@ object MovieCodec {
         val ex = MediaExtractor()
         try {
             ex.setDataSource(ctx, uri, null)
-            val audioEdits = Mp4Timeline.read(ctx, uri).audio
+            val metadata = Mp4Timeline.read(ctx, uri)
+            val audioEdits = metadata.audio
             val audio =
                 (0 until ex.trackCount)
                     .filter { Clips.track(ex.getTrackFormat(it), "audio/") }
@@ -397,10 +401,16 @@ object MovieCodec {
                                 }
                             )
                         copyColor(source, this)
-                        AvcColor.fromFormat(source)?.let { color ->
-                            color.standard?.let { setInteger(MediaFormat.KEY_COLOR_STANDARD, it) }
-                            setInteger(MediaFormat.KEY_COLOR_RANGE, color.range)
-                        }
+                        VideoColor.resolve(
+                                source,
+                                metadata.colors[Clips.number(source, MediaFormat.KEY_TRACK_ID, -1)],
+                            )
+                            ?.let { color ->
+                                color.standard?.let {
+                                    setInteger(MediaFormat.KEY_COLOR_STANDARD, it)
+                                }
+                                color.range?.let { setInteger(MediaFormat.KEY_COLOR_RANGE, it) }
+                            }
                     }
             codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             codec.start()

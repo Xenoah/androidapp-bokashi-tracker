@@ -35,16 +35,16 @@ internal enum class SdrMatrix(redWeight: Double, blueWeight: Double, full: Boole
         fun forDecoder(
             output: MediaFormat,
             source: MediaFormat,
-            avcColor: AvcColor? = null,
+            signaled: VideoColor? = null,
         ): SdrMatrix {
             fun value(key: String): Int {
                 val actual = output.getInteger(key, 0)
                 return if (actual > 0) actual else source.getInteger(key, 0)
             }
             val full =
-                (avcColor?.range ?: value(MediaFormat.KEY_COLOR_RANGE)) ==
+                (signaled?.range ?: value(MediaFormat.KEY_COLOR_RANGE)) ==
                     MediaFormat.COLOR_RANGE_FULL
-            return when (avcColor?.standard ?: value(MediaFormat.KEY_COLOR_STANDARD)) {
+            return when (signaled?.standard ?: value(MediaFormat.KEY_COLOR_STANDARD)) {
                 MediaFormat.COLOR_STANDARD_BT709 -> if (full) BT709_FULL else BT709_LIMITED
                 MediaFormat.COLOR_STANDARD_BT2020 -> if (full) BT2020_FULL else BT2020_LIMITED
                 else -> if (full) BT601_FULL else BT601_LIMITED

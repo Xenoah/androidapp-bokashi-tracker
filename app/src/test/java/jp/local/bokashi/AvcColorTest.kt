@@ -30,14 +30,14 @@ class AvcColorTest {
                 ),
             )) {
             val sps = hex("42c00ad9030da6" + signal + "0000030008000003003078913240")
-            assertEquals(AvcColor(standard, range), AvcColor.fromSps(sps, 0))
+            assertEquals(VideoColor(standard, range), VideoColor.fromSps(sps, 0))
         }
     }
 
     @Test
     fun truncatedSignalCannotBorrowBitsFromTheFollowingNalUnit() {
         val bytes = hex("42c00ad9030da6e04040280000030008000003003078913240")
-        assertNull(AvcColor.fromSps(bytes, 0, 7))
-        assertNull(AvcColor.fromSps(byteArrayOf(0, 0, 0, 0), 0))
+        assertNull(VideoColor.fromSps(bytes, 0, 7))
+        assertNull(VideoColor.fromSps(byteArrayOf(0, 0, 0, 0), 0))
     }
 }
