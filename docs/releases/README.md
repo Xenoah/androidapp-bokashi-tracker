@@ -1,5 +1,9 @@
 # 配布履歴
 
+## GitHub Releasesの配布状況
+
+10個のソースタグを古い順に公開しました。6版のReleaseは下書きです。GitHubの添付サーバーが認証エラー（HTTP 401）を返したため、公開済みのRelease・添付APKはいずれも0件です。署名済みの手元のAPKと、GitHubにあるコード・実画面・ローカル試験記録の対応は下表を参照してください。
+
 | タグ | 主な変更 | APK |
 | --- | --- | --- |
 | [v0.1.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.1.0) | 手動の写真編集 | 透明画素の問題があるため履歴のみ |

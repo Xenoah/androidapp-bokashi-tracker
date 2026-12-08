@@ -1,0 +1,31 @@
+{
+  "tag": "v0.12.0",
+  "commit": "9837143e42511b712dfcd5f8a1d21a2d4dfc4ae7",
+  "run": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48177632745",
+  "build": "debug x86_64, Google APIs accelerated Android emulator",
+  "jobs": {
+    "30": {
+      "tests": 49,
+      "counts": {
+        "passed": 47,
+        "failed": 2
+      },
+      "failures": [
+        "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave",
+        "jp.local.bokashi.SdrColorTest#exactDecoderAndSavedVideoMatchAnIndependentSdrChart"
+      ]
+    },
+    "35": {
+      "tests": 50,
+      "counts": {
+        "passed": 47,
+        "failed": 3
+      },
+      "failures": [
+        "jp.local.bokashi.EditorFlowTest#pickAnImageFromSystemFilesAndEdit",
+        "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave",
+        "jp.local.bokashi.ScreenOffTest#fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock"
+      ]
+    }
+  }
+}

@@ -2,6 +2,14 @@
 
 作業開始は2026年12月8日15時25分UTC。配布先は `Xenoah/androidapp-bokashi-tracker`。22時05分UTCに所有者が公開リポジトリとして作成し、作成順のpushを依頼した。以下には作成前の経緯も含む。
 
+## 現在の配布と継続検証
+
+10個のタグを作成順に公開しました。v0.12.0は公開コミット `9837143e42511b712dfcd5f8a1d21a2d4dfc4ae7` です。GitHub Releasesの添付ホストがHTTP 401を返したため6個の下書きに添付はなく、公開リリースは0件です。署名済み配布物とSHA-256は所有者に別途引き渡しました。公開用履歴は個人用連絡先と配布リンクを除いてあります。[配布履歴](releases/README.md)
+
+v0.12.0候補のオフライン試験はAndroid 10と11で各8件が合格しました。タグから作成した署名済みAPKでも、別のAndroid 10で合成動画を編集、連続表示、書き出し、再生し、保存MP4の全36コマとAAC142パケットを検査しました。[配布APKの検査と実画面](tests/v0.12.0/signed-android10)・[タグのCI結果](tests/v0.12.0/ci/result.json)
+
+現行Cloudでは `source /workspace/toolchain/env.sh` でADBとビルド環境を利用できます。署名済みv0.11.0・v0.12.0の通し試験は `/workspace/artifacts/<tag>/release/tagged`、Android 15の追加試験は `/workspace/artifacts/v0.12.0/android15` です。作業中のv0.12.1は、フルレンジ動画のエンコーダー、システムファイル選択、消灯の試験を更新しています。通し試験終了時は同梱の `tools/summarize_tests.py` と `tools/test_emulator.sh` のFFmpeg検査を確認し、署名済みAPKのSHA-256と照合してください。
+
 ## 配布状況
 
 - ローカルに写真の初版 `v0.1.0`、顔・全身の検出版 `v0.2.0`、透過PNGを修正した `v0.2.1` のタグがある。写真版を使用する場合は `v0.2.1` を選ぶ。旧2版で半透明画素を含むPNGにモザイクを重ねると、元の模様が重なる場合があった。

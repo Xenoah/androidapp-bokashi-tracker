@@ -1,0 +1,62 @@
+{
+  "runs": [
+    {
+      "file": "android-test.txt",
+      "declared": 49,
+      "ended": false,
+      "status_counts": {
+        "passed": 6,
+        "started": 1
+      }
+    }
+  ],
+  "unique_cases": 7,
+  "latest_counts": {
+    "passed": 6,
+    "started": 1
+  },
+  "attempts": {
+    "jp.local.bokashi.BakedReviewTest#reviewedMosaicBlocksMatchTheFileSavedFromTheSamePlan": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.DetectionTest#bundledNetworksFindKnownFaceAndPersonOffline": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.DetectionTest#flatImageHasNoCandidates": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.DetectionTest#twoGeneratedSubjectsHaveSeparateHeadsAndFullBodies": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#pickAnImageFromSystemFilesAndEdit": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave": [
+      {
+        "file": "android-test.txt",
+        "status": "started"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#sampleVideoContinuesBehindHomeAndProducesPlayableExport": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

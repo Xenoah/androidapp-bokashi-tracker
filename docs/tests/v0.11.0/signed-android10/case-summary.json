@@ -1,0 +1,104 @@
+{
+  "runs": [
+    {
+      "file": "android-test.txt",
+      "declared": 48,
+      "ended": false,
+      "status_counts": {
+        "passed": 13,
+        "started": 1
+      }
+    }
+  ],
+  "unique_cases": 14,
+  "latest_counts": {
+    "passed": 13,
+    "started": 1
+  },
+  "attempts": {
+    "jp.local.bokashi.DetectionTest#bundledNetworksFindKnownFaceAndPersonOffline": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.DetectionTest#flatImageHasNoCandidates": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.DetectionTest#twoGeneratedSubjectsHaveSeparateHeadsAndFullBodies": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#pickAVideoAddTwoAnchorsCancelAndRetry": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#pickAnImageFromSystemFilesAndEdit": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#pickLargeRotatedPhotoAndApproveTheDisplayedExportSize": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#pickSmallFacesEnableDetailAndReopenTheDetectedPhoto": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#sampleVideoContinuesBehindHomeAndProducesPlayableExport": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.FaceDropoutTest#aSecondVisibleFaceDoesNotClearTheReviewForAnOccludedFace": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.LargePhotoTest#oversizedFileNeedsAnApprovedSizeAndProducesASeparateRotatedMaskedPng": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.LongMovieTest#followAReversingSubjectThroughOneMinuteOfVariableRateVideo": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MovieTest#aiTrackingPausesAtOcclusionAndCanRestartAtAnotherAnchor": [
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MovieTest#tracksMovingCameraAndBurnsPixelsIntoMp4WithAudio": [
+      {
+        "file": "android-test.txt",
+        "status": "started"
+      }
+    ]
+  }
+}
