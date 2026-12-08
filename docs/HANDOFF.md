@@ -146,3 +146,31 @@ ls /workspace/artifacts/v0.9.0/release/android16
 ```
 
 最終候補が正しく保存できたら、タグの通常クローンからAPKを再ビルドし、署名とランタイム、モデル、オフライン状態、実画面を再照合する。通常クローン用の `tools/package_release.sh` はAGPの組み込みコミットを照合する。リンクされたworktreeではAGPがGitリビジョンを記録しない場合がある。GitHub照会の最終結果は作成権限不足。プッシュ・Releases・CIには成功していない。
+
+### GitHubの作成権限が付いた後の配布
+
+公開先は依頼されたprivateリポジトリ。タグ版のAPKは実機用のARM64版と汎用版をGitHub Releaseに添付する。次は `v0.7.0` の例。対象先と既存履歴の照会を先に行い、既存コミットを保持した状態で通常のpushを行う。
+
+```sh
+cd /workspace/androidapp-bokashi-tracker
+repo=Xenoah/androidapp-bokashi-tracker
+gh repo view "$repo" --json nameWithOwner,isPrivate,viewerPermission,url
+git ls-remote origin
+tag=v0.7.0
+version=${tag#v}
+dist="/workspace/artifacts/$tag/release"
+(cd "$dist" && sha256sum -c SHA256SUMS)
+git push origin main "refs/tags/$tag"
+gh run list --repo "$repo" --commit "$(git rev-parse "$tag^{commit}")" --json name,status,conclusion,url
+```
+
+タグの実際のActions結果・端末試験件数・未検証事項を `$dist/RELEASE.md` に反映する。端末で撮った画像と検証記録を確認して次のコマンドを実行する。タグはGitHubで既に存在するものを指定する。[GitHub CLIのRelease作成仕様](https://cli.github.com/manual/gh_release_create)
+
+```sh
+gh release create "$tag" --repo "$repo" --verify-tag --title "ぼかし手帖 $tag" --notes-file "$dist/RELEASE.md" \
+  "$dist/bokashi-$version-arm64.apk" "$dist/bokashi-$version.apk" "$dist/SHA256SUMS" \
+  "$dist/bokashi-$version-source.zip" "$dist/bokashi-$version-verification.zip" "$dist"/bokashi-*.png
+gh release view "$tag" --repo "$repo" --json url,tagName,assets
+```
+
+`v0.8.0` 以降も、各タグに対応する同じ配布フォルダを使う。初期の写真版・動画版の配布物は各版の保存先を参照する。APK更新に使う鍵や試験専用APKはGitとReleaseの対象外。
