@@ -56,7 +56,15 @@ class FaceEntranceTest {
             device.pressEditorLabel(inst, "登場位置に指定")
             assertEquals(setOf(3), requireNotNull(store.project()).confirmedEntries)
             assertTrue(analyze().gaps.isEmpty())
+            assertFalse(device.findEditorLabel("動画を書き出す").isEnabled)
+            device.pressEditorLabel(inst, "自動検出の先頭コマへ")
+            device.pressEditorLabel(inst, "このコマの検出範囲を確認")
+            device.pressEditorLabel(inst, "範囲を確認した")
             assertTrue(device.findEditorLabel("動画を書き出す").isEnabled)
+            repeat(3) { step ->
+                device.pressEditorLabel(inst, "次のコマ ›")
+                device.findEditorLabel("${step + 2} / 6 コマ", contains = true)
+            }
             device.pressEditorLabel(inst, "登場位置の指定を取り消す")
             assertTrue(requireNotNull(store.project()).confirmedEntries.isEmpty())
             assertEquals(listOf(0, 1, 2), analyze().gaps)

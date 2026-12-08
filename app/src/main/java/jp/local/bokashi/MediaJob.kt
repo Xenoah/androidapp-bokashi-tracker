@@ -206,12 +206,18 @@ class MediaJob : Service() {
                                     p.smart,
                                     p.detail,
                                     p.confirmedEntries,
+                                    p.minimumFaces,
+                                    p.minimumPeople,
+                                    p.entrySource,
                                 )
                             check()
                             video.writePlan(p, plan)
                             JobState("ready", "解析完了。要確認 ${plan.ranges.size}区間。", 100)
                         } else {
                             val plan = requireNotNull(video.plan(p)) { "動画を再解析してください。" }
+                            require(p.uncheckedAutomaticStart(plan) == null) {
+                                "自動検出を始めたコマの範囲を確認してください。"
+                            }
                             val out =
                                 MovieCodec.export(
                                     this,

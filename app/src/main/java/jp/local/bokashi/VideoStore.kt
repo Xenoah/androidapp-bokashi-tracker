@@ -22,10 +22,27 @@ data class Project(
     val smart: Boolean = true,
     val detail: Boolean = false,
     val confirmedEntries: Set<Int> = emptySet(),
-)
+    val minimumFaces: Int = 0,
+    val minimumPeople: Int = 0,
+    val checkedRevision: Int = -1,
+    val checkedSource: String = "",
+    val entrySource: String = "",
+) {
+    fun uncheckedAutomaticStart(plan: Plan): Int? {
+        if (!faces && !people) return null
+        if (checkedRevision == revision && checkedSource == plan.sourceSignature) return null
+        if (coverGaps && plan.frames.all { it.issue.isNotEmpty() }) return null
+        if (anchors[0]?.auto != false) return 0
+        return anchors.entries
+            .filter { it.value.auto && it.key in plan.frames.indices }
+            .minOfOrNull { it.key }
+    }
+}
 
 class VideoStore(context: Context) : JobStorage(context, "video") {
-    private companion object { const val REVIEW_VERSION = 1 }
+    private companion object {
+        const val REVIEW_VERSION = 1
+    }
 
     private val planFile = AtomicFile(File(context.filesDir, "video-plan.bin"))
 
@@ -61,7 +78,14 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
             o.getBoolean("cover"),
             o.optBoolean("smart", true),
             o.optBoolean("detail", false),
-            o.optJSONArray("entries")?.let { rows -> (0 until rows.length()).map(rows::getInt).toSet() }.orEmpty(),
+            o.optJSONArray("entries")
+                ?.let { rows -> (0 until rows.length()).map(rows::getInt).toSet() }
+                .orEmpty(),
+            o.optInt("minimumFaces", 0),
+            o.optInt("minimumPeople", 0),
+            o.optInt("checkedRevision", -1),
+            o.optString("checkedSource", ""),
+            o.optString("entrySource", ""),
         )
     }
 
@@ -86,6 +110,11 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                 .put("smart", p.smart)
                 .put("detail", p.detail)
                 .put("entries", JSONArray(p.confirmedEntries.sorted()))
+                .put("minimumFaces", p.minimumFaces)
+                .put("minimumPeople", p.minimumPeople)
+                .put("checkedRevision", p.checkedRevision)
+                .put("checkedSource", p.checkedSource)
+                .put("entrySource", p.entrySource)
         check(prefs.edit().putString("project", json.toString()).commit()) { "編集内容を保存できませんでした。" }
     }
 
@@ -164,7 +193,12 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                     return null
                 }
             if (!signature.matches(Regex("[0-9a-f]{64}"))) return null
-            val version = try { input.readInt() } catch (_: EOFException) { 0 }
+            val version =
+                try {
+                    input.readInt()
+                } catch (_: EOFException) {
+                    0
+                }
             if (version != REVIEW_VERSION && (p.faces || p.people)) return null
             Plan(frames, signature)
         }

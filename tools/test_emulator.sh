@@ -83,7 +83,7 @@ for screen in home photo photo-result track review playback result; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$screen.png" "$test_dir/screenshots/$screen.png"
 done
 # Fast encoders may finish before UiAutomator sees a progress screen.
-for optional_screen in initial-review review-baked review-sdr overlap-edit export notification export-progress review-trim review-mirror; do
+for optional_screen in minimum-review initial-review review-baked review-sdr overlap-edit export notification export-progress review-trim review-mirror; do
   if "${device_adb[@]}" shell test -f "/sdcard/Download/BokashiTests/$run_id/$optional_screen.png"; then
     "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$optional_screen.png" "$test_dir/screenshots/$optional_screen.png"
   fi
@@ -124,6 +124,11 @@ for chart in 601-full 601-limited 709-full 709-limited; do
 done
 "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/sdr-charts.json" "$test_dir/colors/sdr-charts.json"
 python3 tools/audit_sdr.py "$test_dir/colors" | tee "$test_dir/sdr-audit.json"
+mkdir -p "$test_dir/minimum-faces"
+for file in minimum-faces.json minimum-faces-covered.mp4; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/minimum-faces/$file"
+done
+python3 tools/audit_initial_faces.py --minimum "$test_dir/minimum-faces" | tee "$test_dir/minimum-faces-audit.json"
 mkdir -p "$test_dir/initial-faces"
 for file in initial-faces.json initial-faces-covered.mp4; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/initial-faces/$file"

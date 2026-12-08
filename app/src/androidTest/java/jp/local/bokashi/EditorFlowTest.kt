@@ -508,6 +508,46 @@ class EditorFlowTest {
     }
 
     @Test
+    fun pickedClipWithAConsistentlyMissedFaceRequiresAnExplicitFirstFrameReview() {
+        grantNotification()
+        withPickedSample(true, testAsset = "persistently-small-face.mp4") {
+            val store = VideoStore(ctx)
+            find("追跡する場所を選ぶ")
+            assertImportedWindowIsPrivate()
+            click("動画を解析する")
+            await { store.state().phase in listOf("ready", "error") }
+            val plan = requireNotNull(store.plan(requireNotNull(store.project())))
+            assertEquals(List(6) { 1 }, plan.frames.map { it.boxes.size })
+            val allowed = find("動画を書き出す").isEnabled
+            if (allowed) {
+                // Negative control on an older signed app. Only a generated test clip is copied.
+                click("動画を書き出す")
+                click("書き出す")
+                await { store.state().phase in listOf("done", "error") }
+                assertEquals("done", store.state().phase)
+                val output = android.net.Uri.parse(store.state().output)
+                try {
+                    TestEvidence.write(ctx, "minimum-faces-unreviewed.mp4", "video/mp4") { stream ->
+                        requireNotNull(ctx.contentResolver.openInputStream(output)).use { it.copyTo(stream) }
+                    }
+                } finally {
+                    ctx.contentResolver.delete(output, null, null)
+                }
+            }
+            val report = JSONObject().put("unchecked_export_blocked", !allowed)
+                .put("gaps", JSONArray(plan.gaps))
+                .put("frames", JSONArray(plan.frames.map { frame ->
+                    JSONObject().put("boxes", JSONArray(frame.boxes.map { listOf(it.left, it.top, it.right, it.bottom) }))
+                }))
+            TestEvidence.write(ctx, "minimum-control.json", "application/json") {
+                it.write(report.toString(2).toByteArray())
+            }
+            assertFalse("自動検出の先頭コマの確認が必要です", allowed)
+            find("このコマの検出範囲を確認")
+        }
+    }
+
+    @Test
     fun pickTwoFaceClipAndCoverTheFramesBeforeTheSecondDetection() {
         grantNotification()
         withPickedSample(true, testAsset = "initial-faces.mp4") {
@@ -528,6 +568,9 @@ class EditorFlowTest {
             click("要確認区間へ　1件")
             device.findEditorLabel("1 / 6 コマ", contains = true)
             click("要確認区間の全コマを全面モザイク")
+            assertFalse(find("動画を書き出す").isEnabled)
+            click("このコマの検出範囲を確認")
+            click("範囲を確認した")
             assertTrue(find("動画を書き出す").isEnabled)
             click("動画を書き出す")
             device.findEditorLabel("全面モザイク 3コマ", contains = true)

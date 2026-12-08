@@ -26,3 +26,8 @@ subprocess.run(["ffmpeg","-v","error","-y","-i",str(assets/"initial-faces.mp4"),
                 "drawbox=x=0:y=0:w=240:h=320:color=0xc0c0c0:t=fill:enable='lt(n,3)'",
                 "-c:v","libx264","-crf","18","-threads","1","-g","6","-c:a","copy",
                 "-movflags","+faststart",str(assets/"face-entrance.mp4")], check=True)
+# The second face stays small for the entire clip, with no later rise in detections.
+subprocess.run(["ffmpeg","-v","error","-y","-i",str(assets/"initial-faces.mp4"),"-vf",
+                "trim=end_frame=1,tpad=stop_mode=clone:stop=5","-c:v","libx264","-crf","18",
+                "-threads","1","-g","6","-c:a","copy","-movflags","+faststart",
+                str(assets/"persistently-small-face.mp4")],check=True)

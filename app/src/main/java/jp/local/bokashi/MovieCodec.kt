@@ -227,7 +227,11 @@ object MovieCodec {
         smart: Boolean = true,
         detail: Boolean = false,
         confirmedEntries: Set<Int> = emptySet(),
+        minimumFaces: Int = 0,
+        minimumPeople: Int = 0,
+        entrySource: String = "",
     ): Plan {
+        require(minimumFaces >= 0 && minimumPeople >= 0)
         val marks = ArrayList<FrameMark>(info.times.size)
         val tracks = ObjectTracks(ctx, smart)
         var prev: GrayFrame? = null
@@ -267,10 +271,19 @@ object MovieCodec {
                             }
                         for (c in candidates) if (boxes.none { it.overlap(c.box) > .8f })
                             boxes += c.box
-                        review?.observe(index, candidates, anchor != null || cut || index in confirmedEntries)
+                        review?.observe(index, candidates, anchor != null || cut)
                         val missing = continuity.update(candidates, anchor != null || cut)
                         if (candidates.isEmpty() && boxes.isEmpty()) issue = "検出候補がありません"
                         else if (missing > 0) issue = "検出した対象が途切れました（${missing}件）"
+                        if (issue.isEmpty() && (minimumFaces > 0 || minimumPeople > 0)) {
+                            issue =
+                                requireNotNull(review)
+                                    .belowMinimum(
+                                        index,
+                                        if (faces) minimumFaces else 0,
+                                        if (people) minimumPeople else 0,
+                                    )
+                        }
                         if (cut && anchor == null) issue = "場面が変わりました"
                     } else {
                         review?.manual(index)
@@ -283,7 +296,10 @@ object MovieCodec {
                 }
             }
         check()
-        review?.markEarlierMisses(marks)
+        review?.markEarlierMisses(
+            marks,
+            if (entrySource == signature) confirmedEntries else emptySet(),
+        )
         return Plan(marks, signature)
     }
 

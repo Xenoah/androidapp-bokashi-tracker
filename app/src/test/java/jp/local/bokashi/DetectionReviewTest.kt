@@ -24,6 +24,16 @@ class DetectionReviewTest {
     }
 
     @Test
+    fun configuredCountsAreIndependentForFacesAndBodies() {
+        val review = DetectionReview(1)
+        review.observe(0, listOf(face, person, person), false)
+        assertEquals("", review.belowMinimum(0, 0, 2))
+        assertTrue(review.belowMinimum(0, 2, 0).contains("顔 1 / 2件"))
+        val both = review.belowMinimum(0, 2, 3)
+        assertTrue(both.contains("顔 1 / 2件") && both.contains("全身 2 / 3件"))
+    }
+
+    @Test
     fun cameraCutsAnchorsAndExplicitManualIntervalsSeparateCounts() {
         val review = DetectionReview(6)
         val marks = MutableList(6) { FrameMark(it.toLong(), emptyList()) }

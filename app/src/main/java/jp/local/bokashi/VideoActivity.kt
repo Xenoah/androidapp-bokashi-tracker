@@ -111,9 +111,14 @@ class VideoActivity : StudioActivity() {
                 res.onSuccess { (clip, marks) ->
                         info = clip
                         plan = marks
-                        if (marks == null && (project.faces || project.people) &&
-                            store.state().phase in listOf("ready", "done")) {
-                            store.state(JobState(message = "以前の自動検出結果を更新します。保存済みの修正点から、もう一度解析してください。"))
+                        if (
+                            marks == null &&
+                                (project.faces || project.people) &&
+                                store.state().phase in listOf("ready", "done")
+                        ) {
+                            store.state(
+                                JobState(message = "以前の自動検出結果を更新します。保存済みの修正点から、もう一度解析してください。")
+                            )
                         }
                         index = index.coerceIn(info.times.indices)
                         seek(index)
@@ -358,31 +363,57 @@ class VideoActivity : StudioActivity() {
                 )
         }
         if (DetectionReview.needsEarlierReview(mark)) {
-            add(button("後の検出コマを見る") {
-                val frames = requireNotNull(plan).frames
-                val next = (index + 1..frames.lastIndex).firstOrNull {
-                    !DetectionReview.needsEarlierReview(frames[it])
-                }
-                if (next != null) seek(next)
-            }, 46, 6)
+            add(
+                button("後の検出コマを見る") {
+                    val frames = requireNotNull(plan).frames
+                    val next =
+                        (index + 1..frames.lastIndex).firstOrNull {
+                            !DetectionReview.needsEarlierReview(frames[it])
+                        }
+                    if (next != null) seek(next)
+                },
+                46,
+                6,
+            )
         }
-        if (index in project.confirmedEntries) {
-            add(button("登場位置の指定を取り消す") {
-                change(project.copy(confirmedEntries = project.confirmedEntries - index))
-                draw()
-            }, 46, 6)
-        } else if (index > 0 && DetectionReview.needsEarlierReview(plan?.frames?.getOrNull(index - 1))) {
-            add(button("このコマから対象が登場") {
-                AlertDialog.Builder(this)
-                    .setTitle("このコマが登場位置ですか？")
-                    .setMessage("直前の区間に新しい対象が写っていないことを確認してください。再解析では、このコマを境に顔・全身の候補数を比較します。すでに写っていた場合は、その区間に枠を追加してください。")
-                    .setNegativeButton("戻る", null)
-                    .setPositiveButton("登場位置に指定") { _, _ ->
-                        change(project.copy(confirmedEntries = project.confirmedEntries + index))
-                        draw()
-                    }
-                    .show()
-            }, 46, 6)
+        val entries =
+            if (plan == null || project.entrySource == plan?.sourceSignature)
+                project.confirmedEntries
+            else emptySet()
+        if (index in entries) {
+            add(
+                button("登場位置の指定を取り消す") {
+                    change(project.copy(confirmedEntries = entries - index))
+                    draw()
+                },
+                46,
+                6,
+            )
+        } else if (
+            index > 0 && DetectionReview.needsEarlierReview(plan?.frames?.getOrNull(index - 1))
+        ) {
+            add(
+                button("このコマから対象が登場") {
+                    AlertDialog.Builder(this)
+                        .setTitle("このコマが登場位置ですか？")
+                        .setMessage(
+                            "直前の区間に新しい対象が写っていないことを確認してください。再解析では、このコマを境に顔・全身の候補数を比較します。すでに写っていた場合は、その区間に枠を追加してください。"
+                        )
+                        .setNegativeButton("戻る", null)
+                        .setPositiveButton("登場位置に指定") { _, _ ->
+                            change(
+                                project.copy(
+                                    confirmedEntries = entries + index,
+                                    entrySource = requireNotNull(plan?.sourceSignature),
+                                )
+                            )
+                            draw()
+                        }
+                        .show()
+                },
+                46,
+                6,
+            )
         }
         if (plan != null && plan!!.ranges.isNotEmpty()) {
             val ranges = plan!!.ranges
@@ -411,7 +442,43 @@ class VideoActivity : StudioActivity() {
                 46,
                 8,
             )
-            val ready = plan!!.ranges.isEmpty() || project.coverGaps
+            val reviewed = requireNotNull(plan)
+            val unchecked = project.uncheckedAutomaticStart(reviewed)
+            if (unchecked != null) {
+                if (index != unchecked) {
+                    add(button("自動検出の先頭コマへ") { seek(unchecked) }, 46, 6)
+                } else {
+                    add(
+                        text("冒頭から見つかっていない対象は自動では数えられません。このコマの対象がすべて枠に入っているか確認してください。", 14, rust),
+                        top = 8,
+                    )
+                    add(
+                        button("このコマの検出範囲を確認") {
+                            AlertDialog.Builder(this)
+                                .setTitle("自動検出の先頭コマを確認")
+                                .setMessage(
+                                    "写っている対象と枠を見比べてください。漏れがあれば枠を追加し、人数が分かる場合は最低人数を指定して再解析できます。"
+                                )
+                                .setNeutralButton("最低人数を指定") { _, _ -> editMinimum() }
+                                .setNegativeButton("編集に戻る", null)
+                                .setPositiveButton("範囲を確認した") { _, _ ->
+                                    change(
+                                        project.copy(
+                                            checkedRevision = project.revision,
+                                            checkedSource = requireNotNull(reviewed.sourceSignature),
+                                        ),
+                                        false,
+                                    )
+                                    draw()
+                                }
+                                .show()
+                        },
+                        46,
+                        6,
+                    )
+                }
+            }
+            val ready = (reviewed.ranges.isEmpty() || project.coverGaps) && unchecked == null
             add(
                 button("動画を書き出す", true) { confirmExport() }
                     .apply {
@@ -458,6 +525,14 @@ class VideoActivity : StudioActivity() {
             }
         )
         add(options)
+        if (project.faces || project.people) {
+            val limits = buildList {
+                if (project.faces && project.minimumFaces > 0) add("顔 ${project.minimumFaces}件")
+                if (project.people && project.minimumPeople > 0) add("全身 ${project.minimumPeople}件")
+            }
+            val label = if (limits.isEmpty()) "検出する最低人数を指定" else "最低人数　" + limits.joinToString("・")
+            add(button(label) { editMinimum() }, 46, 4)
+        }
         add(
             checkbox("小さい顔・人物も探す（時間がかかります）", project.detail) {
                 change(project.copy(detail = it))
@@ -563,13 +638,63 @@ class VideoActivity : StudioActivity() {
             seek(data?.getIntExtra("index", index) ?: index)
     }
 
+    private fun editMinimum() {
+        val form =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(24), dp(12), dp(24), 0)
+            }
+        fun field(label: String, value: Int): EditText {
+            form.addView(text(label, 15, ink, true))
+            return EditText(this).apply {
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                contentDescription = label
+                hint = "指定しない"
+                if (value > 0) setText(value.toString())
+                form.addView(this)
+            }
+        }
+        val faces = if (project.faces) field("顔の最低人数", project.minimumFaces) else null
+        val people = if (project.people) field("全身の最低人数", project.minimumPeople) else null
+        val dialog =
+            AlertDialog.Builder(this)
+                .setTitle("検出する最低人数")
+                .setMessage(
+                    "自動検出する区間で、この数より候補が少ないコマを要確認にします。最初から見つからない対象の確認に使えます。手動枠は件数に含めません。空欄または0で指定を外します。"
+                )
+                .setView(form)
+                .setNegativeButton("戻る", null)
+                .setPositiveButton("適用", null)
+                .show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            fun value(field: EditText?, previous: Int): Int? {
+                if (field == null) return previous
+                val raw = field.text.toString().trim()
+                if (raw.isEmpty()) return 0
+                return raw.toIntOrNull()
+                    ?.takeIf { it >= 0 }
+                    .also { if (it == null) field.error = "0以上の整数を入力してください" }
+            }
+            val faceCount = value(faces, project.minimumFaces) ?: return@setOnClickListener
+            val personCount = value(people, project.minimumPeople) ?: return@setOnClickListener
+            if (faceCount != project.minimumFaces || personCount != project.minimumPeople) {
+                change(project.copy(minimumFaces = faceCount, minimumPeople = personCount))
+                draw()
+            }
+            dialog.dismiss()
+        }
+    }
+
     private fun confirmExport() {
         val marks = plan ?: return
         val clear = marks.frames.count { it.boxes.isEmpty() && it.issue.isEmpty() }
+        val minimumNotice =
+            if (project.faces || project.people) "\n小さい対象が最初から検出されないことがあります。冒頭と人数が変わるコマの枠を確認してください。"
+            else ""
         AlertDialog.Builder(this)
             .setTitle("この内容で保存しますか？")
             .setMessage(
-                "全${marks.frames.size}コマのうち、全面モザイク ${if(project.coverGaps) marks.gaps.size else 0}コマ、対象なし ${clear}コマです。音声を引き継ぎ、新しいMP4に保存します。"
+                "全${marks.frames.size}コマのうち、全面モザイク ${if(project.coverGaps) marks.gaps.size else 0}コマ、対象なし ${clear}コマです。音声を引き継ぎ、新しいMP4に保存します。$minimumNotice"
             )
             .setNegativeButton("プレビューに戻る", null)
             .setPositiveButton("書き出す") { _, _ -> start("export") }

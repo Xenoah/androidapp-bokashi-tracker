@@ -18,12 +18,21 @@ internal class DetectionReview(size: Int) {
         starts[index] = startsShot
     }
 
+    fun belowMinimum(index: Int, minimumFaces: Int, minimumPeople: Int): String {
+        val counts = buildList {
+            if (faceCounts[index] < minimumFaces) add("顔 ${faceCounts[index]} / ${minimumFaces}件")
+            if (personCounts[index] < minimumPeople)
+                add("全身 ${personCounts[index]} / ${minimumPeople}件")
+        }
+        return if (counts.isEmpty()) "" else "指定した最低数に届きません（${counts.joinToString("・")}）"
+    }
+
     fun manual(index: Int) {
         starts[index] = true
         faceCounts[index] = -1
     }
 
-    fun markEarlierMisses(frames: MutableList<FrameMark>) {
+    fun markEarlierMisses(frames: MutableList<FrameMark>, entries: Set<Int> = emptySet()) {
         var facesLater = 0
         var peopleLater = 0
         for (i in frames.indices.reversed()) {
@@ -43,7 +52,7 @@ internal class DetectionReview(size: Int) {
                 facesLater = maxOf(facesLater, faces)
                 peopleLater = maxOf(peopleLater, people)
             }
-            if (starts[i]) {
+            if (starts[i] || i in entries) {
                 facesLater = 0
                 peopleLater = 0
             }
