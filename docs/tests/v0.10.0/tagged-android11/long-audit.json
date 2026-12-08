@@ -1,0 +1,25 @@
+{
+  "verified_frames": 720,
+  "dimensions": [
+    960,
+    640
+  ],
+  "source_frame_intervals_ms": [
+    42,
+    83,
+    125
+  ],
+  "video_track_end_us": [
+    60000000,
+    60000000
+  ],
+  "maximum_video_pts_drift_us": 0,
+  "minimum_original_cell_mae": 46.002,
+  "maximum_saved_cell_mae": 1.045,
+  "maximum_outside_mae": 0.553,
+  "identical_audio_packets_by_track": [
+    2814
+  ],
+  "max_audio_pts_drift_seconds": 0.0,
+  "presentation_duration_seconds": 60.0
+}

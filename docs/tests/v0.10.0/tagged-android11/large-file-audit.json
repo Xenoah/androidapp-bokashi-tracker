@@ -1,0 +1,23 @@
+{
+  "encoded_size": [
+    3172,
+    4230
+  ],
+  "displayed_source_size": [
+    6000,
+    8000
+  ],
+  "sampled_inside": 4389,
+  "sampled_outside": 113375,
+  "mask_green_mae": 82.584,
+  "outside_green_mae": 0.199,
+  "remaining_vertical_detail_fraction": 0.0044,
+  "png_chunks": [
+    "IDAT",
+    "IEND",
+    "IHDR",
+    "sBIT",
+    "sRGB"
+  ],
+  "sha256": "2ffebfd3402a06f69d1c7ef21d5d40f6e3530a23680c16175a419973e015b50e"
+}

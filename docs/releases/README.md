@@ -14,3 +14,5 @@
 配布用APKの署名証明書、ファイルのSHA-256、公開タグとビルド元の対応を記録しました。初期の半透明PNGでは元の模様が透ける場合があります。旧動画版にはプレビューと編集位置が一致しない入力があります。[署名とチェックサム](verified-apks.json)
 
 実画面と試験記録は、表の各タグの `docs/screenshots` と `docs/tests` にあります。端末試験はAndroidエミュレータで実行しています。GitHub Actionsの記録は実行ごとに確認できます。[Actions](https://github.com/Xenoah/androidapp-bokashi-tracker/actions)
+
+v0.10.0の配布APKはAndroid 11の端末試験44件が最終試行で合格しました。再試行は1件です。実際の処理中にプロセスを終了し、保存済みの編集計画から再度1080p全72コマを保存しました。[端末試験とFFmpeg検査](../tests/v0.10.0/tagged-android11/test-summary.json)・[配布物の照合](../tests/v0.10.0/tagged-android11/distribution.json)
