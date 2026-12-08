@@ -7,5 +7,5 @@
   "mean_mask_luma_mae": 39.904,
   "max_outside_luma_mae": 0.23,
   "min_mask_grid_edge_fraction": 0.8392,
-  "file_sha256": "ed9996fa9f760bd11c7df0d178c2492dc0e0a6f73feeac2c5a8aeded16a48ddc"
+  "file_sha256": "d4aef31ce5c1269fbbb1887d0aa455ceb086817c987253b50a5c1eba0ce5507f"
 }

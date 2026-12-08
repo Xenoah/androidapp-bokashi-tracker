@@ -1,0 +1,44 @@
+{
+  "runs": [
+    {
+      "file": "corrected-runtime-regression.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "editor-flows.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "passed": 2
+      }
+    }
+  ],
+  "unique_cases": 3,
+  "latest_counts": {
+    "passed": 3
+  },
+  "attempts": {
+    "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave": [
+      {
+        "file": "editor-flows.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#sampleVideoContinuesBehindHomeAndProducesPlayableExport": [
+      {
+        "file": "editor-flows.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#displayedContinuousReviewUsesTheVisibleFrameOfATrimmedMovie": [
+      {
+        "file": "corrected-runtime-regression.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
