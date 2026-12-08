@@ -50,7 +50,7 @@ class SdrColorTest {
                 val record = JSONObject()
                 for ((label, item) in
                     listOf("original_preview" to uri, "saved_preview" to output)) {
-                    val frame = MovieCodec.preview(ctx, item, Clips.inspect(ctx, item), 1, 320)
+                    val frame = Clips.preview(ctx, item, Clips.inspect(ctx, item).copy(needsExactPreview = true), 1)
                     val colors = JSONArray()
                     var error = 0
                     try {
