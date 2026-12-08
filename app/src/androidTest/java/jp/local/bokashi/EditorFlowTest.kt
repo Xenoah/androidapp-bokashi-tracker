@@ -380,17 +380,6 @@ class EditorFlowTest {
             click("加工した写真を保存")
             find("写真の保存サイズ")
             noteLargePhotoStage("export size prompt shown")
-            if (InstrumentationRegistry.getArguments().getString("captureSizePrompt") == "true") {
-                // Preserve the normal secure window. Only capture what Android exposes.
-                TestEvidence.write(ctx, "size-confirmation.png", "image/png") { out ->
-                    val screen = requireNotNull(inst.uiAutomation.takeScreenshot())
-                    try {
-                        check(screen.compress(Bitmap.CompressFormat.PNG, 100, out))
-                    } finally {
-                        screen.recycle()
-                    }
-                }
-            }
             assertTrue(device.hasObject(By.textContains("6000 × 8000")))
             assertTrue(device.hasObject(By.textContains("${expected.width} × ${expected.height}")))
             click("編集に戻る")
