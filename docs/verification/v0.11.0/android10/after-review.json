@@ -1,0 +1,7 @@
+{
+  "matrix": "BT.709",
+  "range": "full",
+  "mirrored": true,
+  "patches": 8,
+  "max_channel_error": 1
+}

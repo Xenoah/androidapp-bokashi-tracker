@@ -1,0 +1,53 @@
+{
+  "v0.2.1": {
+    "version": "v0.2.1",
+    "tested_build_source": "b26c456e2725a54158051e58bdd4e4d27bc8a0dd",
+    "public_git_commit": "e7b1c8cc37305b8d2650d5b1a083a435a7e78f1b",
+    "files_with_changed_contents": [],
+    "unchanged_files": 36,
+    "signing_certificate_sha256": "0fef58033a9a042c89e5437082273a5648b76455936630fba5f463fee54aab79",
+    "apk_sha256": {
+      "bokashi-0.2.1.apk": "be8ddb12c61f2ce3aa799f5d8e3882a0ef4663655f9ebbfbd84b516ea9bf797a"
+    }
+  },
+  "v0.8.0": {
+    "version": "v0.8.0",
+    "tested_build_source": "c908755b0b637aa327090ac9d7ae91a357b6fd08",
+    "public_git_commit": "fb24b38cebedf9fb4f5098fa9315b5d85d4848ca",
+    "files_with_changed_contents": [],
+    "unchanged_files": 200,
+    "signing_certificate_sha256": "0fef58033a9a042c89e5437082273a5648b76455936630fba5f463fee54aab79",
+    "apk_sha256": {
+      "bokashi-0.8.0-arm64.apk": "57518287455d4f7bc0b1e131db2982b59e7daafc272054fe8fbb47a188ac5ea5",
+      "bokashi-0.8.0.apk": "38e8c2f309e1910c69aff3f73a85bfacd1779604a3f7d1b23b33634816e8b14d"
+    }
+  },
+  "v0.9.0": {
+    "version": "v0.9.0",
+    "tested_build_source": "0b7c371471b946fe2d36e12ddbef5beb25b31023",
+    "public_git_commit": "801452245da42c7709f412e5c2896a752cb9e59f",
+    "files_with_changed_contents": [
+      "docs/HANDOFF.md"
+    ],
+    "unchanged_files": 226,
+    "signing_certificate_sha256": "0fef58033a9a042c89e5437082273a5648b76455936630fba5f463fee54aab79",
+    "apk_sha256": {
+      "bokashi-0.9.0-arm64.apk": "5cd52e335c0d007600e75d99297c151ce06565411624afcfc847b50e58c3fa69",
+      "bokashi-0.9.0.apk": "d588aae500fc64601858ea4e87087294c750952ff657085533a86e932b1360e4"
+    }
+  },
+  "v0.10.0": {
+    "version": "v0.10.0",
+    "tested_build_source": "e32af536f97a1e5d8582c079e8e32cccba5fe5ed",
+    "public_git_commit": "c24fec3e017ab6e7868ddd19b3ff0e89ef0f6171",
+    "files_with_changed_contents": [
+      "docs/HANDOFF.md"
+    ],
+    "unchanged_files": 248,
+    "signing_certificate_sha256": "0fef58033a9a042c89e5437082273a5648b76455936630fba5f463fee54aab79",
+    "apk_sha256": {
+      "bokashi-0.10.0-arm64.apk": "0187c5e1dcc8dcc3e1b18ef7115fcf024593763d7d61f9a177bccce5905673bd",
+      "bokashi-0.10.0.apk": "4ac2fe98650c8aaf7d789832a3ad7817b1e8d7f7e06efec0080d34147d32c48c"
+    }
+  }
+}

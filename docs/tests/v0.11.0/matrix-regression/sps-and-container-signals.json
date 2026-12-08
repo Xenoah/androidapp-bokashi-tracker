@@ -1,0 +1,122 @@
+{
+  "chart-601-full.mp4": {
+    "original": {
+      "stream": {
+        "color_range": "pc",
+        "color_space": "smpte170m"
+      },
+      "avc_vui": {
+        "video_full_range_flag": 1,
+        "colour_primaries": 2,
+        "transfer_characteristics": 2,
+        "matrix_coefficients": 6
+      },
+      "container_nclx": null
+    },
+    "saved": {
+      "stream": {
+        "color_range": "pc",
+        "color_space": "smpte170m",
+        "color_transfer": "bt709",
+        "color_primaries": "bt470bg"
+      },
+      "avc_vui": {},
+      "container_nclx": {
+        "primaries": 5,
+        "transfer": 1,
+        "matrix": 6,
+        "full_range": true
+      }
+    }
+  },
+  "chart-601-limited.mp4": {
+    "original": {
+      "stream": {
+        "color_range": "tv",
+        "color_space": "smpte170m"
+      },
+      "avc_vui": {
+        "video_full_range_flag": 0,
+        "colour_primaries": 2,
+        "transfer_characteristics": 2,
+        "matrix_coefficients": 6
+      },
+      "container_nclx": null
+    },
+    "saved": {
+      "stream": {
+        "color_range": "tv",
+        "color_space": "smpte170m",
+        "color_transfer": "bt709",
+        "color_primaries": "bt470bg"
+      },
+      "avc_vui": {},
+      "container_nclx": {
+        "primaries": 5,
+        "transfer": 1,
+        "matrix": 6,
+        "full_range": false
+      }
+    }
+  },
+  "chart-709-full.mp4": {
+    "original": {
+      "stream": {
+        "color_range": "pc",
+        "color_space": "bt709"
+      },
+      "avc_vui": {
+        "video_full_range_flag": 1,
+        "colour_primaries": 2,
+        "transfer_characteristics": 2,
+        "matrix_coefficients": 1
+      },
+      "container_nclx": null
+    },
+    "saved": {
+      "stream": {
+        "color_range": "pc",
+        "color_space": "bt709",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709"
+      },
+      "avc_vui": {},
+      "container_nclx": {
+        "primaries": 1,
+        "transfer": 1,
+        "matrix": 1,
+        "full_range": true
+      }
+    }
+  },
+  "chart-709-limited.mp4": {
+    "original": {
+      "stream": {
+        "color_range": "tv",
+        "color_space": "bt709"
+      },
+      "avc_vui": {
+        "video_full_range_flag": 0,
+        "colour_primaries": 2,
+        "transfer_characteristics": 2,
+        "matrix_coefficients": 1
+      },
+      "container_nclx": null
+    },
+    "saved": {
+      "stream": {
+        "color_range": "tv",
+        "color_space": "bt709",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709"
+      },
+      "avc_vui": {},
+      "container_nclx": {
+        "primaries": 1,
+        "transfer": 1,
+        "matrix": 1,
+        "full_range": false
+      }
+    }
+  }
+}
