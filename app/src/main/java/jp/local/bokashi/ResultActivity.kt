@@ -60,8 +60,13 @@ class ResultActivity : StudioActivity() {
                 }
             add(photo, 330, 12)
             add(status, top = 10)
+            val dimensions = text("", 14, muted).apply { visibility = android.view.View.GONE }
+            add(dimensions, top = 4)
             work.execute {
-                val decoded = runCatching { Pictures.decode(this, uri, true) }
+                var size: PhotoSize? = null
+                val decoded = runCatching {
+                    Pictures.decode(this, uri, true, onSourceSize = { size = it })
+                }
                 runOnUiThread {
                     if (isDestroyed) {
                         decoded.getOrNull()?.recycle()
@@ -71,6 +76,15 @@ class ResultActivity : StudioActivity() {
                         .onSuccess {
                             photo.setImageBitmap(it)
                             status.setText(R.string.saved_photo_folder)
+                            size?.let { measured ->
+                                dimensions.text =
+                                    getString(
+                                        R.string.saved_photo_size,
+                                        measured.width,
+                                        measured.height,
+                                    )
+                                dimensions.visibility = android.view.View.VISIBLE
+                            }
                         }
                         .onFailure { status.text = "写真を開けませんでした。保存先を確認してください。" }
                 }

@@ -165,6 +165,8 @@ class EditorFlowTest {
             click("保存した結果を開く")
             find("保存した写真")
             find(ctx.getString(R.string.saved_photo_folder))
+            find(ctx.getString(R.string.saved_photo_size, 900, 600))
+            screenshot("photo-result")
         } finally {
             ctx.contentResolver.delete(output, null, null)
         }
@@ -294,54 +296,54 @@ class EditorFlowTest {
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
         val input = requireNotNull(ctx.contentResolver.insert(collection, vals))
-        try {
-            ctx.contentResolver.openOutputStream(input)!!.use { out ->
-                if (image != null) check(image.compress(Bitmap.CompressFormat.PNG, 100, out))
-                else if (testPhotoAsset != null)
-                    inst.context.assets.open(testPhotoAsset).use { it.copyTo(out) }
-                else ctx.assets.open("sample/$sample").use { it.copyTo(out) }
-            }
-            vals.clear()
-            vals.put(MediaStore.MediaColumns.IS_PENDING, 0)
-            ctx.contentResolver.update(input, vals, null, null)
-            launch()
-            click("写真・動画を選ぶ")
-            val file = By.text(display)
-            if (!device.wait(Until.hasObject(file), 12_000)) {
-                // The provider can replace both its search field and its rows while indexing.
-                val search = By.res(java.util.regex.Pattern.compile(".*:id/option_menu_search"))
-                val field = By.clazz(android.widget.EditText::class.java)
+        java.io
+            .Closeable { ctx.contentResolver.delete(input, null, null) }
+            .use {
+                ctx.contentResolver.openOutputStream(input)!!.use { out ->
+                    if (image != null) check(image.compress(Bitmap.CompressFormat.PNG, 100, out))
+                    else if (testPhotoAsset != null)
+                        inst.context.assets.open(testPhotoAsset).use { it.copyTo(out) }
+                    else ctx.assets.open("sample/$sample").use { it.copyTo(out) }
+                }
+                vals.clear()
+                vals.put(MediaStore.MediaColumns.IS_PENDING, 0)
+                ctx.contentResolver.update(input, vals, null, null)
+                launch()
+                click("写真・動画を選ぶ")
+                val file = By.text(display)
+                if (!device.wait(Until.hasObject(file), 12_000)) {
+                    // The provider can replace both its search field and its rows while indexing.
+                    val search = By.res(java.util.regex.Pattern.compile(".*:id/option_menu_search"))
+                    val field = By.clazz(android.widget.EditText::class.java)
+                    await(timeout) {
+                        try {
+                            if (device.hasObject(file)) true
+                            else {
+                                val entry = device.findObject(field)
+                                if (entry != null) {
+                                    if (entry.text != token) entry.text = token
+                                    device.pressEnter()
+                                    true
+                                } else {
+                                    device.findObject(search)?.click()
+                                    false
+                                }
+                            }
+                        } catch (_: StaleObjectException) {
+                            false
+                        }
+                    }
+                }
+                // DocumentsUI can replace a row after its thumbnail or provider metadata arrives.
                 await(timeout) {
                     try {
-                        if (device.hasObject(file)) true
-                        else {
-                            val entry = device.findObject(field)
-                            if (entry != null) {
-                                if (entry.text != token) entry.text = token
-                                device.pressEnter()
-                                true
-                            } else {
-                                device.findObject(search)?.click()
-                                false
-                            }
-                        }
+                        device.findObject(file)?.also { it.click() } != null
                     } catch (_: StaleObjectException) {
                         false
                     }
                 }
+                edit()
             }
-            // DocumentsUI can replace a row after its thumbnail or provider metadata arrives.
-            await(timeout) {
-                try {
-                    device.findObject(file)?.also { it.click() } != null
-                } catch (_: StaleObjectException) {
-                    false
-                }
-            }
-            edit()
-        } finally {
-            ctx.contentResolver.delete(input, null, null)
-        }
     }
 
     @Test
@@ -453,6 +455,7 @@ class EditorFlowTest {
                 }
                 click("保存した結果を開く")
                 find("保存した写真")
+                find(ctx.getString(R.string.saved_photo_size, expected.width, expected.height))
                 assertImportedWindowIsPrivate()
             } finally {
                 ctx.contentResolver.delete(output, null, null)

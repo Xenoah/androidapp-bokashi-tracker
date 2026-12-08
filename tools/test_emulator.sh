@@ -60,7 +60,7 @@ if ((runner_status != 0)) || ! grep -Eq '^OK \([0-9]+ tests\)' "$test_dir/androi
   fi
   exit 1
 fi
-for screen in home photo track review playback result; do
+for screen in home photo photo-result track review playback result; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$screen.png" "$test_dir/screenshots/$screen.png"
 done
 # Fast encoders may finish before UiAutomator sees a progress screen.
