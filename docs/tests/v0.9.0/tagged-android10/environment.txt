@@ -1,0 +1,6 @@
+d588aae500fc64601858ea4e87087294c750952ff657085533a86e932b1360e4  /workspace/artifacts/v0.9.0/release/bokashi-0.9.0.apk
+Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys
+x86_64
+4096
+API 29
+Active default network: none

@@ -1,0 +1,9 @@
+{
+  "frames": 72,
+  "width": 1920,
+  "height": 1080,
+  "elapsed_ms": 58374,
+  "screen_off_ms": 30343,
+  "display_interactive_at_completion": false,
+  "cpu_lock_after_completion": false
+}
