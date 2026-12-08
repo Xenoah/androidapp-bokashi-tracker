@@ -301,19 +301,27 @@ class EditorFlowTest {
             launch()
             click("写真・動画を選ぶ")
             val file = By.text(display)
-            if (!device.wait(Until.hasObject(file), 5_000)) {
-                // Recent files are ordered by provider timestamps. Search the filename when it is
-                // offscreen.
+            if (!device.wait(Until.hasObject(file), 12_000)) {
+                // The provider can replace both its search field and its rows while indexing.
                 val search = By.res(java.util.regex.Pattern.compile(".*:id/option_menu_search"))
-                device.wait(Until.findObject(search), timeout)?.click()
-                val field =
-                    device.wait(
-                        Until.findObject(By.clazz(android.widget.EditText::class.java)),
-                        10_000,
-                    )
-                if (field != null) {
-                    field.text = token
-                    device.pressEnter()
+                val field = By.clazz(android.widget.EditText::class.java)
+                await(timeout) {
+                    try {
+                        if (device.hasObject(file)) true
+                        else {
+                            val entry = device.findObject(field)
+                            if (entry != null) {
+                                if (entry.text != token) entry.text = token
+                                device.pressEnter()
+                                true
+                            } else {
+                                device.findObject(search)?.click()
+                                false
+                            }
+                        }
+                    } catch (_: StaleObjectException) {
+                        false
+                    }
                 }
             }
             // DocumentsUI can replace a row after its thumbnail or provider metadata arrives.
