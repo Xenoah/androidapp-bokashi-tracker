@@ -1,0 +1,105 @@
+{
+  "kind": "host controls for the audit, not an Android application run",
+  "known_baked": {
+    "frames": [
+      {
+        "index": 0,
+        "full_frame_mosaic": false,
+        "regions": [
+          {
+            "original_cell_mae": 63.5,
+            "encoded_cell_mae": 1.04
+          },
+          {
+            "original_cell_mae": 48.431,
+            "encoded_cell_mae": 0.561
+          }
+        ],
+        "outside_face_clothing_mae": 0.347
+      },
+      {
+        "index": 1,
+        "full_frame_mosaic": false,
+        "regions": [
+          {
+            "original_cell_mae": 63.5,
+            "encoded_cell_mae": 1.04
+          },
+          {
+            "original_cell_mae": 48.433,
+            "encoded_cell_mae": 0.573
+          }
+        ],
+        "outside_face_clothing_mae": 0.351
+      },
+      {
+        "index": 2,
+        "full_frame_mosaic": true,
+        "regions": [
+          {
+            "original_cell_mae": 9.899,
+            "encoded_cell_mae": 0.583
+          }
+        ],
+        "outside_face_clothing_mae": 16.468
+      },
+      {
+        "index": 3,
+        "full_frame_mosaic": true,
+        "regions": [
+          {
+            "original_cell_mae": 9.901,
+            "encoded_cell_mae": 0.587
+          }
+        ],
+        "outside_face_clothing_mae": 16.471
+      },
+      {
+        "index": 4,
+        "full_frame_mosaic": false,
+        "regions": [
+          {
+            "original_cell_mae": 63.5,
+            "encoded_cell_mae": 1.045
+          },
+          {
+            "original_cell_mae": 48.431,
+            "encoded_cell_mae": 0.561
+          }
+        ],
+        "outside_face_clothing_mae": 0.201
+      },
+      {
+        "index": 5,
+        "full_frame_mosaic": false,
+        "regions": [
+          {
+            "original_cell_mae": 63.5,
+            "encoded_cell_mae": 1.045
+          },
+          {
+            "original_cell_mae": 48.433,
+            "encoded_cell_mae": 0.573
+          }
+        ],
+        "outside_face_clothing_mae": 0.201
+      }
+    ],
+    "timestamps": [
+      "0.000000",
+      "0.250000",
+      "0.500000",
+      "0.750000",
+      "1.000000",
+      "1.250000"
+    ],
+    "audio": {
+      "identical_audio_packets_by_track": [
+        72
+      ],
+      "max_audio_pts_drift_seconds": 0.0,
+      "presentation_duration_seconds": 1.5
+    }
+  },
+  "unmasked_reference_rejected": "AssertionError: (0, 63.49956898789127, 63.49956898789127)"
+}
