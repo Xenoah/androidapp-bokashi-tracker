@@ -6,11 +6,35 @@ import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class PhotoRequest(val id: String, val uri: Uri?, val boxes: List<Box>, val strength: Int)
+data class PhotoRequest(
+    val id: String,
+    val uri: Uri?,
+    val boxes: List<Box>,
+    val strength: Int,
+    val kinds: List<String> = boxes.map { "manual" },
+    val faces: Boolean = true,
+    val people: Boolean = false,
+    val signature: String? = null,
+)
 
 class PhotoStore(context: Context) : JobStorage(context, "photo") {
-    fun prepare(uri: Uri?, boxes: List<Box>, strength: Int): String {
+    fun prepare(
+        uri: Uri?,
+        boxes: List<Box>,
+        strength: Int,
+        kinds: List<String> = boxes.map { "manual" },
+        faces: Boolean = true,
+        people: Boolean = false,
+        signature: String? = null,
+    ): String {
+        require(boxes.size == kinds.size)
         val id = UUID.randomUUID().toString()
+        save(PhotoRequest(id, uri, boxes, strength, kinds, faces, people, signature))
+        return id
+    }
+
+    private fun save(spec: PhotoRequest) {
+        val (id, uri, boxes, strength) = spec
         val areas = JSONArray()
         boxes.forEach { b -> areas.put(JSONArray(listOf(b.left, b.top, b.right, b.bottom))) }
         val json =
@@ -19,8 +43,11 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
                 .put("uri", uri?.toString().orEmpty())
                 .put("boxes", areas)
                 .put("strength", strength)
+                .put("kinds", JSONArray(spec.kinds))
+                .put("faces", spec.faces)
+                .put("people", spec.people)
+                .put("signature", spec.signature.orEmpty())
         check(prefs.edit().putString("request", json.toString()).commit())
-        return id
     }
 
     fun request(): PhotoRequest? {
@@ -41,7 +68,40 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
             obj.getString("uri").takeIf { it.isNotEmpty() }?.let(Uri::parse),
             boxes,
             obj.getInt("strength"),
+            boxes.indices.map { obj.optJSONArray("kinds")?.optString(it, "manual") ?: "manual" },
+            obj.optBoolean("faces", true),
+            obj.optBoolean("people", false),
+            obj.optString("signature").takeIf { it.isNotEmpty() },
         )
+    }
+
+    fun detect(check: () -> Unit, progress: Progress): JobState {
+        val spec = requireNotNull(request())
+        require(spec.faces || spec.people)
+        check()
+        val frame =
+            spec.uri?.let { Pictures.checkedDecode(context, it, true, spec.signature, check).first }
+                ?: Pictures.peopleSample(context)
+        val candidates =
+            try {
+                Detectors.get(context).detect(frame, spec.faces, spec.people) { complete, total ->
+                    check()
+                    progress(5 + complete * 90 / total, 100)
+                }
+            } finally {
+                frame.recycle()
+            }
+        check()
+        val manual = spec.boxes.filterIndexed { i, _ -> spec.kinds[i] == "manual" }
+        save(
+            spec.copy(
+                boxes = manual + candidates.map { it.box },
+                kinds = manual.map { "manual" } + candidates.map { it.kind },
+            )
+        )
+        val faces = candidates.count { it.kind == "face" }
+        val people = candidates.count { it.kind == "person" }
+        return JobState("detected", "検出　顔 ${faces}件・全身 ${people}件。隠す場所を確認してください。", 100)
     }
 
     fun export(check: () -> Unit, progress: Progress): Uri {
@@ -49,7 +109,9 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
         check()
         progress(5, 100)
         val source =
-            spec.uri?.let { Pictures.decode(context, it, false) } ?: Pictures.peopleSample(context)
+            spec.uri?.let {
+                Pictures.checkedDecode(context, it, false, spec.signature, check).first
+            } ?: Pictures.peopleSample(context)
         try {
             check()
             progress(35, 100)

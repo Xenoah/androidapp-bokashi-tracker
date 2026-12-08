@@ -40,12 +40,25 @@ class EditorFlowTest {
     }
 
     private fun find(label: String): UiObject2 {
-        device.findObject(By.text(label))?.let {
+        val selector = By.text(label)
+        device.wait(Until.findObject(selector), 4_000)?.let {
             return it
         }
-        val scroll = UiScrollable(UiSelector().scrollable(true))
-        if (scroll.exists()) scroll.scrollTextIntoView(label)
-        return requireNotNull(device.wait(Until.findObject(By.text(label)), timeout)) { label }
+        val end = SystemClock.elapsedRealtime() + timeout
+        do {
+            try {
+                val scroll = UiScrollable(UiSelector().scrollable(true)).setMaxSearchSwipes(8)
+                if (scroll.exists()) scroll.scrollTextIntoView(label)
+            } catch (_: UiObjectNotFoundException) {
+                // Navigation or a job-state transition can replace the scroll view.
+            } catch (_: StaleObjectException) {
+                // Inspect the new accessibility tree on the next pass.
+            }
+            device.wait(Until.findObject(selector), 2_000)?.let {
+                return it
+            }
+        } while (SystemClock.elapsedRealtime() < end)
+        throw AssertionError("画面に見つかりません: $label")
     }
 
     private fun click(label: String) {
@@ -78,13 +91,50 @@ class EditorFlowTest {
 
     private fun screenshot(name: String) {
         writeEvidence("$name.png", "image/png") { output ->
-            val bitmap = requireNotNull(inst.uiAutomation.takeScreenshot()) { "画面を取得できませんでした" }
-            try {
-                check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output))
-            } finally {
-                bitmap.recycle()
-            }
+            val end = SystemClock.elapsedRealtime() + 15_000
+            do {
+                val bitmap = requireNotNull(inst.uiAutomation.takeScreenshot())
+                try {
+                    // Accessibility can already expose the next screen while its surface is blank.
+                    val values =
+                        (1..18).flatMap { row ->
+                            (1..12).map { col ->
+                                android.graphics.Color.green(
+                                    bitmap.getPixel(
+                                        bitmap.width * col / 13,
+                                        bitmap.height * row / 19,
+                                    )
+                                )
+                            }
+                        }
+                    if (values.count { it < 150 } > 9 && values.count { it > 180 } > 12) {
+                        check(
+                            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output)
+                        )
+                        return@writeEvidence
+                    }
+                } finally {
+                    bitmap.recycle()
+                }
+                SystemClock.sleep(250)
+            } while (SystemClock.elapsedRealtime() < end)
+            error("画面描画を確認できませんでした: $name")
         }
+    }
+
+    private fun assertImportedWindowIsPrivate() {
+        var secure = false
+        inst.runOnMainSync {
+            val resumed =
+                androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+            secure =
+                resumed.any {
+                    it.window.attributes.flags and
+                        android.view.WindowManager.LayoutParams.FLAG_SECURE != 0
+                }
+        }
+        assertTrue("取り込み素材のプレビューが画面キャプチャから保護されていません", secure)
     }
 
     private fun grantNotification() {
@@ -104,6 +154,13 @@ class EditorFlowTest {
         click("写真サンプル")
         find("全身").click()
         click("自動検出")
+        device.pressHome()
+        await(10 * 60_000L) {
+            PhotoStore(ctx).state().phase in listOf("detected", "error", "interrupted")
+        }
+        assertEquals("detected", PhotoStore(ctx).state().phase)
+        launch()
+        click("前回の写真編集を開く")
         assertTrue(device.wait(Until.hasObject(By.textContains("顔 2件・全身 2件")), timeout * 3))
         val view = requireNotNull(device.findObject(By.desc("モザイク範囲の編集")))
         val r = view.visibleBounds
@@ -189,7 +246,8 @@ class EditorFlowTest {
     private fun withPickedSample(isVideo: Boolean, edit: () -> Unit) {
         val type = if (isVideo) "video/mp4" else "image/jpeg"
         val sample = if (isVideo) "camera.mp4" else "studio.jpg"
-        val display = "Bokashi-fixture-${System.currentTimeMillis()}-$sample"
+        val token = "BKT${System.currentTimeMillis()%10_000_000}"
+        val display = "$token.${sample.substringAfterLast('.')}"
         val collection =
             if (isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI
             else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
@@ -213,10 +271,26 @@ class EditorFlowTest {
             ctx.contentResolver.update(input, vals, null, null)
             launch()
             click("写真・動画を選ぶ")
-            val target =
-                device.wait(Until.findObject(By.text(display)), timeout)
-                    ?: device.wait(Until.findObject(By.descContains(display)), 10_000)
-            requireNotNull(target) { "システムのファイル選択に試験素材が見つかりません" }.click()
+            val file = By.text(display)
+            if (!device.wait(Until.hasObject(file), 5_000)) {
+                // Recent files are ordered by provider timestamps. Search the filename when it is
+                // offscreen.
+                val search = By.res(java.util.regex.Pattern.compile(".*:id/option_menu_search"))
+                device.wait(Until.findObject(search), timeout)?.click()
+                val field =
+                    device.wait(
+                        Until.findObject(By.clazz(android.widget.EditText::class.java)),
+                        10_000,
+                    )
+                if (field != null) {
+                    field.text = token
+                    device.pressEnter()
+                }
+            }
+            requireNotNull(device.wait(Until.findObject(file), timeout)) {
+                    "ファイル選択で $display が見つかりません"
+                }
+                .click()
             edit()
         } finally {
             ctx.contentResolver.delete(input, null, null)
@@ -227,6 +301,7 @@ class EditorFlowTest {
     fun pickAnImageFromSystemFilesAndEdit() =
         withPickedSample(false) {
             find("隠す場所を選ぶ")
+            assertImportedWindowIsPrivate()
             val rect = device.findObject(By.desc("モザイク範囲の編集")).visibleBounds
             device.click(rect.centerX(), rect.centerY())
             assertTrue(device.wait(Until.hasObject(By.text("モザイク 1か所")), timeout))
@@ -238,6 +313,7 @@ class EditorFlowTest {
         withPickedSample(true) {
             val store = VideoStore(ctx)
             find("追跡する場所を選ぶ")
+            assertImportedWindowIsPrivate()
             click("顔を検出")
             click("手動枠の追跡にAIを使う")
             fun selectCamera(offset: Int) {

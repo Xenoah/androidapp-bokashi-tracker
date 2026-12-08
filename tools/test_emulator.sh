@@ -23,7 +23,7 @@ mkdir -p "$test_dir/screenshots"
 } > "$test_dir/environment.txt"
 # The instrumentation publishes only synthetic fixtures in this emulator's Downloads.
 run_id="run-$(date +%s)-$$"
-"${device_adb[@]}" shell am instrument -w -r -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt"
+"${device_adb[@]}" shell am instrument -w -r -e exerciseSystemTimeout true -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt"
 grep -Eq '^OK \([0-9]+ tests\)' "$test_dir/android-test.txt"
 for screen in home photo track review playback; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$screen.png" "$test_dir/screenshots/$screen.png"

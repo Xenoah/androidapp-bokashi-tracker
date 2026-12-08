@@ -17,6 +17,7 @@ class MainActivity : StudioActivity() {
     private var remove: Button? = null
     private var uri: Uri? = null
     private var sample = false
+    private var sourceSignature: String? = null
     private var photo: Bitmap? = null
     private var lastOutput: Uri? = null
     private var boxes = listOf<Box>()
@@ -30,7 +31,7 @@ class MainActivity : StudioActivity() {
     private val jobs by lazy { PhotoStore(this) }
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var photoJobId: String? = null
-    private var permissionExport = false
+    private var pendingPhotoAction: String? = null
     private val observeJob =
         object : Runnable {
             override fun run() {
@@ -42,6 +43,8 @@ class MainActivity : StudioActivity() {
                         updateActions()
                     } else {
                         busy = false
+                        if (state.phase == "detected")
+                            jobs.request()?.takeIf { it.id == photoJobId }?.let(::applyRequest)
                         photoJobId = null
                         if (state.output.isNotEmpty()) lastOutput = Uri.parse(state.output)
                         editor()
@@ -58,9 +61,12 @@ class MainActivity : StudioActivity() {
         jobs.recover()
         if (state != null) {
             photoJobId = state.getString("photoJobId")
-            permissionExport = state.getBoolean("permissionExport")
+            pendingPhotoAction =
+                state.getString("pendingPhotoAction")
+                    ?: if (state.getBoolean("permissionExport")) "photo" else null
             uri = state.getString("uri")?.let(Uri::parse)
             sample = state.getBoolean("sample")
+            sourceSignature = state.getString("sourceSignature")
             boxes =
                 state.getFloatArray("boxes").orEmptyList().chunked(4).map {
                     Box(it[0], it[1], it[2], it[3])
@@ -79,12 +85,20 @@ class MainActivity : StudioActivity() {
 
     private fun restoreRequest() {
         val r = jobs.request() ?: return
+        applyRequest(r)
+        photoJobId = r.id
+    }
+
+    private fun applyRequest(r: PhotoRequest) {
         uri = r.uri
+        sourceSignature = r.signature
         sample = r.uri == null
         boxes = r.boxes
-        kinds = boxes.map { "manual" }
+        kinds = r.kinds
         strength = r.strength
-        photoJobId = r.id
+        wantFaces = r.faces
+        wantPeople = r.people
+        selection = -1
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -100,9 +114,10 @@ class MainActivity : StudioActivity() {
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
         out.putString("photoJobId", photoJobId)
-        out.putBoolean("permissionExport", permissionExport)
+        out.putString("pendingPhotoAction", pendingPhotoAction)
         out.putString("uri", uri?.toString())
         out.putBoolean("sample", sample)
+        out.putString("sourceSignature", sourceSignature)
         out.putFloatArray(
             "boxes",
             boxes.flatMap { listOf(it.left, it.top, it.right, it.bottom) }.toFloatArray(),
@@ -149,6 +164,17 @@ class MainActivity : StudioActivity() {
             LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(8) },
         )
         add(examples, top = 10)
+        if (jobs.request() != null)
+            add(
+                button("前回の写真編集を開く") {
+                    if (!busy) {
+                        restoreRequest()
+                        load()
+                    }
+                },
+                48,
+                10,
+            )
         if (VideoStore(this).project() != null)
             add(button("前回の動画編集を開く") { openVideo(null, false) }, 48, 10)
         subtitle = text(status.ifEmpty { "素材と編集内容は端末内で処理します。" }, 14, muted)
@@ -192,6 +218,7 @@ class MainActivity : StudioActivity() {
         if (busy) return
         sample = true
         uri = null
+        sourceSignature = null
         boxes = emptyList()
         kinds = emptyList()
         selection = -1
@@ -216,6 +243,7 @@ class MainActivity : StudioActivity() {
             return
         }
         uri = next
+        sourceSignature = null
         sample = false
         boxes = emptyList()
         kinds = emptyList()
@@ -229,17 +257,19 @@ class MainActivity : StudioActivity() {
         busy = true
         subtitle?.text = "写真を読み込んでいます…"
         val input = uri
+        val expected = sourceSignature
         work.execute {
             val result = runCatching {
-                if (input == null) Pictures.peopleSample(this)
-                else Pictures.decode(this, input, true)
+                if (input == null) Pictures.peopleSample(this) to null
+                else Pictures.checkedDecode(this, input, true, expected)
             }
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
                 busy = false
                 result
                     .onSuccess {
-                        photo = it
+                        photo = it.first
+                        sourceSignature = it.second
                         busy = photoJobId != null && jobs.state().running
                         editor()
                     }
@@ -287,13 +317,17 @@ class MainActivity : StudioActivity() {
             CheckBox(this).apply {
                 text = label
                 isChecked = initial
+                isEnabled = !busy
                 setTextColor(ink)
                 minHeight = dp(48)
                 setOnCheckedChangeListener { _, checked -> onChange(checked) }
             }
         detection.addView(option("顔", wantFaces) { wantFaces = it })
         detection.addView(option("全身", wantPeople) { wantPeople = it })
-        detection.addView(button("自動検出") { autoDetect() }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        detection.addView(
+            button("自動検出") { startPhoto("photo_detect") }.apply { isEnabled = !busy },
+            LinearLayout.LayoutParams(0, dp(48), 1f),
+        )
         add(detection, top = 8)
         val controls = row()
         val label = text("モザイクの強さ  $strength", 15, ink, true)
@@ -317,6 +351,7 @@ class MainActivity : StudioActivity() {
                 max = 10
                 progress = strength
                 contentDescription = "モザイクの強さ"
+                isEnabled = !busy
                 setOnSeekBarChangeListener(
                     object : SeekBar.OnSeekBarChangeListener {
                         override fun onStartTrackingTouch(s: SeekBar) {}
@@ -334,10 +369,10 @@ class MainActivity : StudioActivity() {
         add(slider, 44)
         subtitle = text("", 14, muted)
         add(subtitle!!, top = 2)
-        save = button("加工した写真を保存", true) { export() }
+        save = button("加工した写真を保存", true) { startPhoto("photo") }
         add(save!!, 50, 12)
         if (photoJobId != null && jobs.state().running) {
-            add(button("書き出しをキャンセル") { MediaJob.interrupt() }, 48, 8)
+            add(button("処理をキャンセル") { MediaJob.interrupt() }, 48, 8)
         }
         lastOutput?.let { saved ->
             add(
@@ -359,48 +394,6 @@ class MainActivity : StudioActivity() {
         updateActions()
     }
 
-    private fun autoDetect() {
-        if (busy) return
-        if (!wantFaces && !wantPeople) {
-            status = "顔か全身を選んでください。"
-            updateActions()
-            return
-        }
-        val frame = photo ?: return
-        val f = wantFaces
-        val p = wantPeople
-        busy = true
-        canvas?.editable = false
-        status = "端末内で検出しています…"
-        updateActions()
-        work.execute {
-            val result = runCatching { Detectors.get(this).detect(frame, f, p) }
-            runOnUiThread {
-                if (isDestroyed) return@runOnUiThread
-                busy = false
-                canvas?.editable = true
-                result
-                    .onSuccess { candidates ->
-                        val manual = boxes.filterIndexed { i, _ -> kinds.getOrNull(i) == "manual" }
-                        boxes = manual + candidates.map { it.box }
-                        kinds = manual.map { "manual" } + candidates.map { it.kind }
-                        selection = -1
-                        canvas?.selected = -1
-                        canvas?.boxes = boxes
-                        val nf = candidates.count { it.kind == "face" }
-                        val np = candidates.count { it.kind == "person" }
-                        status = "検出　顔 ${nf}件・全身 ${np}件。隠す場所を確認してください。"
-                        updateActions()
-                    }
-                    .onFailure {
-                        status = "検出に失敗しました。"
-                        updateActions()
-                        report(it)
-                    }
-            }
-        }
-    }
-
     private fun updateActions() {
         canvas?.editable = !busy
         save?.isEnabled = !busy && boxes.isNotEmpty()
@@ -413,10 +406,15 @@ class MainActivity : StudioActivity() {
             }
     }
 
-    private fun export() {
-        if (busy || boxes.isEmpty()) return
+    private fun startPhoto(mode: String) {
+        if (busy || photo == null || (mode == "photo" && boxes.isEmpty())) return
+        if (mode == "photo_detect" && !wantFaces && !wantPeople) {
+            status = "顔か全身を選んでください。"
+            updateActions()
+            return
+        }
         if (MediaJob.active) {
-            status = "ほかの素材を処理しています。完了後に保存してください。"
+            status = "ほかの素材を処理しています。完了後に実行してください。"
             updateActions()
             return
         }
@@ -427,15 +425,24 @@ class MainActivity : StudioActivity() {
                 !getPreferences(MODE_PRIVATE).getBoolean("asked", false)
         ) {
             getPreferences(MODE_PRIVATE).edit().putBoolean("asked", true).apply()
-            permissionExport = true
+            pendingPhotoAction = mode
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 43)
             return
         }
         runCatching {
-                photoJobId = jobs.prepare(uri, boxes, strength)
-                MediaJob.start(this, "photo")
+                photoJobId =
+                    jobs.prepare(
+                        uri,
+                        boxes,
+                        strength,
+                        kinds,
+                        wantFaces,
+                        wantPeople,
+                        sourceSignature,
+                    )
+                MediaJob.start(this, mode)
                 busy = true
-                status = "書き出し中…"
+                status = if (mode == "photo_detect") "端末内で検出しています…" else "書き出し中…"
                 editor()
             }
             .onFailure {
@@ -452,10 +459,11 @@ class MainActivity : StudioActivity() {
         results: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, perms, results)
-        if (requestCode == 43 && permissionExport) {
-            permissionExport = false
-            export()
-        }
+        if (requestCode == 43)
+            pendingPhotoAction?.let { mode ->
+                pendingPhotoAction = null
+                startPhoto(mode)
+            }
     }
 
     private fun report(error: Throwable) {
@@ -477,6 +485,7 @@ class MainActivity : StudioActivity() {
         }
         jobs.prefs.edit().remove("request").apply()
         uri = null
+        sourceSignature = null
         sample = false
         boxes = emptyList()
         kinds = emptyList()

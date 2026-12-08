@@ -49,7 +49,40 @@ class RecoveryTest {
                 resolver.delete(output, null, null)
             }
         } finally {
-            resolver.delete(uri, null, null)
+            val id = android.content.ContentUris.parseId(uri)
+            val exists =
+                resolver
+                    .query(
+                        MediaStore.setIncludePending(MediaStore.Images.Media.EXTERNAL_CONTENT_URI),
+                        arrayOf(MediaStore.MediaColumns._ID),
+                        "_id=?",
+                        arrayOf(id.toString()),
+                        null,
+                    )
+                    ?.use { it.moveToFirst() } == true
+            if (exists) resolver.delete(uri, null, null)
+        }
+    }
+
+    @Test
+    fun aPublishedPhotoIsRecoveredWithoutDuplicatingOrDeletingIt() {
+        val store = PhotoStore(ctx)
+        val src = Pictures.sample()
+        val saved =
+            try {
+                Pictures.saveImage(ctx, src, store::pending)
+            } finally {
+                src.recycle()
+            }
+        try {
+            store.state(JobState("photo", "書き出し中", 99))
+            store.recover()
+            assertEquals("done", store.state().phase)
+            assertEquals(saved.toString(), store.state().output)
+            assertNull(store.prefs.getString("pending", null))
+            ctx.contentResolver.openInputStream(saved)!!.use { assertTrue(it.read() >= 0) }
+        } finally {
+            ctx.contentResolver.delete(saved, null, null)
         }
     }
 
@@ -57,6 +90,9 @@ class RecoveryTest {
     fun installedAppHasNoNetworkOrBroadMediaPermissionsAndAllModelsAreBundled() {
         val info =
             ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.GET_PERMISSIONS)
+        assertTrue(
+            ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_ALLOW_BACKUP == 0
+        )
         val requested = info.requestedPermissions.orEmpty().toSet()
         val forbidden =
             setOf(

@@ -56,13 +56,27 @@ class Detectors private constructor(private val context: Context) {
     }
 
     @Synchronized
-    fun detect(bitmap: Bitmap, faces: Boolean, people: Boolean): List<Candidate> {
+    fun detect(
+        bitmap: Bitmap,
+        faces: Boolean,
+        people: Boolean,
+        progress: Progress = { _, _ -> },
+    ): List<Candidate> {
         val rgba = Mat()
         return try {
             Utils.bitmapToMat(bitmap, rgba)
             buildList {
-                if (faces) addAll(faces(rgba))
-                if (people) addAll(people(rgba))
+                val total = listOf(faces, people).count { it }
+                if (total == 0) return@buildList
+                progress(0, total)
+                if (faces) {
+                    addAll(faces(rgba))
+                    progress(1, total)
+                }
+                if (people) {
+                    addAll(people(rgba))
+                    progress(total, total)
+                }
             }
         } finally {
             rgba.release()

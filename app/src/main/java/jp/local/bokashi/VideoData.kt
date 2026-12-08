@@ -24,7 +24,7 @@ data class Anchor(val boxes: List<Box>, val auto: Boolean)
 
 data class FrameMark(val pts: Long, val boxes: List<Box>, val issue: String = "")
 
-data class Plan(val frames: List<FrameMark>) {
+data class Plan(val frames: List<FrameMark>, val sourceSignature: String? = null) {
     val gaps
         get() = frames.indices.filter { frames[it].issue.isNotEmpty() }
 

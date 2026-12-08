@@ -23,7 +23,7 @@ object MovieCodec {
         info: ClipInfo,
         check: () -> Unit,
         visit: (Int, Long, Planar) -> Unit,
-    ) {
+    ): String {
         val ex = MediaExtractor()
         var decoder: MediaCodec? = null
         try {
@@ -31,6 +31,18 @@ object MovieCodec {
             val track =
                 (0 until ex.trackCount).first { Clips.track(ex.getTrackFormat(it), "video/") }
             val format = ex.getTrackFormat(track)
+            // Bind reviewed boxes to the encoded pictures and their display orientation.
+            val digest = java.security.MessageDigest.getInstance("SHA-256")
+            val header = ByteBuffer.allocate(16)
+            header.putInt(info.width).putInt(info.height).putInt(info.rotation)
+            digest.update(header.array(), 0, header.position())
+            digest.update(
+                requireNotNull(format.getString(MediaFormat.KEY_MIME))
+                    .toByteArray(Charsets.US_ASCII)
+            )
+            for (key in format.keys.filter { it.startsWith("csd-") }.sorted()) {
+                format.getByteBuffer(key)?.duplicate()?.let { digest.update(it) }
+            }
             ex.selectTrack(track)
             val codec =
                 MediaCodec.createDecoderByType(
@@ -64,6 +76,15 @@ object MovieCodec {
                             require(ex.sampleFlags and MediaExtractor.SAMPLE_FLAG_ENCRYPTED == 0) {
                                 "暗号化された動画は読み込めません。"
                             }
+                            header.clear()
+                            header.putInt(n).putLong(ex.sampleTime)
+                            digest.update(header.array(), 0, header.position())
+                            digest.update(
+                                buf.duplicate().apply {
+                                    position(0)
+                                    limit(n)
+                                }
+                            )
                             codec.queueInputBuffer(i, 0, n, ex.sampleTime, 0)
                             ex.advance()
                         }
@@ -94,6 +115,7 @@ object MovieCodec {
                 require(SystemClock.elapsedRealtime() - last < STALL_MS) { "映像デコーダーが応答しませんでした。" }
             }
             require(count == info.times.size) { "一部のフレームを読み込めませんでした。" }
+            return digest.digest().joinToString("") { "%02x".format(it) }
         } finally {
             try {
                 decoder?.release()
@@ -121,46 +143,48 @@ object MovieCodec {
         var failed = false
         var includeAi = true
         var hasAnchor = false
-        decode(ctx, uri, info, check) { index, pts, picture ->
-            AnalysisFrame(picture, info).use { frame ->
-                val gray = frame.gray
-                val cut = prev?.let { gray.differsFrom(it) } ?: false
-                val anchor = anchors[index]
-                val boxes = mutableListOf<Box>()
-                var issue = ""
-                if (anchor != null) {
-                    tracks.reset(frame, anchor.boxes)
-                    boxes += anchor.boxes
-                    failed = false
-                    includeAi = anchor.auto
-                    hasAnchor = true
-                } else if (tracks.hasTracks) {
-                    if (cut) {
-                        tracks.clear()
-                        failed = true
-                        issue = "場面が変わりました"
-                    } else {
-                        if (tracks.advance(frame, boxes)) failed = true
+        val signature =
+            decode(ctx, uri, info, check) { index, pts, picture ->
+                AnalysisFrame(picture, info).use { frame ->
+                    val gray = frame.gray
+                    val cut = prev?.let { gray.differsFrom(it) } ?: false
+                    val anchor = anchors[index]
+                    val boxes = mutableListOf<Box>()
+                    var issue = ""
+                    if (anchor != null) {
+                        tracks.reset(frame, anchor.boxes)
+                        boxes += anchor.boxes
+                        failed = false
+                        includeAi = anchor.auto
+                        hasAnchor = true
+                    } else if (tracks.hasTracks) {
+                        if (cut) {
+                            tracks.clear()
+                            failed = true
+                            issue = "場面が変わりました"
+                        } else {
+                            if (tracks.advance(frame, boxes)) failed = true
+                        }
                     }
+                    if (failed && issue.isEmpty()) issue = "対象を見失いました"
+                    if (includeAi && (faces || people)) {
+                        val candidates = Detectors.get(ctx).detect(frame.bitmap, faces, people)
+                        for (c in candidates) if (boxes.none { it.overlap(c.box) > .8f })
+                            boxes += c.box
+                        val missing = continuity.update(candidates, anchor != null || cut)
+                        if (candidates.isEmpty() && boxes.isEmpty()) issue = "検出候補がありません"
+                        else if (missing > 0) issue = "検出した対象が途切れました（${missing}件）"
+                        if (cut && anchor == null) issue = "場面が変わりました"
+                    } else {
+                        continuity.clear()
+                        if (!hasAnchor) issue = "開始範囲が未指定です"
+                    }
+                    marks += FrameMark(pts, boxes.toList(), issue)
+                    prev = gray
+                    progress(index + 1, info.times.size)
                 }
-                if (failed && issue.isEmpty()) issue = "対象を見失いました"
-                if (includeAi && (faces || people)) {
-                    val candidates = Detectors.get(ctx).detect(frame.bitmap, faces, people)
-                    for (c in candidates) if (boxes.none { it.overlap(c.box) > .8f }) boxes += c.box
-                    val missing = continuity.update(candidates, anchor != null || cut)
-                    if (candidates.isEmpty() && boxes.isEmpty()) issue = "検出候補がありません"
-                    else if (missing > 0) issue = "検出した対象が途切れました（${missing}件）"
-                    if (cut && anchor == null) issue = "場面が変わりました"
-                } else {
-                    continuity.clear()
-                    if (!hasAnchor) issue = "開始範囲が未指定です"
-                }
-                marks += FrameMark(pts, boxes.toList(), issue)
-                prev = gray
-                progress(index + 1, info.times.size)
             }
-        }
-        return Plan(marks)
+        return Plan(marks, signature)
     }
 
     fun export(
@@ -201,14 +225,18 @@ object MovieCodec {
                 try {
                     mux.setOrientationHint(info.rotation)
                     encode(ctx, uri, info, mux, check) { feed ->
-                        decode(ctx, uri, info, check) { index, time, picture ->
-                            val mark = plan.frames[index]
-                            val boxes =
-                                if (mark.issue.isNotEmpty() && coverGaps) listOf(full)
-                                else mark.boxes
-                            for (b in boxes) picture.mosaic(b, strength, info.rotation)
-                            feed(picture, time)
-                            progress(index + 1, info.times.size)
+                        val current =
+                            decode(ctx, uri, info, check) { index, time, picture ->
+                                val mark = plan.frames[index]
+                                val boxes =
+                                    if (mark.issue.isNotEmpty() && coverGaps) listOf(full)
+                                    else mark.boxes
+                                for (b in boxes) picture.mosaic(b, strength, info.rotation)
+                                feed(picture, time)
+                                progress(index + 1, info.times.size)
+                            }
+                        require(plan.sourceSignature == null || plan.sourceSignature == current) {
+                            "解析後に元の動画が変わりました。枠を確認し、もう一度解析してください。"
                         }
                     }
                 } finally {

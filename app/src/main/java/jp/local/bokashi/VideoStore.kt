@@ -115,6 +115,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                     out.writeFloat(b.bottom)
                 }
             }
+            out.writeUTF(requireNotNull(plan.sourceSignature))
             out.flush()
             planFile.finishWrite(stream)
         } catch (e: Throwable) {
@@ -145,7 +146,16 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                         issue,
                     )
                 }
-            Plan(frames)
+            // Older plans have no source signature. Keep their keyframes and require a new
+            // analysis.
+            val signature =
+                try {
+                    input.readUTF()
+                } catch (_: EOFException) {
+                    return null
+                }
+            if (!signature.matches(Regex("[0-9a-f]{64}"))) return null
+            Plan(frames, signature)
         }
     }
 }

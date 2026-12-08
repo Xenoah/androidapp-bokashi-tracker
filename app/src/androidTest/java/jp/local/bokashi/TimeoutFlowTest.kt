@@ -1,0 +1,98 @@
+package jp.local.bokashi
+
+import android.content.Intent
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import androidx.test.filters.SdkSuppress
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import java.io.File
+import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+
+class TimeoutFlowTest {
+    @Test
+    @SdkSuppress(minSdkVersion = 35)
+    fun systemMediaProcessingTimeoutPreservesTheProjectAndAllowsRetry() {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val ctx = inst.targetContext
+        val device = UiDevice.getInstance(inst)
+        fun shell(command: String) =
+            ParcelFileDescriptor.AutoCloseInputStream(
+                    inst.uiAutomation.executeShellCommand(command)
+                )
+                .bufferedReader()
+                .use { it.readText().trim() }
+        assumeTrue(
+            InstrumentationRegistry.getArguments().getString("exerciseSystemTimeout") == "true" &&
+                shell("getprop ro.kernel.qemu") == "1"
+        )
+        val key = "media_processing_fgs_timeout_duration"
+        val original = shell("device_config get activity_manager $key")
+        require(original == "null" || original.toLongOrNull() != null)
+        fun restore() {
+            if (original == "null") shell("device_config delete activity_manager $key")
+            else shell("device_config put activity_manager $key $original")
+            assertEquals(original, shell("device_config get activity_manager $key"))
+        }
+        fun waitUntil(limit: Long, predicate: () -> Boolean) {
+            val until = SystemClock.elapsedRealtime() + limit
+            while (!predicate()) {
+                assertTrue("Androidの処理状態が遷移しませんでした", SystemClock.elapsedRealtime() < until)
+                SystemClock.sleep(150)
+            }
+        }
+        fun openApp() {
+            ctx.startActivity(
+                Intent(ctx, MainActivity::class.java)
+                    .setAction(Intent.ACTION_MAIN)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            )
+            assertTrue(device.wait(Until.hasObject(By.text("写真・動画を選ぶ")), 90_000))
+        }
+        val file = File(ctx.filesDir, "timeout-test-camera.mp4")
+        ctx.assets.open("sample/camera.mp4").use { input ->
+            file.outputStream().use { input.copyTo(it) }
+        }
+        val store = VideoStore(ctx)
+        try {
+            openApp()
+            val p = store.create(Uri.fromFile(file), true).copy(faces = true, people = true)
+            store.save(p)
+            shell("device_config put activity_manager $key 2000")
+            assertEquals("2000", shell("device_config get activity_manager $key"))
+            inst.runOnMainSync { MediaJob.start(ctx, "analysis") }
+            device.pressHome()
+            waitUntil(180_000) { store.state().phase == "interrupted" }
+            assertTrue(store.state().message.contains("処理時間上限"))
+            assertEquals(p.id, store.project()?.id)
+            assertTrue(store.state().output.isEmpty())
+            waitUntil(240_000) { !MediaJob.active }
+            restore()
+            openApp()
+            // An explicit editor keyframe and a short lightweight pass exercise retry.
+            store.save(
+                p.copy(
+                    faces = false,
+                    people = false,
+                    smart = false,
+                    anchors = mapOf(0 to Anchor(listOf(Box(.089f, .334f, .35f, .606f)), false)),
+                )
+            )
+            inst.runOnMainSync { MediaJob.start(ctx, "analysis") }
+            waitUntil(180_000) { store.state().phase in listOf("ready", "error") }
+            assertEquals(store.state().message, "ready", store.state().phase)
+        } finally {
+            restore()
+            if (MediaJob.active) {
+                MediaJob.interrupt()
+                waitUntil(240_000) { !MediaJob.active }
+            }
+            file.delete()
+        }
+    }
+}

@@ -27,10 +27,13 @@ class MediaJob : Service() {
         @Synchronized
         fun start(ctx: Context, phase: String) {
             check(!active) { "ほかの素材を処理しています。処理が終わってから実行してください。" }
-            require(phase in listOf("analysis", "export", "photo"))
+            require(phase in listOf("analysis", "export", "photo", "photo_detect"))
+            val store =
+                if (phase == "photo" || phase == "photo_detect") PhotoStore(ctx)
+                else VideoStore(ctx)
+            store.recover()
             activePhase = phase
             cancel.set(false)
-            val store = if (phase == "photo") PhotoStore(ctx) else VideoStore(ctx)
             store.state(JobState("queued", "開始しています…"))
             try {
                 ctx.startForegroundService(Intent(ctx, MediaJob::class.java).setAction(phase))
@@ -94,11 +97,11 @@ class MediaJob : Service() {
             return START_NOT_STICKY
         }
         if (working) return START_NOT_STICKY
-        if (mode != "analysis" && mode != "export" && mode != "photo") {
+        if (mode != "analysis" && mode != "export" && mode != "photo" && mode != "photo_detect") {
             stopSelf()
             return START_NOT_STICKY
         }
-        isPhoto = mode == "photo"
+        isPhoto = mode == "photo" || mode == "photo_detect"
         store = if (isPhoto) PhotoStore(this) else VideoStore(this)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "解析と書き出し", NotificationManager.IMPORTANCE_LOW)
@@ -123,6 +126,7 @@ class MediaJob : Service() {
                     val label =
                         when (mode) {
                             "photo" -> "写真を書き出し中"
+                            "photo_detect" -> "顔・全身を検出中"
                             "analysis" -> "動画を解析中"
                             else -> "動画を書き出し中"
                         }
@@ -130,6 +134,7 @@ class MediaJob : Service() {
                     var last = 0L
                     val check = { if (cancel.get()) throw CancellationException() }
                     val progress: Progress = { n, total ->
+                        check()
                         val now = SystemClock.elapsedRealtime()
                         if (now - last > 400 || n == total) {
                             last = now
@@ -144,7 +149,8 @@ class MediaJob : Service() {
                             manager.notify(ID, notification(s, true))
                         }
                     }
-                    if (isPhoto) {
+                    if (mode == "photo_detect") (store as PhotoStore).detect(check, progress)
+                    else if (isPhoto) {
                         val output = (store as PhotoStore).export(check, progress)
                         JobState("done", "「Pictures/Bokashi」に写真を保存しました。", 100, output.toString())
                     } else {
@@ -191,9 +197,10 @@ class MediaJob : Service() {
                 }
             android.os.Handler(mainLooper).post {
                 val finished =
-                    if (timedOut) JobState("interrupted", "Androidの処理時間上限に達しました。画面から再実行してください。")
+                    if (timedOut && result.phase != "done")
+                        JobState("interrupted", "Androidの処理時間上限に達しました。画面から再実行してください。")
                     else result
-                store.state(finished)
+                store.finish(finished)
                 activePhase = null
                 working = false
                 stopForeground(STOP_FOREGROUND_REMOVE)

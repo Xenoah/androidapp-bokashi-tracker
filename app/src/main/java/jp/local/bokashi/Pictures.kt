@@ -32,6 +32,38 @@ object Pictures {
             decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
         }
 
+    fun checkedDecode(
+        context: Context,
+        uri: Uri,
+        preview: Boolean,
+        expected: String?,
+        check: () -> Unit = {},
+    ): Pair<Bitmap, String> {
+        fun signature(): String {
+            val digest = java.security.MessageDigest.getInstance("SHA-256")
+            val buf = ByteArray(128 * 1024)
+            requireNotNull(context.contentResolver.openInputStream(uri)).use { input ->
+                while (true) {
+                    check()
+                    val count = input.read(buf)
+                    if (count < 0) break
+                    digest.update(buf, 0, count)
+                }
+            }
+            return digest.digest().joinToString("") { "%02x".format(it) }
+        }
+        val before = signature()
+        require(expected == null || before == expected) { "元の写真が変わりました。素材を選び直して範囲を確認してください。" }
+        val bitmap = decode(context, uri, preview)
+        return try {
+            require(signature() == before) { "写真が読み込み中に変更されました。もう一度開いてください。" }
+            bitmap to before
+        } catch (e: Throwable) {
+            bitmap.recycle()
+            throw e
+        }
+    }
+
     fun pixels(box: Box, w: Int, h: Int) =
         Rect(
             floor(box.left * w).toInt().coerceIn(0, w - 1),
@@ -44,7 +76,13 @@ object Pictures {
         val result = source.copy(Bitmap.Config.ARGB_8888, true)
         val canvas = Canvas(result)
         val samplePaint = Paint(Paint.FILTER_BITMAP_FLAG)
-        val blockPaint = Paint().apply { isFilterBitmap = false }
+        // Replace color and alpha together so transparent PNG blocks cannot reveal the source
+        // underneath.
+        val blockPaint =
+            Paint().apply {
+                isFilterBitmap = false
+                blendMode = BlendMode.SRC
+            }
         val cell =
             (min(source.width, source.height) * (0.012 + strength.coerceIn(1, 10) * 0.008))
                 .roundToInt()
