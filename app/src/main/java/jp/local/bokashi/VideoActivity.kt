@@ -406,7 +406,7 @@ class VideoActivity : StudioActivity() {
                 48,
                 6,
             )
-        add(text("隠したい対象を囲むと、このコマから追跡します。枠は移動・右下でサイズ調整できます。", 14, muted), top = 12)
+        add(text("対象を囲むと、このコマから追跡します。重なる枠はタップで切り替え、ドラッグで移動、右下の点で大きさを調整できます。", 14, muted), top = 12)
         val options = row()
         options.addView(
             checkbox("顔を検出", project.faces) {

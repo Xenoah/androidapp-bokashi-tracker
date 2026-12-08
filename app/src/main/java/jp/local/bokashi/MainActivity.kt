@@ -303,7 +303,7 @@ class MainActivity : StudioActivity() {
         else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         base("写真の編集")
         add(text("隠す場所を選ぶ", 25, ink, true), top = 14)
-        add(text("ドラッグで枠を追加。枠内で移動、右下の点で大きさを調整。", 14, muted), top = 7)
+        add(text("ドラッグで枠を追加。重なる枠はタップで切り替えます。選んだ枠は移動でき、右下の点で大きさを変えられます。", 14, muted), top = 7)
         canvas =
             MaskCanvas(this).also { view ->
                 view.contentDescription = "モザイク範囲の編集"

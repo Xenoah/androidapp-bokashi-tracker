@@ -48,6 +48,7 @@ class MaskCanvas(context: Context) : View(context) {
     private var startX = 0f
     private var startY = 0f
     private var gesture = -1
+    private var touched = emptyList<Int>()
     private var resize = false
     private var moved = false
 
@@ -95,8 +96,10 @@ class MaskCanvas(context: Context) : View(context) {
             if (active) canvas.drawCircle(r.right, r.bottom, 5 * d, paint)
         }
         for ((i, box) in boxes.withIndex()) {
-            if (draft == null || i != gesture) outline(box, i == selected)
+            if (i != selected && (draft == null || i != gesture)) outline(box, false)
         }
+        if (draft == null || selected != gesture)
+            boxes.getOrNull(selected)?.let { outline(it, true) }
         draft?.let { outline(it, true) }
     }
 
@@ -115,8 +118,19 @@ class MaskCanvas(context: Context) : View(context) {
                 resize =
                     current != null &&
                         abs(x - current.right) * viewport.width() < 22 * d &&
-                        abs(y - current.bottom) * viewport.height() < 22 * d
-                gesture = if (resize) selected else boxes.indexOfLast { it.contains(x, y) }
+                        abs(y - current.bottom) * viewport.height() < 22 * d &&
+                        x >= current.right - current.width / 3 &&
+                        y >= current.bottom - current.height / 3
+                touched =
+                    boxes.indices
+                        .filter { boxes[it].contains(x, y) }
+                        .sortedWith(
+                            compareBy<Int> { boxes[it].width * boxes[it].height }
+                                .thenByDescending { it }
+                        )
+                // Drag the active box. A tap can cycle to a face nested inside the person's mask.
+                gesture =
+                    if (resize || selected in touched) selected else touched.firstOrNull() ?: -1
                 return true
             }
             MotionEvent.ACTION_MOVE,
@@ -141,7 +155,11 @@ class MaskCanvas(context: Context) : View(context) {
                     }
                 if (event.actionMasked == MotionEvent.ACTION_UP) {
                     val next = boxes.toMutableList()
-                    var index = gesture
+                    var index =
+                        if (!moved && touched.isNotEmpty()) {
+                            val current = touched.indexOf(selected)
+                            touched[(current + 1) % touched.size]
+                        } else gesture
                     val finalBox =
                         draft
                             ?: if (!moved && existing == null)
