@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "file": "timeout.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "calibration.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "review.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 3,
+  "latest_counts": {
+    "passed": 3
+  },
+  "attempts": {
+    "jp.local.bokashi.BakedReviewTest#reviewedMosaicBlocksMatchTheFileSavedFromTheSamePlan": [
+      {
+        "file": "review.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.SdrColorTest#exactDecoderAndSavedVideoMatchAnIndependentSdrChart": [
+      {
+        "file": "calibration.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.TimeoutFlowTest#systemMediaProcessingTimeoutPreservesTheProjectAndAllowsRetry": [
+      {
+        "file": "timeout.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
