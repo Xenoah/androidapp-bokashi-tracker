@@ -335,6 +335,11 @@ class EditorFlowTest {
                         }
                     }
                 }
+                // Recent is an indexed view. A newly published fixture is also reachable through
+                // the local drive even when the media provider has not indexed it yet.
+                if (!device.wait(Until.hasObject(file), 15_000)) {
+                    device.browseFixtureFolder(ctx, isVideo)
+                }
                 // DocumentsUI can replace a row after its thumbnail or provider metadata arrives.
                 await(timeout) {
                     try {

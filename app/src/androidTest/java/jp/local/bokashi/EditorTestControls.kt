@@ -49,3 +49,48 @@ internal fun UiDevice.pressEditorLabel(inst: Instrumentation, label: String) {
     } while (SystemClock.elapsedRealtime() < end)
     throw AssertionError("操作できるボタンが見つかりません: $label")
 }
+
+/** Browse the generated fixture through the ordinary local-storage drawer in DocumentsUI. */
+internal fun UiDevice.browseFixtureFolder(ctx: android.content.Context, video: Boolean) {
+    // Leave an active search before opening the drawer.
+    val search = By.clazz(android.widget.EditText::class.java)
+    if (hasObject(search)) {
+        pressBack()
+        if (wait(Until.hasObject(search), 500)) pressBack()
+    }
+    val toolbar = By.res(java.util.regex.Pattern.compile(".*:id/toolbar"))
+    val top = requireNotNull(wait(Until.findObject(toolbar), 15_000)) { "ファイル選択のツールバーがありません" }
+    requireNotNull(top.findObject(By.clazz(android.widget.ImageButton::class.java))) {
+            "ファイル選択の場所一覧を開けません"
+        }
+        .click()
+    val names =
+        listOfNotNull(
+            android.provider.Settings.Global.getString(
+                ctx.contentResolver,
+                android.provider.Settings.Global.DEVICE_NAME,
+            ),
+            android.os.Build.MODEL,
+            "Internal storage",
+            "Internal shared storage",
+            "内部ストレージ",
+        )
+    val until = SystemClock.elapsedRealtime() + 30_000
+    var storage: UiObject2? = null
+    while (storage == null && SystemClock.elapsedRealtime() < until) {
+        for (name in names.distinct()) {
+            storage = findObject(By.text(name))
+            if (storage != null) break
+        }
+        if (storage == null) SystemClock.sleep(200)
+    }
+    requireNotNull(storage) { "ファイル選択で内部ストレージを開けません" }.click()
+    for (folder in listOf(if (video) "Movies" else "Pictures", "BokashiTests")) {
+        if (!wait(Until.hasObject(By.text(folder)), 3_000)) {
+            val listing = UiScrollable(UiSelector().scrollable(true)).setMaxSearchSwipes(12)
+            if (listing.exists()) listing.scrollTextIntoView(folder)
+        }
+        requireNotNull(wait(Until.findObject(By.text(folder)), 15_000)) { "フォルダを開けません: $folder" }
+            .click()
+    }
+}
