@@ -2,6 +2,20 @@
 
 Android 10以降で使える、写真と動画のモザイク編集アプリです。顔・全身の自動検出と、指で囲んだ対象の追跡を組み合わせられます。モデルをAPKに同梱しており、初回起動から端末のCPUで処理します。
 
+## 実際の画面
+
+Android 10で署名済みv0.6.2を操作し、アプリに同梱した生成素材で撮影しました。
+
+| 素材を選ぶ | 写真の顔・全身を確認 | 動画で追跡する範囲 |
+| --- | --- | --- |
+| <img src="docs/screenshots/home.png" alt="写真と動画の素材選択" width="210"> | <img src="docs/screenshots/photo.png" alt="生成した人物写真のモザイク編集" width="210"> | <img src="docs/screenshots/track.png" alt="動くカメラを囲んだ追跡の修正点" width="210"> |
+
+| 追跡結果を確認 | 書き出し中 | 保存した動画を再生 |
+| --- | --- | --- |
+| <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export.png" alt="通知付きの動画書き出しとキャンセル操作" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
+
+書き出し前に連続プレビューを再生し、途中のコマから修正できます。[連続プレビューの実画面](docs/screenshots/playback.png)
+
 ## 使い方
 
 1. **素材を選ぶ**　「写真・動画を選ぶ」から画像または動画を開きます。「写真サンプル」「動画サンプル」で同じ操作を試せます。
