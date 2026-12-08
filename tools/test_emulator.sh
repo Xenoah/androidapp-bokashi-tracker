@@ -65,7 +65,7 @@ for screen in home photo photo-result track review playback result; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$screen.png" "$test_dir/screenshots/$screen.png"
 done
 # Fast encoders may finish before UiAutomator sees a progress screen.
-for optional_screen in export notification export-progress review-trim review-mirror; do
+for optional_screen in overlap-edit export notification export-progress review-trim review-mirror; do
   if "${device_adb[@]}" shell test -f "/sdcard/Download/BokashiTests/$run_id/$optional_screen.png"; then
     "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$optional_screen.png" "$test_dir/screenshots/$optional_screen.png"
   fi
@@ -95,4 +95,8 @@ for evidence in large-photo.json large-export.png large-file.json large-file-exp
 done
 python3 tools/audit_large_photo.py app/src/androidTest/assets/large-chart.jpg "$test_dir/large-export.png" "$test_dir/large-photo.json" | tee "$test_dir/large-photo-audit.json"
 python3 tools/audit_large_photo.py app/src/androidTest/assets/large-chart.jpg "$test_dir/large-file-export.png" "$test_dir/large-file.json" | tee "$test_dir/large-file-audit.json"
+for evidence in long-track.json long-export.json long-export.mp4; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$evidence" "$test_dir/$evidence"
+done
+python3 tools/audit_long_movie.py app/src/androidTest/assets/long-camera.mp4 "$test_dir/long-export.mp4" "$test_dir/long-track.json" | tee "$test_dir/long-audit.json"
 bash tools/test_process_loss.sh "$test_dir/process-loss"

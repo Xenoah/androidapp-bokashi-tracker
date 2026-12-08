@@ -26,3 +26,5 @@ AARのSHA-256は `a8c9b0929d8d6367bb476320a1f36587db2b57ea18d8f7521ce509514903ca
 MP4のコンテナ書き出しにはAndroidX Media3 muxer・container 1.9.4（Apache-2.0）を使用する。コンテナへの書き込みは端末内で完結する。位置情報などの入力メタデータをコピーせず、表示用の回転と音声・映像の時刻を引き継ぐ。muxer AARのSHA-256は `ba5a69b754adad29fe1ef26aa0d200b3fe9d11c16e5910dc1988bd97048f8586`。[AndroidX Media3](https://github.com/androidx/media)
 
 追加の試験専用入力 `platform-holdout.jpg` は、屋外の駅に立つ・歩く・座る架空の4人を描いた生成画像です。検出前に、人と顔の目視基準枠を `platform-reference.json` へ記録しました。後ろ向きの人物には顔の基準枠を設定せず、顔に手を重ねた人物は遮蔽例として計数します。追跡用の `platform-bag.mp4` は同じ画像をパンし、2コマだけ手提げを隠した12コマの合成動画で、音声には合成音を使います。`tools/make_platform_fixture.py` で再生成できます。これらは試験用APKのみの素材です。
+
+1分の可変フレームレート試験用 `long-camera.mp4` は、同梱サンプルのカメラを往復させた生成映像です。960×640、720コマ、合成音60秒。フレーム間隔は約42・83・125ミリ秒です。試験用APKにのみ収録します。生成スクリプトは `tools/make_long_camera.py`、SHA-256は `75ecf9830bf17bcbd6904d82c662227088e7c9fa014e1b505bc07e614496c22e` です。
