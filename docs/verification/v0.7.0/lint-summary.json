@@ -1,0 +1,7 @@
+[
+  {
+    "severity": "Warning",
+    "check": "GradleDependency",
+    "count": 5
+  }
+]
