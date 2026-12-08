@@ -353,6 +353,33 @@ class VideoActivity : StudioActivity() {
                     6,
                 )
         }
+        if (DetectionReview.needsEarlierReview(mark)) {
+            add(button("後の検出コマを見る") {
+                val frames = requireNotNull(plan).frames
+                val next = (index + 1..frames.lastIndex).firstOrNull {
+                    !DetectionReview.needsEarlierReview(frames[it])
+                }
+                if (next != null) seek(next)
+            }, 46, 6)
+        }
+        if (index in project.confirmedEntries) {
+            add(button("登場位置の指定を取り消す") {
+                change(project.copy(confirmedEntries = project.confirmedEntries - index))
+                draw()
+            }, 46, 6)
+        } else if (index > 0 && DetectionReview.needsEarlierReview(plan?.frames?.getOrNull(index - 1))) {
+            add(button("このコマから対象が登場") {
+                AlertDialog.Builder(this)
+                    .setTitle("このコマが登場位置ですか？")
+                    .setMessage("直前の区間に新しい対象が写っていないことを確認してください。再解析では、このコマを境に顔・全身の候補数を比較します。すでに写っていた場合は、その区間に枠を追加してください。")
+                    .setNegativeButton("戻る", null)
+                    .setPositiveButton("登場位置に指定") { _, _ ->
+                        change(project.copy(confirmedEntries = project.confirmedEntries + index))
+                        draw()
+                    }
+                    .show()
+            }, 46, 6)
+        }
         if (plan != null && plan!!.ranges.isNotEmpty()) {
             val ranges = plan!!.ranges
             add(

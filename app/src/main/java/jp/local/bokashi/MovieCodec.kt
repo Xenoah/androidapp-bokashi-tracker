@@ -226,11 +226,13 @@ object MovieCodec {
         progress: Progress,
         smart: Boolean = true,
         detail: Boolean = false,
+        confirmedEntries: Set<Int> = emptySet(),
     ): Plan {
         val marks = ArrayList<FrameMark>(info.times.size)
         val tracks = ObjectTracks(ctx, smart)
         var prev: GrayFrame? = null
         val continuity = DetectionHistory()
+        val review = if (faces || people) DetectionReview(info.times.size) else null
         var failed = false
         var includeAi = true
         var hasAnchor = false
@@ -265,11 +267,13 @@ object MovieCodec {
                             }
                         for (c in candidates) if (boxes.none { it.overlap(c.box) > .8f })
                             boxes += c.box
+                        review?.observe(index, candidates, anchor != null || cut || index in confirmedEntries)
                         val missing = continuity.update(candidates, anchor != null || cut)
                         if (candidates.isEmpty() && boxes.isEmpty()) issue = "検出候補がありません"
                         else if (missing > 0) issue = "検出した対象が途切れました（${missing}件）"
                         if (cut && anchor == null) issue = "場面が変わりました"
                     } else {
+                        review?.manual(index)
                         continuity.clear()
                         if (!hasAnchor) issue = "開始範囲が未指定です"
                     }
@@ -278,6 +282,8 @@ object MovieCodec {
                     progress(index + 1, info.times.size)
                 }
             }
+        check()
+        review?.markEarlierMisses(marks)
         return Plan(marks, signature)
     }
 

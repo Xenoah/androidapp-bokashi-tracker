@@ -21,9 +21,12 @@ data class Project(
     val coverGaps: Boolean = false,
     val smart: Boolean = true,
     val detail: Boolean = false,
+    val confirmedEntries: Set<Int> = emptySet(),
 )
 
 class VideoStore(context: Context) : JobStorage(context, "video") {
+    private companion object { const val REVIEW_VERSION = 1 }
+
     private val planFile = AtomicFile(File(context.filesDir, "video-plan.bin"))
 
     fun project(): Project? {
@@ -58,6 +61,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
             o.getBoolean("cover"),
             o.optBoolean("smart", true),
             o.optBoolean("detail", false),
+            o.optJSONArray("entries")?.let { rows -> (0 until rows.length()).map(rows::getInt).toSet() }.orEmpty(),
         )
     }
 
@@ -81,6 +85,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                 .put("cover", p.coverGaps)
                 .put("smart", p.smart)
                 .put("detail", p.detail)
+                .put("entries", JSONArray(p.confirmedEntries.sorted()))
         check(prefs.edit().putString("project", json.toString()).commit()) { "編集内容を保存できませんでした。" }
     }
 
@@ -119,6 +124,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                 }
             }
             out.writeUTF(requireNotNull(plan.sourceSignature))
+            out.writeInt(REVIEW_VERSION)
             out.flush()
             planFile.finishWrite(stream)
         } catch (e: Throwable) {
@@ -158,6 +164,8 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                     return null
                 }
             if (!signature.matches(Regex("[0-9a-f]{64}"))) return null
+            val version = try { input.readInt() } catch (_: EOFException) { 0 }
+            if (version != REVIEW_VERSION && (p.faces || p.people)) return null
             Plan(frames, signature)
         }
     }

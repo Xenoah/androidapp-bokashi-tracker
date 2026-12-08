@@ -205,6 +205,7 @@ class MediaJob : Service() {
                                     progress,
                                     p.smart,
                                     p.detail,
+                                    p.confirmedEntries,
                                 )
                             check()
                             video.writePlan(p, plan)

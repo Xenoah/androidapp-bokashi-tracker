@@ -1,0 +1,23 @@
+"""Create a two-tile video call using the bundled, generated studio photo."""
+from pathlib import Path
+import subprocess
+
+repo = Path(__file__).resolve().parents[1]
+assets = repo / "app/src/androidTest/assets"
+photo = repo / "app/src/main/assets/sample/studio.jpg"
+# One person starts further from the camera and becomes larger. The right tile stays still.
+filters = (
+    "[0:v]scale=480:320,split=3[far][near][right];"
+    "[far]crop=240:320:0:0,scale=60:80,pad=240:320:90:120:color=0xc0c0c0[small];"
+    "[near]crop=240:320:0:0,scale=132:176,pad=240:320:54:72:color=0xc0c0c0[large];"
+    "[small][large]overlay=enable='gte(n,3)'[left];"
+    "[right]crop=240:320:240:0[other];[left][other]hstack,format=yuv420p[out]"
+)
+subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-nostdin","-y","-loop","1",
+                "-framerate","4","-i",str(photo),"-f","lavfi","-i",
+                "sine=frequency=455:sample_rate=48000:duration=1.5","-filter_complex_threads","1",
+                "-filter_complex",filters,"-map","[out]","-map","1:a:0","-t","1.5",
+                "-threads","1","-c:v","libx264","-crf","18","-g","6","-pix_fmt","yuv420p",
+                "-color_range","tv","-colorspace","smpte170m","-color_primaries","smpte170m",
+                "-color_trc","bt709","-c:a","aac","-movflags","+faststart",str(assets/"initial-faces.mp4")],
+               check=True)

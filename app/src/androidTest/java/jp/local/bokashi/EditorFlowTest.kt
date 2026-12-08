@@ -292,7 +292,7 @@ class EditorFlowTest {
     private fun withPickedSample(
         isVideo: Boolean,
         image: Bitmap? = null,
-        testPhotoAsset: String? = null,
+        testAsset: String? = null,
         edit: () -> Unit,
     ) {
         val type =
@@ -324,8 +324,8 @@ class EditorFlowTest {
             .use {
                 ctx.contentResolver.openOutputStream(input)!!.use { out ->
                     if (image != null) check(image.compress(Bitmap.CompressFormat.PNG, 100, out))
-                    else if (testPhotoAsset != null)
-                        inst.context.assets.open(testPhotoAsset).use { it.copyTo(out) }
+                    else if (testAsset != null)
+                        inst.context.assets.open(testAsset).use { it.copyTo(out) }
                     else ctx.assets.open("sample/$sample").use { it.copyTo(out) }
                 }
                 vals.clear()
@@ -348,7 +348,7 @@ class EditorFlowTest {
                         false
                     }
                 }
-                if (testPhotoAsset == "large-chart.jpg") noteLargePhotoStage("document selected")
+                if (testAsset == "large-chart.jpg") noteLargePhotoStage("document selected")
                 edit()
             }
     }
@@ -371,7 +371,7 @@ class EditorFlowTest {
     fun pickLargeRotatedPhotoAndApproveTheDisplayedExportSize() {
         grantNotification()
         noteLargePhotoStage("opening system file picker")
-        withPickedSample(false, testPhotoAsset = "large-chart.jpg") {
+        withPickedSample(false, testAsset = "large-chart.jpg") {
             find("隠す場所を選ぶ")
             noteLargePhotoStage("48 MP document preview opened")
             assertImportedWindowIsPrivate()
@@ -504,6 +504,44 @@ class EditorFlowTest {
             }
         } finally {
             image.recycle()
+        }
+    }
+
+    @Test
+    fun pickTwoFaceClipAndCoverTheFramesBeforeTheSecondDetection() {
+        grantNotification()
+        withPickedSample(true, testAsset = "initial-faces.mp4") {
+            val store = VideoStore(ctx)
+            find("追跡する場所を選ぶ")
+            assertImportedWindowIsPrivate()
+            click("動画を解析する")
+            await { store.state().phase in listOf("ready", "error") }
+            val plan = requireNotNull(store.plan(requireNotNull(store.project())))
+            assertEquals(listOf(0, 1, 2), plan.gaps)
+            assertFalse(find("動画を書き出す").isEnabled)
+            device.findEditorLabel("後のコマで顔の候補が増えています", contains = true)
+            click("後の検出コマを見る")
+            device.findEditorLabel("4 / 6 コマ", contains = true)
+            click("このコマから対象が登場")
+            find("このコマが登場位置ですか？")
+            click("戻る")
+            click("要確認区間へ　1件")
+            device.findEditorLabel("1 / 6 コマ", contains = true)
+            click("要確認区間の全コマを全面モザイク")
+            assertTrue(find("動画を書き出す").isEnabled)
+            click("動画を書き出す")
+            device.findEditorLabel("全面モザイク 3コマ", contains = true)
+            click("書き出す")
+            await { store.state().phase in listOf("done", "error") }
+            assertEquals("done", store.state().phase)
+            val result = android.net.Uri.parse(store.state().output)
+            try {
+                assertEquals(6, Clips.inspect(ctx, result).times.size)
+                click("保存した動画を再生")
+                find("保存した動画")
+            } finally {
+                ctx.contentResolver.delete(result, null, null)
+            }
         }
     }
 
