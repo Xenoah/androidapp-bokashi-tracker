@@ -146,3 +146,11 @@ ls /workspace/artifacts/v0.9.0/release/android16
 ```
 
 最終候補が正しく保存できたら、タグの通常クローンからAPKを再ビルドし、署名とランタイム、モデル、オフライン状態、実画面を再照合する。通常クローン用の `tools/package_release.sh` はAGPの組み込みコミットを照合する。リンクされたworktreeではAGPがGitリビジョンを記録しない場合がある。GitHub照会の最終結果は作成権限不足。プッシュ・Releases・CIには成功していない。
+
+## 21時13分UTCの引き継ぎ
+
+Android 11のタグ版 v0.8.0 の端末試験40件が、各項目の最終試行で合格した。初回は39件合格、1件はDocumentsUIの「最近」で生成した動画を見つけられなかった。端末内のAPKハッシュを再照合し、システムのファイル選択から内部ストレージのMovies/BokashiTestsを開く同じ操作で合格した。タグ版のスクリーンショット10枚を回収。1080pを46.064秒間消灯したまま処理し、保存した全72コマとAAC283パケットを検査した。別試験では書き出し5%でプロセスを終了し、前回の編集から復旧を検査している。検証ZIPは `/workspace/artifacts/v0.8.0/release/verification.json` ができてから本人用ライブラリへ保存する。
+
+Android 10のタグ版 v0.9.0 は実ファイル選択から48メガピクセルの写真を保存できた。全42件の結果と復旧試験を待つ。新設した別のAndroid 10は `emulator-5566`。v0.10.0候補と同じ署名の試験APKがインストールされ、長さ60秒・720コマの検査を開始した。ログは `/workspace/artifacts/v0.10.0/hd-preview/android10-fresh`。v0.11.0側の署名済み試験APK `/tmp/bokashi-0110-private-tests.apk` で、SDR色票、片方の顔の遮蔽、合成した縞模様が前面スクリーンショット・タスク一覧に写らないことを検査する。 `tools/test_process_loss.sh` には中断中の上書き更新試験用に `BOKASHI_TEST_UPGRADE_APK` を追加した。いずれも実測前。
+
+Android 16（API 36）は初回起動と共有ストレージのマウントまで到達した。PackageManagerの応答停止とシステムサービスの再起動により、APKのインストールを確認できず、5回の試行後に終了した。原本のダウンロード情報とシステムログは `/workspace/artifacts/v0.10.0/hd-preview/android16` と `/workspace/artifacts/v0.9.0/release/android16` に保存。追加のARM64版検証用にGoogle公式Android 11 Google APIsイメージを取得し、アーカイブのチェックサムと抽出内容を照合した。実行時は独立した `Bokashi30Arm` を起動し、端末のABI・実際にインストールされたARM64版のSHA-256・オフライン状態を照合する。物理ARM端末の実測はない。
