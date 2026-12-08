@@ -1,0 +1,128 @@
+{
+  "runs": [
+    {
+      "file": "timeout.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "format-photo-recovery.txt",
+      "declared": 16,
+      "ended": true,
+      "status_counts": {
+        "passed": 16
+      }
+    }
+  ],
+  "unique_cases": 17,
+  "latest_counts": {
+    "passed": 17
+  },
+  "attempts": {
+    "jp.local.bokashi.PictureTest#aReplacedImageCannotBeExportedUsingPreviouslySelectedBoxes": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#everyExifRotationAndReflectionIsBakedIntoTheSavedPng": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#orientationIsAppliedAndLocationIsRemoved": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#originalExifThumbnailIsAbsentFromPublishedPng": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#publishedPngContainsBakedBlocksAndPreservesOutside": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#semitransparentSourcePatternIsReplacedInsideEachSavedBlock": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.RecoveryTest#aPublishedPhotoIsRecoveredWithoutDuplicatingOrDeletingIt": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.RecoveryTest#installedAppHasNoNetworkOrBroadMediaPermissionsAndAllModelsAreBundled": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.RecoveryTest#interruptedPendingPhotoIsDiscardedAndBoxesAreRetainedForRetry": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.TimeoutFlowTest#systemMediaProcessingTimeoutPreservesTheProjectAndAllowsRetry": [
+      {
+        "file": "timeout.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#changedPicturesWithIdenticalTimesCannotPublishOldMasks": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#editedVideoPreviewsAndExportsOnlyTheTwelveMiddleFrames": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#hdHevcImportsAndExportsFullResolutionAvc": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#originalEmbeddedCoverIsAbsentFromTheSavedMovie": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#originalMovieLocationTitleAndArtistAreAbsentFromExport": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#trimmedAudioDropsHiddenPacketsOutsideTheAudibleSecond": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoFormatTest#twoAacTracksIncludeTheirFirstPacketsAndKeepThePresentationDuration": [
+      {
+        "file": "format-photo-recovery.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
