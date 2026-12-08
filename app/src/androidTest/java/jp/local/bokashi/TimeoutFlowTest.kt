@@ -34,6 +34,14 @@ class TimeoutFlowTest {
         val key = "media_processing_fgs_timeout_duration"
         val original = shell("device_config get activity_manager $key")
         require(original == "null" || original.toLongOrNull() != null)
+        // DeviceConfig can report the new value before ActivityManager has received the callback.
+        fun effectiveTimeout() =
+            shell("dumpsys activity settings")
+                .lineSequence()
+                .map { it.trim() }
+                .firstOrNull { it.startsWith("$key=") }
+                ?.substringAfter("=")
+                ?.toLongOrNull()
         fun restore() {
             if (original == "null") shell("device_config delete activity_manager $key")
             else shell("device_config put activity_manager $key $original")
@@ -65,9 +73,19 @@ class TimeoutFlowTest {
             store.save(p)
             shell("device_config put activity_manager $key 2000")
             assertEquals("2000", shell("device_config get activity_manager $key"))
+            waitUntil(30_000) { effectiveTimeout() == 2000L }
             inst.runOnMainSync { MediaJob.start(ctx, "analysis") }
+            waitUntil(30_000) { store.state().phase in setOf("analysis", "interrupted") }
             device.pressHome()
-            waitUntil(180_000) { store.state().phase == "interrupted" }
+            val until = SystemClock.elapsedRealtime() + 180_000
+            while (store.state().phase != "interrupted") {
+                if (SystemClock.elapsedRealtime() >= until) {
+                    fail(
+                        "OSの時間切れを待機: 状態=${store.state()}, 実効上限=${effectiveTimeout()}, 画面=${device.currentPackageName}"
+                    )
+                }
+                SystemClock.sleep(150)
+            }
             assertTrue(store.state().message.contains("処理時間上限"))
             assertEquals(p.id, store.project()?.id)
             assertTrue(store.state().output.isEmpty())

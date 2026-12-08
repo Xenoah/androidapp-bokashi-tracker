@@ -1,0 +1,4 @@
+12-08 19:43:02.001  1563  1578 I ActivityManager: Background started FGS: Allowed [callingPackage: jp.local.bokashi; callingUid: 10140; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=analysis cmp=jp.local.bokashi/.MediaJob }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-08 19:43:02.614  1563  1588 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.fakesystemapp/.launcher.EmptyHomeActivity (has extras)} with LAUNCH_MULTIPLE from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+12-08 19:46:13.133  1563  3531 D ActivityManager: Stop FGS timeout: ServiceRecord{6df42b0 u0 jp.local.bokashi/.MediaJob c:jp.local.bokashi}
+12-08 19:46:13.236  3562  3576 E TestRunner: java.lang.AssertionError: Androidの処理状態が遷移しませんでした
