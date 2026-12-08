@@ -1,0 +1,44 @@
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.ScreenOffTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+jp.local.bokashi.ScreenOffTest:
+INSTRUMENTATION_STATUS: test=fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.ScreenOffTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at jp.local.bokashi.ScreenOffTest.fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock(ScreenOffTest.kt:88)
+
+INSTRUMENTATION_STATUS: stream=
+Error in fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock(jp.local.bokashi.ScreenOffTest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at jp.local.bokashi.ScreenOffTest.fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock(ScreenOffTest.kt:88)
+
+INSTRUMENTATION_STATUS: test=fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 153.415
+There was 1 failure:
+1) fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock(jp.local.bokashi.ScreenOffTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at jp.local.bokashi.ScreenOffTest.fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock(ScreenOffTest.kt:88)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,8 @@
+{
+  "identical_audio_packets_by_track": [
+    142,
+    125
+  ],
+  "max_audio_pts_drift_seconds": 0.0,
+  "presentation_duration_seconds": 3.0
+}
