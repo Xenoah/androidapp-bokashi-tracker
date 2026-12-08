@@ -394,7 +394,7 @@ object MovieCodec {
         check: () -> Unit,
         frames: (((Planar, Long) -> Unit)) -> Unit,
     ) {
-        val codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+        var encoder: MediaCodec? = null
         val ex = MediaExtractor()
         try {
             ex.setDataSource(ctx, uri, null)
@@ -452,6 +452,19 @@ object MovieCodec {
                                 color.range?.let { setInteger(MediaFormat.KEY_COLOR_RANGE, it) }
                             }
                     }
+            // Some accelerated AVC encoders accept a full-range input but emit limited-range
+            // SPS flags. Use a supported software encoder for these inputs when available.
+            val fullRange = format.getInteger(MediaFormat.KEY_COLOR_RANGE, 0) == MediaFormat.COLOR_RANGE_FULL
+            val software = if (fullRange) {
+                MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.firstOrNull { candidate ->
+                    candidate.isEncoder && candidate.isSoftwareOnly && !candidate.isAlias &&
+                        candidate.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) } &&
+                        candidate.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).isFormatSupported(format)
+                }
+            } else null
+            val codec = if (software != null) MediaCodec.createByCodecName(software.name)
+                else MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+            encoder = codec
             codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             codec.start()
             val out = MediaCodec.BufferInfo()
@@ -461,10 +474,17 @@ object MovieCodec {
                 val idx = codec.dequeueOutputBuffer(out, timeout)
                 if (idx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     require(videoTrack < 0)
+                    val outputFormat = codec.outputFormat
+                    val codedRange = VideoColor.fromFormat(outputFormat)?.range
+                    require(
+                        !fullRange || codedRange == null || codedRange == MediaFormat.COLOR_RANGE_FULL
+                    ) {
+                        "この端末のエンコーダーでは元の動画の色域を保持できません。"
+                    }
                     videoTrack =
                         mux.addTrack(
                             MediaFormatUtil.createFormatFromMediaFormat(
-                                codec.outputFormat.apply {
+                                outputFormat.apply {
                                     // Software encoders on API 29 can omit the colour description
                                     // from
                                     // their output format. These are the same YUV planes we
@@ -598,7 +618,7 @@ object MovieCodec {
             }
         } finally {
             try {
-                codec.release()
+                encoder?.release()
             } finally {
                 ex.release()
             }

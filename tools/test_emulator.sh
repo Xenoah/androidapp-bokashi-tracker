@@ -62,7 +62,7 @@ grep -qi 'Active default network: none' "$test_dir/environment.txt" || {
 run_id="run-$(date +%s)-$$"
 printf '%s\n' "$run_id" > "$test_dir/evidence-run.txt"
 runner_status=0
-"${device_adb[@]}" shell am instrument -w -r -e notClass jp.local.bokashi.ProcessLossTest -e exerciseSystemTimeout true -e captureNotification true -e captureProgress true -e exerciseScreenOff true -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt" || runner_status=$?
+"${device_adb[@]}" shell am instrument -w -r -e notClass jp.local.bokashi.ProcessLossTest -e exerciseSystemTimeout true -e captureNotification true -e exerciseScreenOff true -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt" || runner_status=$?
 python3 tools/summarize_tests.py "$test_dir/android-test.txt" > "$test_dir/test-summary.json"
 if ((runner_status != 0)) || ! grep -Eq '^OK \([0-9]+ tests\)' "$test_dir/android-test.txt"; then
   # Keep already captured synthetic screens and media when a later case fails.

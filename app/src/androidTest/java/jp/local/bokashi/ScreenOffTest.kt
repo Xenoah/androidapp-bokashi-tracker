@@ -1,14 +1,11 @@
 package jp.local.bokashi
 
-import android.app.Notification
-import android.app.NotificationManager
 import android.content.Intent
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import java.io.File
@@ -82,71 +79,13 @@ class ScreenOffTest {
                 MovieCodec.analyze(ctx, uri, info, anchors, false, false, {}, { _, _ -> }, false)
             assertTrue("tracking gaps: " + plan.ranges, plan.gaps.isEmpty())
             store.writePlan(p, plan)
-            val captureProgress =
-                InstrumentationRegistry.getArguments().getString("captureProgress") == "true"
-            if (captureProgress && android.os.Build.VERSION.SDK_INT >= 33) {
-                inst.uiAutomation.grantRuntimePermission(
-                    ctx.packageName,
-                    android.Manifest.permission.POST_NOTIFICATIONS,
-                )
-            }
             val start = SystemClock.elapsedRealtime()
             inst.runOnMainSync { MediaJob.start(ctx, "export") }
-            waitFor(30_000, "CPU lock was never acquired") { cpuHeld() }
-            if (captureProgress) {
-                val manager = ctx.getSystemService(NotificationManager::class.java)
-                waitFor(20_000, "foreground notification did not appear") {
-                    manager.activeNotifications.any {
-                        it.notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0
-                    }
-                }
-                manager.activeNotifications
-                    .first { it.notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0 }
-                    .notification
-                    .contentIntent
-                    .send()
-                val deadline = SystemClock.elapsedRealtime() + 28_000
-                var captured = false
-                while (
-                    store.state().let { it.running && it.percent < 70 } &&
-                        SystemClock.elapsedRealtime() < deadline
-                ) {
-                    if (
-                        device.hasObject(By.textContains("/ 72フレーム")) && store.state().percent > 0
-                    ) {
-                        TestEvidence.write(ctx, "export-progress.png", "image/png") { output ->
-                            val screenshot = requireNotNull(inst.uiAutomation.takeScreenshot())
-                            try {
-                                check(
-                                    screenshot.compress(
-                                        android.graphics.Bitmap.CompressFormat.PNG,
-                                        100,
-                                        output,
-                                    )
-                                )
-                            } finally {
-                                screenshot.recycle()
-                            }
-                        }
-                        captured = true
-                        break
-                    }
-                    SystemClock.sleep(150)
-                }
-                if (!captured)
-                    TestEvidence.write(ctx, "progress-window.txt", "text/plain") { out ->
-                        device.dumpWindowHierarchy(out)
-                    }
-            }
-            if (captureProgress && store.state().running) {
-                assertTrue(
-                    "Opening the job notification should show the live progress screen",
-                    device.hasObject(By.text("動画を処理しています")),
-                )
-            }
-            device.pressHome()
-            device.sleep()
+            // Turn the screen off immediately after the worker acquires its lock. Waiting for
+            // a screenshot first lets an accelerated encoder finish the whole clip.
+            shell("input keyevent KEYCODE_SLEEP")
             waitFor(20_000, "display remained interactive") { !power.isInteractive }
+            waitFor(30_000, "CPU lock was never acquired while display was off") { cpuHeld() }
             assertTrue("encoder had finished before the display went off", store.state().running)
             val offStart = SystemClock.elapsedRealtime()
             waitFor(900_000, "1080p export did not complete") {

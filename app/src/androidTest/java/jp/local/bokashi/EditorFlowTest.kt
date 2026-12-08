@@ -8,6 +8,7 @@ import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.SystemClock
 import android.provider.MediaStore
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.*
 import org.json.JSONArray
@@ -127,6 +128,25 @@ class EditorFlowTest {
         }
     }
 
+    private fun showPhotoCanvas() {
+        // A vertical UiAutomator gesture across the image adds or moves a mask. Scroll the
+        // surrounding editor itself to return from its detection summary to the image.
+        fun container(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+            if (node == null || node.isScrollable) return node
+            for (i in 0 until node.childCount) {
+                container(node.getChild(i))?.let { return it }
+            }
+            return null
+        }
+        val content = container(inst.uiAutomation.rootInActiveWindow)
+        for (page in 1..12) {
+            if (device.hasObject(By.text("隠す場所を選ぶ"))) return
+            if (content?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) != true) break
+            SystemClock.sleep(180)
+        }
+        find("隠す場所を選ぶ")
+    }
+
     @Test
     fun samplePhotoDetectEditAndSave() {
         grantNotification()
@@ -143,13 +163,13 @@ class EditorFlowTest {
         launch()
         click("前回の写真編集を開く")
         device.findEditorLabel("顔 2件・全身 2件", contains = true)
-        find("隠す場所を選ぶ")
+        showPhotoCanvas()
         val view = requireNotNull(device.findObject(By.desc("モザイク範囲の編集")))
         val r = view.visibleBounds
         // Add a manual region to the background between the two people.
         device.swipe(r.centerX() - 12, r.centerY() - 12, r.centerX() + 18, r.centerY() + 18, 12)
         find("モザイク 5か所")
-        find("隠す場所を選ぶ")
+        showPhotoCanvas()
         screenshot("photo")
         val previousOutput = PhotoStore(ctx).state().output
         click("加工した写真を保存")
@@ -314,34 +334,10 @@ class EditorFlowTest {
                 launch()
                 click("写真・動画を選ぶ")
                 val file = By.text(display)
-                if (InstrumentationRegistry.getArguments().getString("preferFolder") == "true") {
-                    device.browseFixtureFolder(ctx, isVideo)
-                } else if (!device.wait(Until.hasObject(file), 12_000)) {
-                    // The provider can replace both its search field and its rows while indexing.
-                    val search = By.res(java.util.regex.Pattern.compile(".*:id/option_menu_search"))
-                    val field = By.clazz(android.widget.EditText::class.java)
-                    await(timeout) {
-                        try {
-                            if (device.hasObject(file)) true
-                            else {
-                                val entry = device.findObject(field)
-                                if (entry != null) {
-                                    if (entry.text != token) entry.text = token
-                                    device.pressEnter()
-                                    true
-                                } else {
-                                    device.findObject(search)?.click()
-                                    false
-                                }
-                            }
-                        } catch (_: StaleObjectException) {
-                            false
-                        }
-                    }
-                }
-                // Recent is an indexed view. A newly published fixture is also reachable through
-                // the local drive even when the media provider has not indexed it yet.
-                if (!device.wait(Until.hasObject(file), 15_000)) {
+                // A just-published MediaStore row may not have entered DocumentsUI's Recent
+                // or Search index. The folder path is available as soon as the file is published.
+                if (InstrumentationRegistry.getArguments().getString("preferFolder") == "true" ||
+                    !device.wait(Until.hasObject(file), 3_000)) {
                     device.browseFixtureFolder(ctx, isVideo)
                 }
                 // DocumentsUI can replace a row after its thumbnail or provider metadata arrives.
