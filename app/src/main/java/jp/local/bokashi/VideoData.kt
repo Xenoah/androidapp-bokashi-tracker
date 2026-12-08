@@ -194,6 +194,7 @@ internal class ClipFrameReader(
 }
 
 class Planar(val w: Int, val h: Int) {
+    internal var matrix = SdrMatrix.BT601_LIMITED
     val y = ByteArray(w * h)
     val u = ByteArray((w / 2) * (h / 2))
     val v = ByteArray(u.size)
@@ -294,15 +295,12 @@ class Planar(val w: Int, val h: Int) {
         for (row in 0 until bh) for (col in 0 until bw) {
             val at = rawIndex((col + .5f) / bw, (row + .5f) / bh, info.rotation)
             val chroma = (at / w / 2) * (w / 2) + (at % w / 2)
-            val l = max(0, (y[at].toInt() and 255) - 16) * 298
-            val cb = (u[chroma].toInt() and 255) - 128
-            val cr = (v[chroma].toInt() and 255) - 128
-            fun clip(value: Int) = ((value + 128) shr 8).coerceIn(0, 255)
             colors[row * bw + col] =
-                (255 shl 24) or
-                    (clip(l + 409 * cr) shl 16) or
-                    (clip(l - 100 * cb - 208 * cr) shl 8) or
-                    clip(l + 516 * cb)
+                matrix.argb(
+                    y[at].toInt() and 255,
+                    u[chroma].toInt() and 255,
+                    v[chroma].toInt() and 255,
+                )
         }
         return Bitmap.createBitmap(colors, bw, bh, Bitmap.Config.ARGB_8888)
     }

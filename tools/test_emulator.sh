@@ -100,3 +100,9 @@ for evidence in long-track.json long-export.json long-export.mp4; do
 done
 python3 tools/audit_long_movie.py app/src/androidTest/assets/long-camera.mp4 "$test_dir/long-export.mp4" "$test_dir/long-track.json" | tee "$test_dir/long-audit.json"
 bash tools/test_process_loss.sh "$test_dir/process-loss"
+mkdir -p "$test_dir/colors"
+for chart in 601-full 601-limited 709-full 709-limited; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/chart-$chart-export.mp4" "$test_dir/colors/chart-$chart-export.mp4"
+done
+"${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/sdr-charts.json" "$test_dir/colors/sdr-charts.json"
+python3 tools/audit_sdr.py "$test_dir/colors" | tee "$test_dir/sdr-audit.json"

@@ -75,7 +75,10 @@ object MovieCodec {
             codec.configure(format, null, null, 0)
             codec.start()
             val out = MediaCodec.BufferInfo()
-            val frame = Planar(info.width, info.height)
+            val frame =
+                Planar(info.width, info.height).apply {
+                    matrix = SdrMatrix.forDecoder(format, format)
+                }
             var count = 0
             var fed = false
             var last = SystemClock.elapsedRealtime()
@@ -110,6 +113,9 @@ object MovieCodec {
                     }
                 }
                 val idx = codec.dequeueOutputBuffer(out, WAIT_US)
+                if (idx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    frame.matrix = SdrMatrix.forDecoder(codec.outputFormat, format)
+                }
                 if (idx >= 0) {
                     try {
                         val presented =
