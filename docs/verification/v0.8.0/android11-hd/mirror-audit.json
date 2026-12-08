@@ -1,0 +1,20 @@
+{
+  "frames_checked": 3,
+  "display_width": 96,
+  "display_height": 160,
+  "mask_green_mae_by_frame": [
+    38.41159420289855,
+    38.41159420289855,
+    38.41159420289855
+  ],
+  "outside_green_mae_by_frame": [
+    2.122603719599428,
+    2.122603719599428,
+    2.122603719599428
+  ],
+  "identical_audio_packets_by_track": [
+    13
+  ],
+  "max_audio_pts_drift_seconds": 0.0,
+  "presentation_duration_seconds": 0.25
+}

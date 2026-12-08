@@ -1,0 +1,5 @@
+Android/sdk_slim_x86_64/emu64x:15/AE3A.240806.019/12368160:userdebug/test-keys
+x86_64
+4096
+Active default network: none
+c2655499b24f7f191981145565064c300d2496267a219949cd8d710491045285  /workspace/artifacts/v0.8.0/continuous-review/bokashi-0.8.0.apk

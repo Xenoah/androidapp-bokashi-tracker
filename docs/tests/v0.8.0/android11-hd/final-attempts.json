@@ -1,0 +1,81 @@
+{
+  "runs": [
+    {
+      "file": "review.txt",
+      "declared": 5,
+      "ended": true,
+      "status_counts": {
+        "failed": 1,
+        "passed": 4
+      }
+    },
+    {
+      "file": "editor-flows.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "passed": 2
+      }
+    },
+    {
+      "file": "failed-case-rerun.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 7,
+  "latest_counts": {
+    "passed": 7
+  },
+  "attempts": {
+    "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave": [
+      {
+        "file": "editor-flows.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#sampleVideoContinuesBehindHomeAndProducesPlayableExport": [
+      {
+        "file": "editor-flows.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#displayedContinuousReviewUsesTheVisibleFrameOfATrimmedMovie": [
+      {
+        "file": "review.txt",
+        "status": "failed"
+      },
+      {
+        "file": "failed-case-rerun.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail": [
+      {
+        "file": "review.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#changedOrientationInvalidatesReviewedMasksAndUnsupportedTransformsAreExplained": [
+      {
+        "file": "review.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#continuousReviewShowsTheMirroredChartWithItsMaskAtDisplayCoordinates": [
+      {
+        "file": "review.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#previewAndBakedMovieCoverTheSelectedDisplayRegionInAllEightOrientations": [
+      {
+        "file": "review.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
