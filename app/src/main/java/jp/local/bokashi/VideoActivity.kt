@@ -371,9 +371,9 @@ class VideoActivity : StudioActivity() {
                 button("保存した動画を再生") {
                     runCatching {
                             startActivity(
-                                Intent(Intent.ACTION_VIEW)
+                                Intent(this, ResultActivity::class.java)
                                     .setDataAndType(Uri.parse(s.output), "video/mp4")
-                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    .putExtra("sample", project.sample)
                             )
                         }
                         .onFailure { fail(it) }
@@ -515,7 +515,7 @@ class VideoActivity : StudioActivity() {
     }
 
     private fun start(mode: String) {
-        if (loading) return
+        // A seek refreshes the preview only. Export reads the already confirmed plan from storage.
         if (MediaJob.active) {
             fail(IllegalStateException("ほかの素材を処理しています。完了後に実行してください。"))
             return

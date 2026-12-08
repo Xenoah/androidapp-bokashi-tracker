@@ -24,18 +24,28 @@ class EditorFlowTest {
     private fun await(limit: Long = timeout * 3, predicate: () -> Boolean) {
         val end = SystemClock.elapsedRealtime() + limit
         while (!predicate()) {
-            if (SystemClock.elapsedRealtime() > end) throw AssertionError("画面またはジョブの待機時間を超えました")
+            if (SystemClock.elapsedRealtime() > end)
+                throw AssertionError(
+                    "画面またはジョブの待機時間を超えました（画面 " +
+                        device.currentPackageName +
+                        "、動画 " +
+                        VideoStore(ctx).state().phase +
+                        "、写真 " +
+                        PhotoStore(ctx).state().phase +
+                        "）"
+                )
             SystemClock.sleep(250)
         }
     }
 
     private fun launch() {
-        ctx.startActivity(
+        inst.startActivitySync(
             Intent(ctx, MainActivity::class.java)
                 .setAction(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_LAUNCHER)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         )
+        inst.waitForIdleSync()
         assertTrue(device.wait(Until.hasObject(By.text("写真・動画を選ぶ")), timeout))
     }
 
@@ -62,7 +72,22 @@ class EditorFlowTest {
     }
 
     private fun click(label: String) {
-        find(label).click()
+        find(label)
+        // A seek or a progress update can relayout a scrolled button after its bounds are read.
+        // Activate the visible control by its accessibility action, as a switch user would.
+        await(30_000) {
+            val root = inst.uiAutomation.rootInActiveWindow
+            val node =
+                root?.findAccessibilityNodeInfosByText(label)?.firstOrNull {
+                    it.text?.toString() == label &&
+                        it.isVisibleToUser &&
+                        it.isClickable &&
+                        it.isEnabled
+                }
+            node?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) ==
+                true
+        }
+        inst.waitForIdleSync()
     }
 
     /** Test APK only. The callers below use bundled, originally generated media. */
@@ -168,8 +193,12 @@ class EditorFlowTest {
         device.swipe(r.centerX() - 12, r.centerY() - 12, r.centerX() + 18, r.centerY() + 18, 12)
         assertTrue(device.wait(Until.hasObject(By.text("モザイク 5か所")), timeout))
         screenshot("photo")
+        val previousOutput = PhotoStore(ctx).state().output
         click("加工した写真を保存")
-        await { PhotoStore(ctx).state().phase == "done" }
+        await {
+            val state = PhotoStore(ctx).state()
+            state.phase == "done" && state.output.isNotEmpty() && state.output != previousOutput
+        }
         val state = PhotoStore(ctx).state()
         val output = android.net.Uri.parse(state.output)
         try {
@@ -177,7 +206,9 @@ class EditorFlowTest {
                 ctx.contentResolver.openInputStream(output)!!.use { BitmapFactory.decodeStream(it) }
             assertEquals(900, saved.width)
             assertEquals(600, saved.height)
-            find("保存した結果を開く")
+            click("保存した結果を開く")
+            find("保存した写真")
+            find("保存先　Pictures/Bokashi")
         } finally {
             ctx.contentResolver.delete(output, null, null)
         }
@@ -218,7 +249,11 @@ class EditorFlowTest {
         click("このコマを修正する")
         find("追跡結果を確認")
         click("動画を書き出す")
+        find("この内容で保存しますか？")
         click("書き出す")
+        await(30_000) {
+            VideoStore(ctx).state().phase in listOf("queued", "export", "done", "error")
+        }
         val end = SystemClock.elapsedRealtime() + 20_000
         while (
             SystemClock.elapsedRealtime() < end &&
@@ -238,6 +273,13 @@ class EditorFlowTest {
             writeEvidence("camera-export.mp4", "video/mp4") { output ->
                 requireNotNull(ctx.contentResolver.openInputStream(uri)).use { it.copyTo(output) }
             }
+            launch()
+            click("前回の動画編集を開く")
+            click("保存した動画を再生")
+            find("保存した動画")
+            await { device.hasObject(By.text("一時停止")) || device.hasObject(By.text("最初から再生")) }
+            await { device.hasObject(By.text("最初から再生")) }
+            screenshot("result")
         } finally {
             ctx.contentResolver.delete(uri, null, null)
         }
@@ -342,6 +384,7 @@ class EditorFlowTest {
             await { store.state().phase == "cancelled" }
             assertEquals(setOf(0, 1), store.project()?.anchors?.keys)
             click("動画を解析する")
+            await { store.state().phase in listOf("queued", "analysis", "ready", "error") }
             device.pressHome()
             await { store.state().phase in listOf("ready", "error", "interrupted") }
             assertEquals("ready", store.state().phase)

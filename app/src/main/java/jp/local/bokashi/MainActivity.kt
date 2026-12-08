@@ -379,9 +379,9 @@ class MainActivity : StudioActivity() {
                 button("保存した結果を開く") {
                     runCatching {
                             startActivity(
-                                Intent(Intent.ACTION_VIEW)
+                                Intent(this, ResultActivity::class.java)
                                     .setDataAndType(saved, "image/png")
-                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    .putExtra("sample", sample)
                             )
                         }
                         .onFailure { report(it) }
