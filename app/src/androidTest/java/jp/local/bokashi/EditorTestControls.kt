@@ -64,6 +64,7 @@ internal fun UiDevice.browseFixtureFolder(ctx: android.content.Context, video: B
             "ファイル選択の場所一覧を開けません"
         }
         .click()
+    val drawer = wait(Until.findObject(By.res(java.util.regex.Pattern.compile(".*:id/roots_list"))), 5_000)
     val names =
         listOfNotNull(
             android.provider.Settings.Global.getString(
@@ -79,7 +80,7 @@ internal fun UiDevice.browseFixtureFolder(ctx: android.content.Context, video: B
     var storage: UiObject2? = null
     while (storage == null && SystemClock.elapsedRealtime() < until) {
         for (name in names.distinct()) {
-            storage = findObject(By.text(name))
+            storage = if (drawer != null) drawer.findObject(By.text(name)) else findObject(By.text(name))
             if (storage != null) break
         }
         if (storage == null) SystemClock.sleep(200)
