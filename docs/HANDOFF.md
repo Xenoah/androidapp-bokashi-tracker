@@ -39,3 +39,10 @@ Android 11のエミュレータ起動設定は `/workspace/toolchain/avd/Bokashi
 - v0.5.0候補にはViTTrackと模様照合、要確認区間、修正点、コマ送り／連続プレビュー、通知付き写真・動画書き出しを実装した。v0.2.0→v0.5.0の署名済み上書きと起動をAndroid 11で確認した。試験専用APKを同じ鍵でローカル署名し、配布するAPK自体でUI試験を実行中。鍵や試験用の署名済みAPKは配布しない。
 - 動作中の試験は API 30 `/workspace/artifacts/v0.5.0/ui-signed-android11.txt`、API 35 `movie-android15.txt`。専用エミュレータの生成素材だけを証跡として `Download/BokashiTests/v05-release` に保存する。`adb -s emulator-5554 pull /sdcard/Download/BokashiTests/v05-release /workspace/artifacts/v0.5.0/` の後、`python3 tools/audit_movie.py /workspace/artifacts/v0.5.0/v05-release/camera-export.mp4` で全コマ・音声を検査する。
 - 未完は動画UI・複数物体・中断復旧試験の完走と、結果／スクショのREADMEへの収録、端末出力の独立検証、最終タグの確定、GitHubへの配布。GitHub作成が拒否された状態に変化は伝えられていない。
+
+## 16:54 UTCの節目
+
+- v0.2.0の署名済み写真版（153844669バイト）と実画面・試験ZIPを利用者の保存済みファイルに登録した。GitHub Releaseは未作成。
+- v0.6.0のアプリ実装は `57cda94`。署名済みARM64とユニバーサルを `/workspace/artifacts/v0.6.0/` に作成した。Android 15で動画形式・写真・中断復旧・実際のFGSタイムアウト計11件が合格した。詳細は `docs/tests/platform-android15.txt`。動画版のタグ・リリースは未確定。
+- API 29（emulator-5562、フルAOSP）は署名済みv0.6.0を新規インストールしてGUI試験中、API 30（emulator-5554）は修正後のv0.5.0を上書きしてGUI試験中、API 35（emulator-5560、ATD）はv0.6.0エンジン試験中。ログは版別の成果物フォルダにある。ソフトウェアエミュレーションのため試験は数十分単位。
+- 今回の入力名は `v06-api29` と `v05-fixed`。完走後に各機器の `/sdcard/Download/BokashiTests/<入力名>/` をadb pullし、カメラMP4を `tools/audit_movie.py` で検査する。署名済みの試験専用APKと鍵は配布物に含めない。

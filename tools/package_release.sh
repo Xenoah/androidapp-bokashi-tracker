@@ -23,6 +23,7 @@ for variant in arm64 universal; do
   apk="bokashi-$version$suffix.apk"
   cp "$built" "$stage/$apk"
   "$tools/zipalign" -c -P 16 4 "$stage/$apk"
+  python3 tools/verify_payload.py "$stage/$apk" "$variant" > "$stage/$apk.payload.json"
   "$tools/apksigner" verify --verbose --print-certs "$stage/$apk" > "$stage/signature-full"
   grep -E 'Verified using v|certificate SHA-256 digest' "$stage/signature-full" > "$stage/$apk.signature.txt"
   digest="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$stage/$apk.signature.txt")"
