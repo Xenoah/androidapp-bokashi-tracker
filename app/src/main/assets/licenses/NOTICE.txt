@@ -1,0 +1,16 @@
+ぼかし手帖の端末内処理に含まれるソフトウェアとモデル
+
+OpenCV Android 4.13.0
+https://opencv.org/license/
+Apache License 2.0 の全文は opencv.txt に収録しています。
+
+AndroidX Media3 muxer / container / common 1.9.4
+https://github.com/androidx/media
+Apache License 2.0 の全文は opencv.txt に収録しています。
+
+OpenCV Zoo の YuNet、NanoDet-Plus、ViTTrack
+https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models
+各モデルの原ライセンスは face_detection_yunet.txt、
+object_detection_nanodet.txt、object_tracking_vittrack.txt に収録しています。
+
+モデルの取得元、固定リビジョン、SHA-256、評価条件はソースの docs/MODELS.md に記載しています。

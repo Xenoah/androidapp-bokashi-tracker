@@ -19,6 +19,7 @@ import kotlin.math.*
 
 typealias Progress = (Int, Int) -> Unit
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 object MovieCodec {
     private const val WAIT_US = 10_000L
     private const val STALL_MS = 90_000L
@@ -461,7 +462,9 @@ object MovieCodec {
                                 format.getString(MediaFormat.KEY_MIME) ==
                                     MediaFormat.MIMETYPE_AUDIO_AAC
                         ) {
-                            val samples = Clips.number(format, MediaFormat.KEY_ENCODER_DELAY, 0)
+                            // Android 10 reports this format key before its public constant was
+                            // added in API 30.
+                            val samples = Clips.number(format, "encoder-delay", 0)
                             samples.toLong() * 1_000_000L /
                                 format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                         } else 0L

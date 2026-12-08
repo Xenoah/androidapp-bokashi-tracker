@@ -130,15 +130,13 @@ class ReviewActivity : StudioActivity() {
                     image.setImageBitmap(bitmap)
                     val mark = plan.frames[index]
                     val timeMs = (mark.pts - clip.times.first()) / 1000
+                    val time =
+                        "%d:%02d.%03d".format(timeMs / 60000, timeMs / 1000 % 60, timeMs % 1000)
+                    val position =
+                        getString(R.string.frame_position, time, index + 1, clip.times.size)
                     caption.text =
-                        "%d:%02d.%03d　%d / %d コマ"
-                            .format(
-                                timeMs / 60000,
-                                timeMs / 1000 % 60,
-                                timeMs % 1000,
-                                index + 1,
-                                clip.times.size,
-                            ) + if (mark.issue.isEmpty()) "" else "\n要確認　${mark.issue}"
+                        if (mark.issue.isEmpty()) position
+                        else getString(R.string.frame_issue, position, mark.issue)
                     if (index == clip.times.lastIndex) playing = false
                     updateButton()
                     if (playing && visible) {

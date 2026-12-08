@@ -335,7 +335,7 @@ class MainActivity : StudioActivity() {
         add(detection, top = 8)
         add(option("小さい顔・人物も探す（時間がかかります）", detail) { detail = it })
         val controls = row()
-        val label = text("モザイクの強さ  $strength", 15, ink, true)
+        val label = text(getString(R.string.strength_value, strength), 15, ink, true)
         controls.addView(label, LinearLayout.LayoutParams(0, -2, 1f))
         remove =
             button("枠を削除") {
@@ -365,7 +365,7 @@ class MainActivity : StudioActivity() {
 
                         override fun onProgressChanged(s: SeekBar, p: Int, user: Boolean) {
                             strength = p
-                            label.text = "モザイクの強さ  $p"
+                            label.text = getString(R.string.strength_value, p)
                             canvas?.strength = p
                         }
                     }

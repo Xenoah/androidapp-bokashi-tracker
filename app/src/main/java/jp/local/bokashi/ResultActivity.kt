@@ -70,7 +70,7 @@ class ResultActivity : StudioActivity() {
                     decoded
                         .onSuccess {
                             photo.setImageBitmap(it)
-                            status.text = "保存先　Pictures/Bokashi"
+                            status.setText(R.string.saved_photo_folder)
                         }
                         .onFailure { status.text = "写真を開けませんでした。保存先を確認してください。" }
                 }
@@ -163,7 +163,7 @@ class ResultActivity : StudioActivity() {
     private fun updateTime() {
         if (!ready) return
         fun time(ms: Int) = "%d:%02d".format(ms / 60_000, ms / 1_000 % 60)
-        status.text = "${time(position)} / ${time(duration)}"
+        status.text = getString(R.string.player_time, time(position), time(duration))
         play?.text =
             when {
                 ended -> "最初から再生"

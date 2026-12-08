@@ -1,0 +1,7 @@
+<resources>
+    <string name="strength_value">モザイクの強さ　%1$d</string>
+    <string name="saved_photo_folder">保存先　Pictures/Bokashi</string>
+    <string name="player_time">%1$s / %2$s</string>
+    <string name="frame_position">%1$s　%2$d / %3$d コマ</string>
+    <string name="frame_issue">%1$s\n要確認　%2$s</string>
+</resources>

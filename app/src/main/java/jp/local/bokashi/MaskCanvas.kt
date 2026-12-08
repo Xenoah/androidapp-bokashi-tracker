@@ -9,6 +9,7 @@ import kotlin.math.*
 class MaskCanvas(context: Context) : View(context) {
     private val d = resources.displayMetrics.density
     private val viewport = RectF()
+    private val outlineRect = RectF()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     var source: Bitmap? = null
         set(value) {
@@ -76,13 +77,13 @@ class MaskCanvas(context: Context) : View(context) {
         canvas.drawBitmap(if (showOriginal) b else rendered ?: b, null, viewport, paint)
         if (!editable) return
         fun outline(box: Box, active: Boolean) {
-            val r =
-                RectF(
-                    viewport.left + box.left * viewport.width(),
-                    viewport.top + box.top * viewport.height(),
-                    viewport.left + box.right * viewport.width(),
-                    viewport.top + box.bottom * viewport.height(),
-                )
+            val r = outlineRect
+            r.set(
+                viewport.left + box.left * viewport.width(),
+                viewport.top + box.top * viewport.height(),
+                viewport.left + box.right * viewport.width(),
+                viewport.top + box.bottom * viewport.height(),
+            )
             paint.style = Paint.Style.STROKE
             paint.color = Color.rgb(27, 40, 39)
             paint.strokeWidth = 4 * d

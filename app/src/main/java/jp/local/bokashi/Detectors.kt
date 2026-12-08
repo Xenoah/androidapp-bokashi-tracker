@@ -13,14 +13,14 @@ import org.opencv.objdetect.FaceDetectorYN
 data class Candidate(val box: Box, val kind: String, val confidence: Float)
 
 /** One warmed detector per process. Native networks must be used serially. */
-class Detectors private constructor(private val context: Context) {
+class Detectors private constructor(private val assets: android.content.res.AssetManager) {
     companion object {
         @Volatile private var shared: Detectors? = null
 
         fun get(context: Context) =
             shared
                 ?: synchronized(this) {
-                    shared ?: Detectors(context.applicationContext).also { shared = it }
+                    shared ?: Detectors(context.applicationContext.assets).also { shared = it }
                 }
     }
 
@@ -31,7 +31,7 @@ class Detectors private constructor(private val context: Context) {
 
     private fun bytes(name: String) =
         MatOfByte().apply {
-            val data = context.assets.open("models/$name").use { it.readBytes() }
+            val data = assets.open("models/$name").use { it.readBytes() }
             alloc(data.size)
             put(0, 0, data)
         }

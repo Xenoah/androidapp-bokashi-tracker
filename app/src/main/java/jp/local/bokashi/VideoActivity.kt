@@ -248,7 +248,14 @@ class VideoActivity : StudioActivity() {
                         override fun onStartTrackingTouch(s: SeekBar) {}
 
                         override fun onProgressChanged(s: SeekBar, p: Int, user: Boolean) {
-                            if (user) sub.text = "${time(p)}　${p+1} / ${info.times.size} コマ"
+                            if (user)
+                                sub.text =
+                                    getString(
+                                        R.string.frame_position,
+                                        time(p),
+                                        p + 1,
+                                        info.times.size,
+                                    )
                         }
 
                         override fun onStopTrackingTouch(s: SeekBar) {
@@ -426,7 +433,7 @@ class VideoActivity : StudioActivity() {
         )
         statusView = text(if (s.message.isNotBlank()) s.message else notice, 14, muted)
         if (statusView!!.text.isNotEmpty()) add(statusView!!, top = 8)
-        val level = text("モザイクの強さ　${project.strength}", 15, ink, true)
+        val level = text(getString(R.string.strength_value, project.strength), 15, ink, true)
         add(level, top = 14)
         add(
             SeekBar(this).apply {
@@ -441,7 +448,7 @@ class VideoActivity : StudioActivity() {
                         override fun onProgressChanged(s: SeekBar, p: Int, user: Boolean) {
                             if (user) {
                                 canvas?.strength = p
-                                level.text = "モザイクの強さ　$p"
+                                level.text = getString(R.string.strength_value, p)
                             }
                         }
 
