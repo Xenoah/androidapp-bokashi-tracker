@@ -28,3 +28,17 @@ MP4のコンテナ書き出しにはAndroidX Media3 muxer・container 1.9.4（Ap
 追加の試験専用入力 `platform-holdout.jpg` は、屋外の駅に立つ・歩く・座る架空の4人を描いた生成画像です。検出前に、人と顔の目視基準枠を `platform-reference.json` へ記録しました。後ろ向きの人物には顔の基準枠を設定せず、顔に手を重ねた人物は遮蔽例として計数します。追跡用の `platform-bag.mp4` は同じ画像をパンし、2コマだけ手提げを隠した12コマの合成動画で、音声には合成音を使います。`tools/make_platform_fixture.py` で再生成できます。これらは試験用APKのみの素材です。
 
 1分の可変フレームレート試験用 `long-camera.mp4` は、同梱サンプルのカメラを往復させた生成映像です。960×640、720コマ、合成音60秒。フレーム間隔は約42・83・125ミリ秒です。試験用APKにのみ収録します。生成スクリプトは `tools/make_long_camera.py`、SHA-256は `75ecf9830bf17bcbd6904d82c662227088e7c9fa014e1b505bc07e614496c22e` です。
+
+## 色と遮蔽の試験素材
+
+8色の色票はRGB値から生成しました。BT.601・BT.709のそれぞれについてフルレンジとリミテッドレンジでエンコードし、FFmpegで復号した8点の値を基準にしています。鏡像版は同じBT.709フルレンジ映像のトラックに水平反転を設定します。生成手順は [make_color_charts.py](../tools/make_color_charts.py) にあります。Androidの復号出力と元映像の色標準・レンジを参照して、厳密なコマ指定のプレビューをRGBに変換します。[Android MediaFormat](https://developer.android.com/reference/android/media/MediaFormat#KEY_COLOR_STANDARD)・[libyuvのYUV変換係数](https://chromium.googlesource.com/libyuv/libyuv/+/refs/heads/main/source/row_common.cc)
+
+顔の遮蔽試験では、同梱の架空の2人の写真から6コマを生成し、中央の2コマだけ左側の顔を覆いました。音は合成した正弦波です。[生成手順](../tools/make_face_dropout.py)
+
+| 試験APKの素材 | SHA-256 |
+| --- | --- |
+| `chart-601-full.mp4` | `e9bba59b15961b56785ae162f5941ecbe72e6a1d468d335c2499547a3537bd7b` |
+| `chart-601-limited.mp4` | `b1086f2e94f3b352bf794da4529d5dfd9c6744450ebc8536ca4063f7eda944a5` |
+| `chart-709-full.mp4` | `5bcdd4d43fe0d7aacd61391c9af31678ddf729ce3b61f4d27fa0b29bb7ae1009` |
+| `chart-709-limited.mp4` | `67e14a28b98adff6c55d444d1da034c95f9f22322e690bbd94927894095af369` |
+| `face-dropout.mp4` | `bdc86873e5c2ad32f2ee1bff96fc3ce6ec9d7fcc033a05def6345e7fb299ac66` |
