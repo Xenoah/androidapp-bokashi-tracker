@@ -28,3 +28,7 @@ v0.10.0の配布APKはAndroid 11の端末試験44件が最終試行で合格し�
 Android 11のオフライン試験でも、v0.12.0候補の8件が合格しました。同じ端末上で修正前と修正後を比較し、2枠のモザイクの表示と保存後の平均誤差は15.268から1.536／255になりました。映像36コマと音声142パケットの時刻も一致しました。 一方、v0.12.0タグのGitHub ActionsはAndroid 11が49件中47件、Android 15が50件中47件の合格でした。Android 11の高速化エミュレータでは、フルレンジSDRの保存後に色票の最大チャンネル誤差が16／255でした。Android 15では、書き出しが先に終わって消灯中の処理を確認できない試行がありました。両方の環境で写真編集のUI操作にも失敗がありました。 [Android 11の試験](../tests/v0.12.0/android11/summary.json)・[FFmpegによる画素照合](../verification/v0.12.0/android11/baked-audit.json)・[タグのGitHub Actions](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48177632745)
 
 v0.12.0の署名済み汎用APKをAndroid 15 AOSP ATDでも検査しました。オフラインの3件が合格し、OSから実際に通知されたバックグラウンド処理上限の後、編集内容を保持して再実行できました。色票4本と、連続プレビューから保存した36コマ・AAC142パケットをFFmpegで検査しました。 [Android 15の試験](../tests/v0.12.0/signed-android15/summary.json)・[画素の照合](../verification/v0.12.0/signed-android15/baked-audit.json)
+
+v0.11.0の旧署名済みAPKはAndroid 10の端末試験48件が最終試行で合格しました。再試行は0件です。実際の処理中にプロセスを終了し、保存済みの編集計画から再度1080p全72コマを保存しました。[端末試験とFFmpeg検査](../tests/v0.11.0/tagged-android10/test-summary.json)・[配布物の照合](../tests/v0.11.0/tagged-android10/distribution.json)
+
+この48件は当時のテスト項目です。後から加えた冒頭の小さい顔の回帰試験については、上記の配布保留を適用しています。

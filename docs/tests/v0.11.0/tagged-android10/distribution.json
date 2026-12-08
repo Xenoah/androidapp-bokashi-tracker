@@ -1,0 +1,15 @@
+{
+  "tag": "v0.11.0",
+  "public_commit": "0f45505f1255cc9637037859033bf0a578be5556",
+  "artifact_sha256": {
+    "bokashi-0.11.0-arm64.apk": "303b77e11ae695ecf4081a4ef50f7ed01bdf317e87a14bfdd037c0a446fcf6a1",
+    "bokashi-0.11.0.apk": "b4c154835dcacfcb3c4fb5d0479529d77ed17f2bc73c9c9ab316bcf80c92e116"
+  },
+  "verified_archive_sha256": "6d556164a7081a525fe97c7f15901a99e59aee0b8a6744560aaf3a0f583a67db",
+  "cases": 48,
+  "latest_counts": {
+    "passed": 48
+  },
+  "additional_attempts": 0,
+  "screenshots": 13
+}
