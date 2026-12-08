@@ -343,6 +343,7 @@ class EditorFlowTest {
                         false
                     }
                 }
+                if (testPhotoAsset == "large-chart.jpg") noteLargePhotoStage("document selected")
                 edit()
             }
     }
@@ -356,6 +357,10 @@ class EditorFlowTest {
             device.click(rect.centerX(), rect.centerY())
             assertTrue(device.wait(Until.hasObject(By.text("モザイク 1か所")), timeout))
         }
+
+    private fun noteLargePhotoStage(stage: String) {
+        inst.sendStatus(2, android.os.Bundle().apply { putString("largePhotoStage", stage) })
+    }
 
     @Test
     fun pickLargeRotatedPhotoAndApproveTheDisplayedExportSize() {
