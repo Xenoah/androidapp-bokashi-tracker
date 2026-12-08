@@ -10,6 +10,8 @@
 | [v0.8.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.8.0) | 鏡像・編集済み動画の連続確認 | 署名済み動画対応版 |
 | [v0.9.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.9.0) | 48メガピクセル写真の保存 | 署名済み動画対応版 |
 | [v0.10.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.10.0) | 重なる顔枠と全身枠の個別編集 | 署名済み動画対応版 |
+| [v0.11.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.11.0) | SDR色行列・フルレンジ・片方の顔の遮蔽を検証 | 署名済み動画対応版 |
+| [v0.12.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.12.0) | 連続プレビューと保存モザイクの画素を一致させる処理 | 署名済み動画対応版 |
 
 配布用APKの署名証明書、ファイルのSHA-256、公開タグとビルド元の対応を記録しました。初期の半透明PNGでは元の模様が透ける場合があります。旧動画版にはプレビューと編集位置が一致しない入力があります。[署名とチェックサム](verified-apks.json)
 

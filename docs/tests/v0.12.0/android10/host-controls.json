@@ -1,0 +1,36 @@
+{
+  "saved": {
+    "audit_passed": true,
+    "display_frame": 35,
+    "frames": 36,
+    "masked_pixels": 11520,
+    "masked_review_vs_file_green_mae": 0,
+    "clear_review_vs_file_green_mae": 0,
+    "original_vs_masked_green_mae": 35.028,
+    "maximum_video_pts_drift_s": 0.0,
+    "audio": {
+      "identical_audio_packets_by_track": [
+        142
+      ],
+      "max_audio_pts_drift_seconds": 0.0,
+      "presentation_duration_seconds": 3.0
+    }
+  },
+  "original": {
+    "audit_passed": false,
+    "display_frame": 35,
+    "frames": 36,
+    "masked_pixels": 11520,
+    "masked_review_vs_file_green_mae": 35.028,
+    "clear_review_vs_file_green_mae": 0.433,
+    "original_vs_masked_green_mae": 35.028,
+    "maximum_video_pts_drift_s": 0.0,
+    "audio": {
+      "identical_audio_packets_by_track": [
+        142
+      ],
+      "max_audio_pts_drift_seconds": 0.0,
+      "presentation_duration_seconds": 3.0
+    }
+  }
+}

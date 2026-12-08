@@ -12,7 +12,7 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 
 ## 実際の画面
 
-Android 10で署名済みv0.11.0の最終候補を操作し、アプリに同梱した生成素材で撮影しました。
+Android 10で署名済みv0.12.0の最終候補を操作し、アプリに同梱した生成素材で撮影しました。
 
 | 素材を選ぶ | 写真の顔・全身を確認 | 動画で追跡する範囲 |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Android 10で署名済みv0.11.0の最終候補を操作し、アプリに同梱
 | --- | --- | --- |
 | <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export.png" alt="動画を書き出している実画面とキャンセルボタン" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
 
-ホーム画面に戻った後も、通知から動画の解析状況を確認できます。[Androidの通知を開いた実画面](docs/screenshots/notification.png)
+ホーム画面に戻った後も、通知から動画の解析状況を確認できます。[v0.11.0で通知を開いた実画面](https://github.com/Xenoah/androidapp-bokashi-tracker/blob/v0.11.0/docs/screenshots/notification.png)
 
 顔と全身の枠が重なる位置でタップを繰り返すと、移動する枠を選べます。[顔だけを動かした実画面](docs/screenshots/overlap-edit.png)
 
@@ -52,6 +52,8 @@ Android 15以降では、アプリを画面に表示していない間のメデ�
 - 顔はYuNet、全身はNanoDet、任意枠にはViTTrackと模様照合を使います。「手動枠の追跡にAIを使う」を外すと軽量な模様照合に切り替わります。[モデル・素材の出典、ライセンス、SHA-256](docs/MODELS.md)
 
 ## 保存ファイルの検証
+
+v0.12.0の連続プレビューは、書き出しと同じ画素・モザイク計算で各コマを作ってから画面サイズに縮小します。オフラインのAndroid 10で、2つの枠を重ねた動画を編集画面から最後まで連続表示しました。その画面の画像と、同じ編集計画で保存したMP4の最終コマをFFmpegで照合しました。枠内70,089画素の緑成分の平均誤差は修正前15.268から修正後1.536／255に下がり、元映像と保存ファイルとの枠内の差は11.599でした。修正前後は同じAndroid 10イメージの別のエミュレータで確認しました。初回はAndroidのシステムUIが応答停止し、ダイアログの「待機」を選んだ後の再試行で編集画面を操作できました。映像36コマと音声142パケットも照合しました。[連続プレビューの実画面](docs/screenshots/review-baked.png)・[FFmpegによる照合](docs/verification/v0.12.0/android10/baked-audit.json)・[修正前の照合](docs/verification/v0.12.0/android10/before-baked-audit.json)
 
 v0.11.0では、オフラインのAndroid 10で8色の色票を使い、BT.601・BT.709のフルレンジとリミテッドレンジをそれぞれ調べました。元映像と保存後の厳密なコマ表示をFFmpegと比べ、RGB各成分の最大誤差は修正前32から修正後3に減りました（255段階）。鏡像の連続プレビューでは32から1でした。保存後のファイルでは、AVCに色情報がなくMP4のコンテナだけに指定される場合も検査しました。別のFFmpeg検査で4本すべての色の行列・レンジ、モザイクの画素、全12コマの時刻を照合しました。[色票の照合](docs/verification/v0.11.0/android10/after-charts.json)・[MP4の検査](docs/verification/v0.11.0/android10/sdr-audit.json)
 

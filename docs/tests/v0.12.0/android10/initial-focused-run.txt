@@ -1,0 +1,14 @@
+/workspace/artifacts/v0.12.0/container-fixed/bokashi-0.12.0.apk: 1 file pushed, 0 skipped. 8.6 MB/s (157598630 bytes in 17.556s)
+/tmp/bokashi-0120-tests.apk: 1 file pushed, 0 skipped. 33.5 MB/s (7359358 bytes in 0.210s)
+adb: error: failed to stat remote object '/sdcard/Download/BokashiTests/v0120-baked-1796768020/.': No such file or directory
+Traceback (most recent call last):
+  File "/workspace/bokashi-baked/tools/audit_baked_review.py", line 13, in <module>
+    evidence=json.loads((folder/'baked-review.json').read_text())
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/artifacts/v0.12.0/container-fixed/android10/baked/baked-review.json'

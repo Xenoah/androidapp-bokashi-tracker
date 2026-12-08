@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/bokashi-baked/tools/audit_baked_review.py", line 51, in <module>
+    assert statistics.mean(inside)<4 and statistics.mean(outside)<4 and statistics.mean(changed)>6,report
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'display_frame': 35, 'frames': 36, 'masked_pixels': 70089, 'masked_review_vs_file_green_mae': 15.268, 'clear_review_vs_file_green_mae': 3.625, 'original_vs_masked_green_mae': 11.599, 'maximum_video_pts_drift_s': 0.0, 'audio': {'identical_audio_packets_by_track': [142], 'max_audio_pts_drift_seconds': 0.0, 'presentation_duration_seconds': 3.0}}
