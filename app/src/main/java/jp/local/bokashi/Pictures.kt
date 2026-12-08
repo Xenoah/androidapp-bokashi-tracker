@@ -71,6 +71,9 @@ object Pictures {
         }
     }
 
+    fun peopleSample(context: Context): Bitmap =
+        context.assets.open("sample/studio.jpg").use { requireNotNull(BitmapFactory.decodeStream(it)) }
+
     /** Original procedural artwork. The sample is generated on the device. */
     fun sample(): Bitmap {
         val b=Bitmap.createBitmap(960,640,Bitmap.Config.ARGB_8888)

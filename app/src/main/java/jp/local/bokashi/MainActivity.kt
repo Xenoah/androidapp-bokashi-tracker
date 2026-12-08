@@ -16,13 +16,8 @@ import android.widget.*
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
-class MainActivity : Activity() {
-    private val paper = Color.rgb(247,244,237)
-    private val ink = Color.rgb(36,49,47)
-    private val muted = Color.rgb(82,96,90)
-    private val rust = Color.rgb(162,65,34)
+class MainActivity : StudioActivity() {
     private val work = Executors.newSingleThreadExecutor()
-    private lateinit var column: LinearLayout
     private var canvas: MaskCanvas? = null
     private var subtitle: TextView? = null
     private var save: Button? = null
@@ -65,45 +60,15 @@ class MainActivity : Activity() {
         out.putBoolean("faces",wantFaces);out.putBoolean("people",wantPeople)
         out.putInt("strength",strength);out.putString("output",lastOutput?.toString())
     }
-    private fun dp(x:Int)=(resources.displayMetrics.density*x).roundToInt()
-    private fun backdrop(color:Int,radius:Int)=GradientDrawable().apply { setColor(color);cornerRadius=dp(radius).toFloat() }
-    private fun text(value:String,size:Int,color:Int=ink,bold:Boolean=false)=TextView(this).apply {
-        text=value;textSize=size.toFloat();setTextColor(color)
-        if(bold) typeface=Typeface.create("sans-serif-medium",Typeface.NORMAL)
-        includeFontPadding=false
-    }
-    private fun button(label:String,primary:Boolean=false,action:()->Unit)=Button(this).apply {
-        text=label;textSize=15f;isAllCaps=false;minHeight=dp(48);minimumHeight=dp(48)
-        setTextColor(if(primary) Color.WHITE else ink)
-        background=backdrop(if(primary) rust else Color.rgb(228,231,220),14)
-        setOnClickListener { action() }
-    }
-    private fun row()=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL }
-    private fun add(view:View,height:Int=-2,top:Int=0) {
-        column.addView(view,LinearLayout.LayoutParams(-1,if(height<0) height else dp(height)).apply { topMargin=dp(top) })
-    }
     private fun base(title:String) {
         canvas?.dispose();canvas=null;save=null;remove=null;subtitle=null
-        val scroll=ScrollView(this).apply { setBackgroundColor(paper);isFillViewport=true }
-        scroll.setOnApplyWindowInsetsListener { v,insets ->
-            @Suppress("DEPRECATION")
-            if(android.os.Build.VERSION.SDK_INT>=35) v.setPadding(insets.systemWindowInsetLeft,insets.systemWindowInsetTop,
-                insets.systemWindowInsetRight,insets.systemWindowInsetBottom)
-            insets
-        }
-        column=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(14),dp(20),dp(28)) }
-        scroll.addView(column);setContentView(scroll)
-        val bar=row()
-        bar.addView(ImageView(this).apply { setImageResource(jp.local.bokashi.R.drawable.ic_app) },dp(29),dp(29))
-        bar.addView(text("ぼかし手帖",19,ink,true).apply { setPadding(dp(10),0,0,0) },LinearLayout.LayoutParams(0,-2,1f))
-        bar.addView(text(title,13,muted))
-        add(bar,42)
+        page(title)
     }
     private fun home() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         base("素材選択")
-        add(text("写真にモザイクを",30,ink,true),top=26)
-        add(text("隠したい場所を指で囲んで、新しい画像に保存。",15,muted),top=8)
+        add(text("写真と動画にモザイクを",30,ink,true),top=26)
+        add(text("顔・全身を検出したり、隠したいものを指で囲んだりできます。",15,muted),top=8)
         val artwork=ImageView(this).apply {
             setImageBitmap(Pictures.sample());scaleType=ImageView.ScaleType.CENTER_CROP
             background=backdrop(ink,18);clipToOutline=true
@@ -111,17 +76,29 @@ class MainActivity : Activity() {
             setOnClickListener { if(!busy) openSample() }
         }
         add(artwork,208,22)
-        add(button("写真を選ぶ",true) { pick() },52,22)
-        add(button("サンプルで試す") { openSample() },50,10)
+        add(button("写真・動画を選ぶ",true) { pick() },52,22)
+        val examples=row()
+        examples.addView(button("写真サンプル") { openSample() },LinearLayout.LayoutParams(0,dp(48),1f))
+        examples.addView(button("動画サンプル") { openVideo(null,true) },LinearLayout.LayoutParams(0,dp(48),1f).apply { leftMargin=dp(8) })
+        add(examples,top=10)
+        if(VideoStore(this).project()!=null) add(button("前回の動画編集を開く") { openVideo(null,false) },48,10)
         subtitle=text(status.ifEmpty { "素材と編集内容は端末内で処理します。" },14,muted)
         add(subtitle!!,top=20)
     }
     private fun pick() {
         if(busy) return
         val i=Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE);type="image/*";putExtra(Intent.EXTRA_LOCAL_ONLY,true)
+            addCategory(Intent.CATEGORY_OPENABLE);type="*/*";putExtra(Intent.EXTRA_MIME_TYPES,arrayOf("image/*","video/*"));putExtra(Intent.EXTRA_LOCAL_ONLY,true)
         }
         startActivityForResult(i,10)
+    }
+    private fun openVideo(input:Uri?,demo:Boolean) {
+        if(busy) return
+        startActivity(Intent(this,VideoActivity::class.java).apply { data=input;putExtra("demo",demo) })
+    }
+    override fun onResume() {
+        super.onResume()
+        if(photo==null && !busy) home()
     }
     private fun openSample() {
         if(busy) return
@@ -133,13 +110,14 @@ class MainActivity : Activity() {
         if(requestCode!=10 || resultCode!=RESULT_OK) return
         val next=data?.data ?: return
         runCatching { contentResolver.takePersistableUriPermission(next,Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        if(contentResolver.getType(next)?.startsWith("video/")==true) { openVideo(next,false);return }
         uri=next;sample=false;boxes=emptyList();kinds=emptyList();selection=-1;lastOutput=null;status="";load()
     }
     private fun load() {
         busy=true;subtitle?.text="写真を読み込んでいます…"
         val input=uri
         work.execute {
-            val result=runCatching { if(input==null) Pictures.sample() else Pictures.decode(this,input,true) }
+            val result=runCatching { if(input==null) Pictures.peopleSample(this) else Pictures.decode(this,input,true) }
             runOnUiThread {
                 if(isDestroyed) return@runOnUiThread
                 busy=false
@@ -244,7 +222,7 @@ class MainActivity : Activity() {
         busy=true;status="書き出し中…";updateActions()
         work.execute {
             val result=runCatching {
-                val src=if(input==null) Pictures.sample() else Pictures.decode(this,input,false)
+                val src=if(input==null) Pictures.peopleSample(this) else Pictures.decode(this,input,false)
                 try {
                     val out=Pictures.render(src,areas,level)
                     try { Pictures.saveImage(this,out) } finally { out.recycle() }

@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application android:label="ぼかし手帖" android:theme="@style/AppTheme"
         android:icon="@drawable/ic_app" android:allowBackup="false" android:usesCleartextTraffic="false">
+        <service android:name=".VideoJob" android:exported="false" android:foregroundServiceType="dataSync|mediaProcessing"/>
+        <activity android:name=".VideoActivity" android:exported="false"/>
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

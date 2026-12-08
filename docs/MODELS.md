@@ -12,3 +12,5 @@
 YuNetは顔の小ささ、横顔、遮蔽に影響される。顔の上側にも余白を取る。NanoDet-Plus m-1.5xの416入力でCOCOのpersonクラスを検出し、四辺に余白を足す。上流の報告ではWIDER FaceのEasy/Medium/Hard APが0.834/0.824/0.708、COCO personのAP50が67.5。このアプリでの実測とは試験条件が異なる。[YuNet](https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet)・[NanoDet](https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_nanodet)
 
 端末試験用のastronaut.pngはNASAが撮影したパブリックドメイン画像。テストAPKだけに同梱する。[出典と利用条件](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut)
+
+人物サンプル `sample/studio.jpg` はこのアプリの評価用に生成した架空の人物2人の画像。2人の顔と全身を別々に検出できるかテストする。1枚の結果を一般画像での精度に換算しない。カメラの静止画と動画サンプルは図形から描いたオリジナル素材。

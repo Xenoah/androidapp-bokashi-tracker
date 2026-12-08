@@ -38,4 +38,33 @@ class PictureTest {
             }
         } finally { ctx.contentResolver.delete(uri,null,null) }
     }
+    @Test fun orientationIsAppliedAndLocationIsRemoved() {
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val jpeg=java.io.File(ctx.cacheDir,"orientation-fixture.jpg")
+        val bitmap=Bitmap.createBitmap(96,64,Bitmap.Config.ARGB_8888)
+        val canvas=android.graphics.Canvas(bitmap)
+        canvas.drawColor(Color.BLUE)
+        canvas.drawRect(0f,0f,48f,64f,android.graphics.Paint().apply { color=Color.RED })
+        jpeg.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG,100,it) }
+        android.media.ExifInterface(jpeg.absolutePath).apply {
+            setAttribute(android.media.ExifInterface.TAG_ORIENTATION,"6")
+            setAttribute(android.media.ExifInterface.TAG_GPS_LATITUDE,"35/1,0/1,0/1")
+            setAttribute(android.media.ExifInterface.TAG_GPS_LATITUDE_REF,"N")
+            setAttribute(android.media.ExifInterface.TAG_GPS_LONGITUDE,"135/1,0/1,0/1")
+            setAttribute(android.media.ExifInterface.TAG_GPS_LONGITUDE_REF,"E")
+            saveAttributes()
+        }
+        val src=Pictures.decode(ctx,android.net.Uri.fromFile(jpeg),false)
+        assertEquals(64,src.width);assertEquals(96,src.height)
+        assertTrue(Color.red(src.getPixel(32,12))>240)
+        assertTrue(Color.blue(src.getPixel(32,82))>240)
+        val out=Pictures.saveImage(ctx,Pictures.render(src,listOf(Box(.25f,.25f,.65f,.65f)),6))
+        try {
+            ctx.contentResolver.openInputStream(out)!!.use { stream ->
+                val exif=android.media.ExifInterface(stream)
+                assertNull(exif.getAttribute(android.media.ExifInterface.TAG_GPS_LATITUDE))
+                assertNull(exif.getAttribute(android.media.ExifInterface.TAG_GPS_LONGITUDE))
+            }
+        } finally { ctx.contentResolver.delete(out,null,null);jpeg.delete() }
+    }
 }
