@@ -1,0 +1,7 @@
+63cbd1e40bc58526991c25244ecec79358e7b0636498198be9880abad8a9e3d2  /workspace/artifacts/v0.12.0/release/bokashi-0.12.0.apk
+Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys
+x86_64
+4096
+API 29
+ro.boot.qemu= ro.kernel.qemu=1
+Active default network: none

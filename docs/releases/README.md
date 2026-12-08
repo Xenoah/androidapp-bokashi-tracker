@@ -35,3 +35,7 @@ v0.11.0の旧署名済みAPKはAndroid 10の端末試験48件が最終試行で�
 この48件は当時のテスト項目です。後から加えた冒頭の小さい顔の回帰試験については、上記の配布保留を適用しています。
 
 v0.12.1と同一コミットのGitHub Actionsでは、Android 11の49件・Android 15の50件と、別工程のFFmpeg検査・プロセス終了後の復旧が合格しました。この版に冒頭の顔の修正は含まれません。[CI実行結果](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48186876613)・[件数と4色票の結果](../tests/v0.12.1/ci/result.json)
+
+v0.12.0の旧署名済みAPKはAndroid 10の端末試験49件が最終試行で合格しました。再試行は0件です。実際の処理中にプロセスを終了し、保存済みの編集計画から再度1080p全72コマを保存しました。[端末試験とFFmpeg検査](../tests/v0.12.0/tagged-android10/test-summary.json)・[配布物の照合](../tests/v0.12.0/tagged-android10/distribution.json)
+
+後から追加した2人目の冒頭の顔については、v0.12.0タグの署名済み汎用APKでも実際の未加工部分を確認しました。配布保留を継続します。[追加した試験の保存画素](../tests/initial-face-baseline/v0.12.0-android10.json)

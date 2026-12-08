@@ -1,0 +1,46 @@
+{
+  "chart-601-full.mp4": {
+    "frames": 3,
+    "matrix": "smpte170m",
+    "range": "pc",
+    "maximum_outside_chart_channel_error": 1,
+    "masked_green_mae_by_frame": [
+      23.254,
+      23.302,
+      23.326
+    ]
+  },
+  "chart-601-limited.mp4": {
+    "frames": 3,
+    "matrix": "smpte170m",
+    "range": "tv",
+    "maximum_outside_chart_channel_error": 2,
+    "masked_green_mae_by_frame": [
+      23.162,
+      23.162,
+      23.162
+    ]
+  },
+  "chart-709-full.mp4": {
+    "frames": 3,
+    "matrix": "bt709",
+    "range": "pc",
+    "maximum_outside_chart_channel_error": 1,
+    "masked_green_mae_by_frame": [
+      23.841,
+      23.913,
+      23.906
+    ]
+  },
+  "chart-709-limited.mp4": {
+    "frames": 3,
+    "matrix": "bt709",
+    "range": "tv",
+    "maximum_outside_chart_channel_error": 2,
+    "masked_green_mae_by_frame": [
+      23.957,
+      23.957,
+      23.957
+    ]
+  }
+}
