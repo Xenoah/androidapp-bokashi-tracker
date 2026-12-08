@@ -1,0 +1,31 @@
+    primaryCpuAbi=x86_64
+    versionName=0.9.0
+    firstInstallTime=2026-12-08 17:10:53
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.OverlappingRegionsTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+jp.local.bokashi.OverlappingRegionsTest:
+INSTRUMENTATION_STATUS: test=selectMoveAndRemoveOnlyTheFaceInsideAFullBody
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.OverlappingRegionsTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: The inner face must be reachable inside the body expected:<0> but was:<1>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at jp.local.bokashi.OverlappingRegionsTest.selectMoveAndRemoveOnlyTheFaceInsideAFullBody(OverlappingRegionsTest.kt:68)
+
+INSTRUMENTATION_STATUS: stream=
+Error in selectMoveAndRemoveOnlyTheFaceInsideAFullBody(jp.local.bokashi.OverlappingRegionsTest):
+java.lang.AssertionError: The inner face must be reachable inside the body expected:<0> but was:<1>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at jp.local.bokashi.OverlappingRegionsTest.selectMoveAndRemoveOnlyTheFaceInsideAFullBody(OverlappingRegionsTest.kt:68)
+
+INSTRUMENTATION_STATUS: test=selectMoveAndRemoveOnlyTheFaceInsideAFullBody
+INSTRUMENTATION_STATUS_CODE: -2
