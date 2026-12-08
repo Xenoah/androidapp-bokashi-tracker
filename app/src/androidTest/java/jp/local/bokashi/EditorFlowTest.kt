@@ -50,6 +50,9 @@ class EditorFlowTest {
     }
 
     private fun launch() {
+        // Finish recovering a fixture left behind by an interrupted prior test run.
+        // Its saved edit stays accessible from the launcher.
+        if (!MediaJob.active) PhotoStore(ctx).recover()
         inst.startActivitySync(
             Intent(ctx, MainActivity::class.java)
                 .setAction(Intent.ACTION_MAIN)
