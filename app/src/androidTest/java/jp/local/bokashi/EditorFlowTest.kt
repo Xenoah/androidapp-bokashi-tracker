@@ -64,46 +64,9 @@ class EditorFlowTest {
         assertTrue(device.wait(Until.hasObject(By.text("写真・動画を選ぶ")), timeout))
     }
 
-    private fun find(label: String): UiObject2 {
-        val selector = By.text(label)
-        device.wait(Until.findObject(selector), 4_000)?.let {
-            return it
-        }
-        val end = SystemClock.elapsedRealtime() + timeout
-        do {
-            try {
-                val scroll = UiScrollable(UiSelector().scrollable(true)).setMaxSearchSwipes(8)
-                if (scroll.exists()) scroll.scrollTextIntoView(label)
-            } catch (_: UiObjectNotFoundException) {
-                // Navigation or a job-state transition can replace the scroll view.
-            } catch (_: StaleObjectException) {
-                // Inspect the new accessibility tree on the next pass.
-            }
-            device.wait(Until.findObject(selector), 2_000)?.let {
-                return it
-            }
-        } while (SystemClock.elapsedRealtime() < end)
-        throw AssertionError("画面に見つかりません: $label")
-    }
+    private fun find(label: String) = device.findEditorLabel(label)
 
-    private fun click(label: String) {
-        find(label)
-        // A seek or a progress update can relayout a scrolled button after its bounds are read.
-        // Activate the visible control by its accessibility action, as a switch user would.
-        await(30_000) {
-            val root = inst.uiAutomation.rootInActiveWindow
-            val node =
-                root?.findAccessibilityNodeInfosByText(label)?.firstOrNull {
-                    it.text?.toString() == label &&
-                        it.isVisibleToUser &&
-                        it.isClickable &&
-                        it.isEnabled
-                }
-            node?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) ==
-                true
-        }
-        inst.waitForIdleSync()
-    }
+    private fun click(label: String) = device.pressEditorLabel(inst, label)
 
     private fun screenshot(name: String) {
         TestEvidence.write(ctx, "$name.png", "image/png") { output ->

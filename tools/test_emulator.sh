@@ -49,7 +49,7 @@ grep -qi 'Active default network: none' "$test_dir/environment.txt" || {
 }
 # The instrumentation publishes only synthetic fixtures in this emulator's Downloads.
 run_id="run-$(date +%s)-$$"
-"${device_adb[@]}" shell am instrument -w -r -e exerciseSystemTimeout true -e captureNotification true -e exerciseScreenOff true -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt"
+"${device_adb[@]}" shell am instrument -w -r -e notClass jp.local.bokashi.ProcessLossTest -e exerciseSystemTimeout true -e captureNotification true -e exerciseScreenOff true -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt"
 python3 tools/summarize_tests.py "$test_dir/android-test.txt" > "$test_dir/test-summary.json"
 grep -Eq '^OK \([0-9]+ tests\)' "$test_dir/android-test.txt"
 for screen in home photo track review playback result; do
@@ -81,3 +81,4 @@ for evidence in platform-evaluation.json platform-tracking.json platform-bag-exp
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$evidence" "$test_dir/$evidence"
 done
 python3 tools/audit_movie.py --bag app/src/androidTest/assets/platform-bag.mp4 "$test_dir/platform-bag-export.mp4" "$test_dir/platform-tracking.json" | tee "$test_dir/platform-bag-audit.json"
+bash tools/test_process_loss.sh "$test_dir/process-loss"
