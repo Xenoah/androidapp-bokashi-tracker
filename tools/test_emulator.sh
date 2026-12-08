@@ -65,7 +65,7 @@ for screen in home photo track review playback result; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$screen.png" "$test_dir/screenshots/$screen.png"
 done
 # Fast encoders may finish before UiAutomator sees a progress screen.
-for optional_screen in export notification export-progress review-trim; do
+for optional_screen in export notification export-progress review-trim review-mirror; do
   if "${device_adb[@]}" shell test -f "/sdcard/Download/BokashiTests/$run_id/$optional_screen.png"; then
     "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$optional_screen.png" "$test_dir/screenshots/$optional_screen.png"
   fi

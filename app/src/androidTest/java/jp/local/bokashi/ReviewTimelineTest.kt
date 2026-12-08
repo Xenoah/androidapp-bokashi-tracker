@@ -18,6 +18,22 @@ import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
+internal fun displayedReviewBitmap(activity: Activity): Bitmap {
+    val inst = InstrumentationRegistry.getInstrumentation()
+    var displayed: Bitmap? = null
+    inst.runOnMainSync {
+        val views = ArrayList<View>()
+        activity.window.decorView.findViewsWithText(
+            views,
+            "追跡結果の連続プレビュー",
+            View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION,
+        )
+        val image = views.filterIsInstance<ImageView>().single()
+        displayed = (image.drawable as BitmapDrawable).bitmap.copy(Bitmap.Config.ARGB_8888, false)
+    }
+    return requireNotNull(displayed)
+}
+
 class ReviewTimelineTest {
     @Test
     fun displayedContinuousReviewUsesTheVisibleFrameOfATrimmedMovie() {
@@ -52,19 +68,7 @@ class ReviewTimelineTest {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 )
             assertTrue(device.wait(Until.hasObject(By.textContains("12 / 12 コマ")), 120_000))
-            var displayed: Bitmap? = null
-            inst.runOnMainSync {
-                val views = ArrayList<View>()
-                activity.window.decorView.findViewsWithText(
-                    views,
-                    "追跡結果の連続プレビュー",
-                    View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION,
-                )
-                val image = views.filterIsInstance<ImageView>().single()
-                displayed =
-                    (image.drawable as BitmapDrawable).bitmap.copy(Bitmap.Config.ARGB_8888, false)
-            }
-            val actual = requireNotNull(displayed)
+            val actual = displayedReviewBitmap(activity)
             try {
                 val original = Clips.inspect(ctx, Uri.fromFile(raw))
                 fun errorAgainst(physicalFrame: Int): Double {
