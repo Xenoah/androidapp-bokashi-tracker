@@ -111,3 +111,4 @@ for file in face-dropout.json face-dropout-export.mp4; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/face-dropout/$file"
 done
 python3 tools/audit_face_dropout.py "$test_dir/face-dropout" | tee "$test_dir/face-dropout-audit.json"
+"${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/private-preview.json" "$test_dir/private-preview.json"
