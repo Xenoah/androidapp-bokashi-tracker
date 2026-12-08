@@ -1,0 +1,17 @@
+{
+  "visible_frames": 72,
+  "dimensions": [
+    1920,
+    1080
+  ],
+  "min_mask_luma_mae": 41.203,
+  "max_outside_luma_mae": 0.287,
+  "min_mask_grid_edge_fraction": 0.7962,
+  "audio": {
+    "identical_audio_packets_by_track": [
+      283
+    ],
+    "max_audio_pts_drift_seconds": 0.0,
+    "presentation_duration_seconds": 6.0
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "runs": [
+    {
+      "file": "entrance.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "picker.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "sample.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "photo.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 4,
+  "latest_counts": {
+    "passed": 4
+  },
+  "attempts": {
+    "jp.local.bokashi.EditorFlowTest#pickTwoFaceClipAndCoverTheFramesBeforeTheSecondDetection": [
+      {
+        "file": "picker.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave": [
+      {
+        "file": "photo.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#sampleVideoContinuesBehindHomeAndProducesPlayableExport": [
+      {
+        "file": "sample.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.FaceEntranceTest#confirmAnActualEntranceAndUndoItFromTheEditor": [
+      {
+        "file": "entrance.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

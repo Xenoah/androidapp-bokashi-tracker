@@ -1,0 +1,94 @@
+{
+  "runs": [
+    {
+      "file": "initial.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "sdr.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "loss.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "timeout.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "screen.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "baked.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 6,
+  "latest_counts": {
+    "passed": 6
+  },
+  "attempts": {
+    "jp.local.bokashi.BakedReviewTest#reviewedMosaicBlocksMatchTheFileSavedFromTheSamePlan": [
+      {
+        "file": "baked.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.FaceDropoutTest#aSecondVisibleFaceDoesNotClearTheReviewForAnOccludedFace": [
+      {
+        "file": "loss.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.InitialFacesTest#aFaceFirstRecognizedLateRequiresReviewOfEarlierFrames": [
+      {
+        "file": "initial.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ScreenOffTest#fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock": [
+      {
+        "file": "screen.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.SdrColorTest#exactDecoderAndSavedVideoMatchAnIndependentSdrChart": [
+      {
+        "file": "sdr.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.TimeoutFlowTest#systemMediaProcessingTimeoutPreservesTheProjectAndAllowsRetry": [
+      {
+        "file": "timeout.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

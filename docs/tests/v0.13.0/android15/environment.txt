@@ -1,0 +1,4 @@
+934854598ba140bd8576c66d15f1e8a3fc3e835f13ddaaf064a96ec99bf49f4b  /data/app/~~ZZ0MdQqeSZBgRk0UCrXsTQ==/jp.local.bokashi-2-2tkXNbRuBpux0lZCjILw==/base.apk
+Android/sdk_slim_x86_64/emu64x:15/AE3A.240806.019/12368160:userdebug/test-keys
+4096
+Active default network: none

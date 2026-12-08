@@ -1,0 +1,16 @@
+{
+  "display_frame": 35,
+  "frames": 36,
+  "masked_pixels": 70089,
+  "masked_review_vs_file_green_mae": 1.509,
+  "clear_review_vs_file_green_mae": 2.026,
+  "original_vs_masked_green_mae": 11.577,
+  "maximum_video_pts_drift_s": 0.0,
+  "audio": {
+    "identical_audio_packets_by_track": [
+      142
+    ],
+    "max_audio_pts_drift_seconds": 0.0,
+    "presentation_duration_seconds": 3.0
+  }
+}
