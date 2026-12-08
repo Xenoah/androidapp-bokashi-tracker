@@ -38,4 +38,37 @@ class PictureTest {
             }
         } finally { ctx.contentResolver.delete(uri,null,null) }
     }
+
+    @Test
+    fun semitransparentSourcePatternIsReplacedInsideEachSavedBlock() {
+        val ctx =
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val source =
+            android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888)
+        val colors = intArrayOf(0x44ff0000, 0x990000ff.toInt())
+        for (y in 0 until 64) for (x in 0 until 64) source.setPixel(x, y, colors[(x + y) % 2])
+        val output = Pictures.render(source, listOf(Box(0f, 0f, 1f, 1f)), 10)
+        val uri = Pictures.saveImage(ctx, output)
+        try {
+            val read =
+                ctx.contentResolver.openInputStream(uri)!!.use {
+                    android.graphics.BitmapFactory.decodeStream(it)
+                }
+            // The first 2x2 lies wholly inside one block. Original fine color and alpha must
+            // disappear.
+            val pixels =
+                listOf(
+                    read.getPixel(0, 0),
+                    read.getPixel(1, 0),
+                    read.getPixel(0, 1),
+                    read.getPixel(1, 1),
+                )
+            assertEquals(1, pixels.distinct().size)
+            assertTrue(android.graphics.Color.alpha(pixels.first()) in 1..254)
+        } finally {
+            ctx.contentResolver.delete(uri, null, null)
+            source.recycle()
+            output.recycle()
+        }
+    }
 }

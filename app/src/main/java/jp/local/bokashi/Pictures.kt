@@ -34,7 +34,11 @@ object Pictures {
         val result = source.copy(Bitmap.Config.ARGB_8888, true)
         val canvas = Canvas(result)
         val samplePaint = Paint(Paint.FILTER_BITMAP_FLAG)
-        val blockPaint = Paint().apply { isFilterBitmap = false }
+        // Replace alpha along with color so a translucent tile hides the original details.
+        val blockPaint = Paint().apply {
+            isFilterBitmap = false
+            blendMode = BlendMode.SRC
+        }
         val cell = (min(source.width, source.height) * (0.012 + strength.coerceIn(1,10)*0.008)).roundToInt().coerceAtLeast(2)
         for (box in boxes) {
             val area = pixels(box,source.width,source.height)
