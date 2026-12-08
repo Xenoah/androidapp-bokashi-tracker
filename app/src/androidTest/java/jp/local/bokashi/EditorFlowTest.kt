@@ -20,6 +20,18 @@ class EditorFlowTest {
 
     private val device = UiDevice.getInstance(inst)
     private val timeout = 120_000L
+    private val oldIdleTimeout = Configurator.getInstance().waitForIdleTimeout
+
+    @org.junit.Before
+    fun observeInteractiveProgress() {
+        // Frequent progress events are expected. Waiting for ten seconds of silence can miss a job.
+        Configurator.getInstance().setWaitForIdleTimeout(300)
+    }
+
+    @org.junit.After
+    fun restoreUiAutomationTimeout() {
+        Configurator.getInstance().setWaitForIdleTimeout(oldIdleTimeout)
+    }
 
     private fun await(limit: Long = timeout * 3, predicate: () -> Boolean) {
         val end = SystemClock.elapsedRealtime() + limit
@@ -357,7 +369,7 @@ class EditorFlowTest {
             find("追跡する場所を選ぶ")
             assertImportedWindowIsPrivate()
             click("顔を検出")
-            click("手動枠の追跡にAIを使う")
+            await(30_000) { store.project()?.faces == false && store.project()?.smart == true }
             fun selectCamera(offset: Int) {
                 find("追跡する場所を選ぶ")
                 val r = device.findObject(By.desc("動画のモザイク範囲")).visibleBounds
@@ -379,10 +391,11 @@ class EditorFlowTest {
             selectCamera(6)
             await { store.project()?.anchors?.containsKey(1) == true }
             click("動画を解析する")
-            find("処理をキャンセル")
             click("処理をキャンセル")
             await { store.state().phase == "cancelled" }
             assertEquals(setOf(0, 1), store.project()?.anchors?.keys)
+            click("手動枠の追跡にAIを使う")
+            await(30_000) { store.project()?.smart == false }
             click("動画を解析する")
             await { store.state().phase in listOf("queued", "analysis", "ready", "error") }
             device.pressHome()
