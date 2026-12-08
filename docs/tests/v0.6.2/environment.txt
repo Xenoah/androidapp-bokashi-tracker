@@ -1,0 +1,4 @@
+Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys
+4096
+Active default network: none
+aec6b6b3bc7b620f71fb3b365ebfb5958353dfef082f25e40d69d9f931100050  /workspace/artifacts/v0.6.2/bokashi-0.6.2.apk
