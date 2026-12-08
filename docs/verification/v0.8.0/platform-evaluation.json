@@ -1,0 +1,114 @@
+{
+  "standard": {
+    "elapsed_ms": 63473,
+    "input_width": 1280,
+    "input_height": 853,
+    "face": {
+      "references": 3,
+      "proposals": 3,
+      "hits": 3,
+      "unmatched_proposals": 0,
+      "subjects": {
+        "front": {
+          "coverage": 1,
+          "iou": 0.57989806,
+          "hit": true
+        },
+        "profile": {
+          "coverage": 0.8539258,
+          "iou": 0.594834,
+          "hit": true
+        },
+        "hand_over_face": {
+          "coverage": 1,
+          "iou": 0.5174197,
+          "hit": true
+        }
+      }
+    },
+    "person": {
+      "references": 4,
+      "proposals": 4,
+      "hits": 4,
+      "unmatched_proposals": 0,
+      "subjects": {
+        "front": {
+          "coverage": 1,
+          "iou": 0.8359942,
+          "hit": true
+        },
+        "profile": {
+          "coverage": 1,
+          "iou": 0.8267073,
+          "hit": true
+        },
+        "rear": {
+          "coverage": 1,
+          "iou": 0.82884777,
+          "hit": true
+        },
+        "hand_over_face": {
+          "coverage": 0.9367189,
+          "iou": 0.80735433,
+          "hit": true
+        }
+      }
+    }
+  },
+  "detail": {
+    "elapsed_ms": 301695,
+    "input_width": 1280,
+    "input_height": 853,
+    "face": {
+      "references": 3,
+      "proposals": 3,
+      "hits": 3,
+      "unmatched_proposals": 0,
+      "subjects": {
+        "front": {
+          "coverage": 1,
+          "iou": 0.57959354,
+          "hit": true
+        },
+        "profile": {
+          "coverage": 0.87076885,
+          "iou": 0.5221404,
+          "hit": true
+        },
+        "hand_over_face": {
+          "coverage": 1,
+          "iou": 0.49516717,
+          "hit": true
+        }
+      }
+    },
+    "person": {
+      "references": 4,
+      "proposals": 4,
+      "hits": 4,
+      "unmatched_proposals": 0,
+      "subjects": {
+        "front": {
+          "coverage": 1,
+          "iou": 0.8359942,
+          "hit": true
+        },
+        "profile": {
+          "coverage": 1,
+          "iou": 0.8267073,
+          "hit": true
+        },
+        "rear": {
+          "coverage": 1,
+          "iou": 0.8122304,
+          "hit": true
+        },
+        "hand_over_face": {
+          "coverage": 0.9367189,
+          "iou": 0.80735433,
+          "hit": true
+        }
+      }
+    }
+  }
+}

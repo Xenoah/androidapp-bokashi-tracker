@@ -1,0 +1,58 @@
+[
+  {
+    "rotation": 0,
+    "mirror": false,
+    "display_corners": "RGBY",
+    "mask_mae": 38.39431486880466,
+    "outside_mae": 2.0076494137832426
+  },
+  {
+    "rotation": 90,
+    "mirror": false,
+    "display_corners": "BRYG",
+    "mask_mae": 38.49130434782609,
+    "outside_mae": 2.068025751072961
+  },
+  {
+    "rotation": 180,
+    "mirror": false,
+    "display_corners": "YBGR",
+    "mask_mae": 39.63848396501458,
+    "outside_mae": 1.9985702030311696
+  },
+  {
+    "rotation": 270,
+    "mirror": false,
+    "display_corners": "GYRB",
+    "mask_mae": 38.482608695652175,
+    "outside_mae": 2.0580829756795422
+  },
+  {
+    "rotation": 0,
+    "mirror": true,
+    "display_corners": "GRYB",
+    "mask_mae": 38.231049562682216,
+    "outside_mae": 2.515370317414927
+  },
+  {
+    "rotation": 90,
+    "mirror": true,
+    "display_corners": "YGBR",
+    "mask_mae": 38.41884057971014,
+    "outside_mae": 2.5280400572246067
+  },
+  {
+    "rotation": 180,
+    "mirror": true,
+    "display_corners": "BYRG",
+    "mask_mae": 38.065597667638485,
+    "outside_mae": 2.576923076923077
+  },
+  {
+    "rotation": 270,
+    "mirror": true,
+    "display_corners": "RBGY",
+    "mask_mae": 38.47971014492754,
+    "outside_mae": 2.540128755364807
+  }
+]

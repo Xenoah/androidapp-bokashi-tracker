@@ -1,0 +1,4 @@
+8769d5260112126512e9f928da58f4c4c2685914cc32c4c0114ab8a19245efba  /workspace/artifacts/v0.8.0/bokashi-0.8.0.apk
+Android/sdk_phone_x86_64/generic_x86_64:11/RSR1.210722.013.A2/10067904:userdebug/test-keys
+4096
+Active default network: none

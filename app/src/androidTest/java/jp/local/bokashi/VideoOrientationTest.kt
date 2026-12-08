@@ -1,9 +1,14 @@
 package jp.local.bokashi
 
+import android.app.Activity
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import java.io.File
 import java.nio.ByteBuffer
 import kotlin.math.abs
@@ -168,6 +173,67 @@ class VideoOrientationTest {
                 it.write(report.toString(2).toByteArray())
             }
         } finally {
+            File(ctx.cacheDir, "orientation-chart-test.mp4").delete()
+        }
+    }
+
+    @Test
+    fun continuousReviewShowsTheMirroredChartWithItsMaskAtDisplayCoordinates() {
+        val case = cases.single { it.mirror && it.angle == 90 }
+        val uri = writeChart(case.coefficients, true)
+        var activity: Activity? = null
+        try {
+            val clip = Clips.inspect(ctx, uri)
+            val mask = Box(.12f, .18f, .42f, .46f)
+            val store = VideoStore(ctx)
+            val project = store.create(uri, true)
+            store.writePlan(
+                project,
+                Plan(clip.times.map { FrameMark(it, listOf(mask)) }, "0".repeat(64)),
+            )
+            store.state(JobState("ready", "解析完了", 100))
+            val index = clip.times.lastIndex
+            activity =
+                inst.startActivitySync(
+                    Intent(ctx, ReviewActivity::class.java)
+                        .putExtra("index", index)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                )
+            assertTrue(
+                UiDevice.getInstance(inst)
+                    .wait(Until.hasObject(By.textContains("3 / 3 コマ")), 120_000)
+            )
+            val actual = displayedReviewBitmap(activity)
+            try {
+                verifyCorners(actual, case.corners)
+                val plain = Clips.preview(ctx, uri, clip, index)
+                val expected =
+                    try {
+                        Pictures.render(plain, listOf(mask), project.strength)
+                    } finally {
+                        plain.recycle()
+                    }
+                try {
+                    assertTrue(
+                        "The displayed pixels differ from the reviewed mask",
+                        expected.sameAs(actual),
+                    )
+                } finally {
+                    expected.recycle()
+                }
+                TestEvidence.write(ctx, "review-mirror.png", "image/png") { out ->
+                    val screen = requireNotNull(inst.uiAutomation.takeScreenshot())
+                    try {
+                        check(screen.compress(Bitmap.CompressFormat.PNG, 100, out))
+                    } finally {
+                        screen.recycle()
+                    }
+                }
+            } finally {
+                actual.recycle()
+            }
+        } finally {
+            activity?.let { inst.runOnMainSync { it.finish() } }
             File(ctx.cacheDir, "orientation-chart-test.mp4").delete()
         }
     }

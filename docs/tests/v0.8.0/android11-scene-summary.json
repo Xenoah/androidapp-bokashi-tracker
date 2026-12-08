@@ -1,0 +1,42 @@
+{
+  "runs": [
+    {
+      "file": "android11-orientation-scene.txt",
+      "declared": 4,
+      "ended": true,
+      "status_counts": {
+        "passed": 4
+      }
+    }
+  ],
+  "unique_cases": 4,
+  "latest_counts": {
+    "passed": 4
+  },
+  "attempts": {
+    "jp.local.bokashi.SceneEvaluationTest#recordProfileSeatedOccludedAndRearSubjectsWithTheBundledModels": [
+      {
+        "file": "android11-orientation-scene.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.SceneEvaluationTest#trackedHandbagIsReviewedDuringOcclusionAndResumesAtTheNextCorrection": [
+      {
+        "file": "android11-orientation-scene.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#changedOrientationInvalidatesReviewedMasksAndUnsupportedTransformsAreExplained": [
+      {
+        "file": "android11-orientation-scene.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#previewAndBakedMovieCoverTheSelectedDisplayRegionInAllEightOrientations": [
+      {
+        "file": "android11-orientation-scene.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
