@@ -29,3 +29,10 @@ data class Box(val left: Float, val top: Float, val right: Float, val bottom: Fl
         }
     }
 }
+
+fun Box.overlap(other: Box): Float {
+    val w=(min(right,other.right)-max(left,other.left)).coerceAtLeast(0f)
+    val h=(min(bottom,other.bottom)-max(top,other.top)).coerceAtLeast(0f)
+    val intersection=w*h
+    return intersection/(width*height+other.width*other.height-intersection)
+}

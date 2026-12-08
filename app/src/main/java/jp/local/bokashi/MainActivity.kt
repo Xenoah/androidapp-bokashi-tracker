@@ -32,6 +32,9 @@ class MainActivity : Activity() {
     private var photo: Bitmap? = null
     private var lastOutput: Uri? = null
     private var boxes = listOf<Box>()
+    private var kinds = emptyList<String>()
+    private var wantFaces = true
+    private var wantPeople = false
     private var selection = -1
     private var strength = 5
     private var busy = false
@@ -44,6 +47,9 @@ class MainActivity : Activity() {
             uri=state.getString("uri")?.let(Uri::parse)
             sample=state.getBoolean("sample")
             boxes=state.getFloatArray("boxes").orEmptyList().chunked(4).map { Box(it[0],it[1],it[2],it[3]) }
+            kinds=state.getStringArrayList("kinds") ?: boxes.map { "manual" }
+            wantFaces=state.getBoolean("faces",true)
+            wantPeople=state.getBoolean("people",false)
             strength=state.getInt("strength",5)
             lastOutput=state.getString("output")?.let(Uri::parse)
         }
@@ -55,6 +61,8 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(out)
         out.putString("uri",uri?.toString());out.putBoolean("sample",sample)
         out.putFloatArray("boxes",boxes.flatMap { listOf(it.left,it.top,it.right,it.bottom) }.toFloatArray())
+        out.putStringArrayList("kinds",ArrayList(kinds))
+        out.putBoolean("faces",wantFaces);out.putBoolean("people",wantPeople)
         out.putInt("strength",strength);out.putString("output",lastOutput?.toString())
     }
     private fun dp(x:Int)=(resources.displayMetrics.density*x).roundToInt()
@@ -117,7 +125,7 @@ class MainActivity : Activity() {
     }
     private fun openSample() {
         if(busy) return
-        sample=true;uri=null;boxes=emptyList();selection=-1;lastOutput=null;status="";load()
+        sample=true;uri=null;boxes=emptyList();kinds=emptyList();selection=-1;lastOutput=null;status="";load()
     }
     @Deprecated("Platform document picker")
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
@@ -125,7 +133,7 @@ class MainActivity : Activity() {
         if(requestCode!=10 || resultCode!=RESULT_OK) return
         val next=data?.data ?: return
         runCatching { contentResolver.takePersistableUriPermission(next,Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-        uri=next;sample=false;boxes=emptyList();selection=-1;lastOutput=null;status="";load()
+        uri=next;sample=false;boxes=emptyList();kinds=emptyList();selection=-1;lastOutput=null;status="";load()
     }
     private fun load() {
         busy=true;subtitle?.text="写真を読み込んでいます…"
@@ -149,17 +157,28 @@ class MainActivity : Activity() {
             view.contentDescription="モザイク範囲の編集";view.background=backdrop(ink,14);view.clipToOutline=true
             view.source=photo;view.strength=strength;view.boxes=boxes;view.selected=selection
             view.onEdit={ next,index ->
+                kinds=next.mapIndexed { i,b -> if(boxes.getOrNull(i)==b) kinds.getOrElse(i) { "manual" } else "manual" }
                 boxes=next;selection=index
                 if(view.boxes!=next) view.boxes=next
                 view.selected=index;status="";updateActions()
             }
         }
         add(canvas!!,250,12)
+        val detection=row()
+        fun option(label:String,initial:Boolean,onChange:(Boolean)->Unit)=CheckBox(this).apply {
+            text=label;isChecked=initial;setTextColor(ink);minHeight=dp(48)
+            setOnCheckedChangeListener { _,checked -> onChange(checked) }
+        }
+        detection.addView(option("顔",wantFaces){wantFaces=it})
+        detection.addView(option("全身",wantPeople){wantPeople=it})
+        detection.addView(button("自動検出") { autoDetect() },LinearLayout.LayoutParams(0,dp(48),1f))
+        add(detection,top=8)
         val controls=row()
         val label=text("モザイクの強さ  $strength",15,ink,true)
         controls.addView(label,LinearLayout.LayoutParams(0,-2,1f))
         remove=button("枠を削除") {
             if(selection in boxes.indices) {
+                kinds=kinds.filterIndexed { i,_->i!=selection }
                 boxes=boxes.filterIndexed { i,_->i!=selection };selection=-1
                 canvas?.boxes=boxes;canvas?.selected=-1;updateActions()
             }
@@ -187,6 +206,30 @@ class MainActivity : Activity() {
         }
         add(button("別の素材を選ぶ") { leave() },48,8)
         updateActions()
+    }
+    private fun autoDetect() {
+        if(busy) return
+        if(!wantFaces && !wantPeople) { status="顔か全身を選んでください。";updateActions();return }
+        val frame=photo ?: return
+        val f=wantFaces;val p=wantPeople
+        busy=true;canvas?.editable=false;status="端末内で検出しています…";updateActions()
+        work.execute {
+            val result=runCatching { Detectors.get(this).detect(frame,f,p) }
+            runOnUiThread {
+                if(isDestroyed) return@runOnUiThread
+                busy=false;canvas?.editable=true
+                result.onSuccess { candidates ->
+                    val manual=boxes.filterIndexed { i,_ -> kinds.getOrNull(i)=="manual" }
+                    boxes=manual+candidates.map { it.box }
+                    kinds=manual.map { "manual" }+candidates.map { it.kind }
+                    selection=-1;canvas?.selected=-1;canvas?.boxes=boxes
+                    val nf=candidates.count { it.kind=="face" }
+                    val np=candidates.count { it.kind=="person" }
+                    status="検出　顔 ${nf}件・全身 ${np}件。隠す場所を確認してください。"
+                    updateActions()
+                }.onFailure { status="検出に失敗しました。";updateActions();report(it) }
+            }
+        }
     }
     private fun updateActions() {
         save?.isEnabled=!busy && boxes.isNotEmpty()
@@ -221,7 +264,7 @@ class MainActivity : Activity() {
     }
     private fun clear() {
         uri?.let { runCatching { contentResolver.releasePersistableUriPermission(it,Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
-        uri=null;sample=false;boxes=emptyList();selection=-1;photo=null;lastOutput=null;status="";home()
+        uri=null;sample=false;boxes=emptyList();kinds=emptyList();selection=-1;photo=null;lastOutput=null;status="";home()
     }
     private fun leave() {
         if(busy) return
