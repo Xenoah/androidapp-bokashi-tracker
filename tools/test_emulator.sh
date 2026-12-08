@@ -8,19 +8,42 @@ test_dir=${1:-build/device-evidence}
 mkdir -p "$test_dir/screenshots"
 [[ "$("${device_adb[@]}" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]] || { echo '専用エミュレータで実行してください。'; exit 2; }
 ./gradlew -PtargetAbi=x86_64 testDebugUnitTest assembleDebug assembleDebugAndroidTest
-"${device_adb[@]}" install --no-streaming -r app/build/outputs/apk/debug/app-debug.apk
-"${device_adb[@]}" install --no-streaming -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+app_apk=app/build/outputs/apk/debug/app-debug.apk
+test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+if [[ -n ${BOKASHI_TEST_RELEASE_APK:-} ]]; then
+  : "${BOKASHI_KEYSTORE:?Use the private signing key for the selected release APK}"
+  : "${BOKASHI_KEY_PASSWORD:?Set the signing password}"
+  app_apk="$BOKASHI_TEST_RELEASE_APK"
+  signer="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?}}/build-tools/35.0.0/apksigner"
+  private_dir="$(mktemp -d)"
+  trap 'rm -rf "$private_dir"' EXIT
+  "$signer" sign --ks "$BOKASHI_KEYSTORE" --ks-key-alias bokashi \
+    --ks-pass env:BOKASHI_KEY_PASSWORD --key-pass env:BOKASHI_KEY_PASSWORD \
+    --out "$private_dir/test.apk" "$test_apk"
+  test_apk="$private_dir/test.apk"
+  app_signature="$("$signer" verify --print-certs "$app_apk" | grep 'certificate SHA-256 digest')"
+  test_signature="$("$signer" verify --print-certs "$test_apk" | grep 'certificate SHA-256 digest')"
+  [[ -n "$app_signature" && "$app_signature" == "$test_signature" ]]
+fi
+"${device_adb[@]}" install --no-streaming -r "$app_apk"
+"${device_adb[@]}" install --no-streaming -r "$test_apk"
 "${device_adb[@]}" shell input keyevent KEYCODE_WAKEUP
 "${device_adb[@]}" shell wm dismiss-keyguard
-"${device_adb[@]}" shell cmd connectivity airplane-mode enable
+sdk="$("${device_adb[@]}" shell getprop ro.build.version.sdk | tr -d '\r')"
+if (( sdk >= 30 )); then "${device_adb[@]}" shell cmd connectivity airplane-mode enable; fi
 "${device_adb[@]}" shell svc wifi disable
 "${device_adb[@]}" shell svc data disable
 {
+  sha256sum "$app_apk"
   "${device_adb[@]}" shell getprop ro.build.fingerprint
   "${device_adb[@]}" shell getprop ro.product.cpu.abi
-  "${device_adb[@]}" shell getprop ro.build.version.sdk
-  "${device_adb[@]}" shell cmd connectivity airplane-mode
+  "${device_adb[@]}" shell getconf PAGE_SIZE
+  echo "API $sdk"
+  "${device_adb[@]}" shell dumpsys connectivity | grep 'Active default network'
 } > "$test_dir/environment.txt"
+grep -qi 'Active default network: none' "$test_dir/environment.txt" || {
+  echo '端末がオフラインになってから実行してください。'; exit 2;
+}
 # The instrumentation publishes only synthetic fixtures in this emulator's Downloads.
 run_id="run-$(date +%s)-$$"
 "${device_adb[@]}" shell am instrument -w -r -e exerciseSystemTimeout true -e evidenceRun "$run_id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner | tee "$test_dir/android-test.txt"

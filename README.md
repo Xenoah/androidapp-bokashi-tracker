@@ -38,3 +38,5 @@ bash tools/package_release.sh build/distribution
 ```
 
 一般的な64ビットARM端末用の `*-arm64.apk` と全ABIを含むAPK、署名検証結果、`SHA256SUMS` を生成します。上書き更新には同じ署名鍵が必要です。
+
+リリースと同じ署名済みAPK自体を検査する場合は、同じソースをチェックアウトし、署名鍵の環境変数に加えて `BOKASHI_TEST_RELEASE_APK` にAPKの絶対パスを設定して上のエミュレータ試験を実行します。署名した試験用APKは一時フォルダでのみ使用し、配布物には含めません。
