@@ -16,6 +16,12 @@ data class JobState(
 }
 
 open class JobStorage(val context: Context, private val name: String) {
+    private companion object {
+        const val UNSETTLED_OUTPUT = "前回の保存先を確認できません。共有ストレージを利用できる状態にして、もう一度お試しください。"
+    }
+
+    protected open fun currentEditId(): String? = null
+
     val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
 
     fun state(): JobState {
@@ -43,12 +49,25 @@ open class JobStorage(val context: Context, private val name: String) {
     // Keep the URI until the finished state is durable. A process can die
     // between MediaStore publication and the service's completion callback.
     fun pending(uri: Uri?) {
-        if (uri != null) check(prefs.edit().putString("pending", uri.toString()).commit())
+        if (uri == null) return
+        val prior = prefs.getString("pending", null)
+        check(prior == null || prior == uri.toString()) { UNSETTLED_OUTPUT }
+        check(
+            prefs
+                .edit()
+                .putString("pending", uri.toString())
+                .putString("pendingEdit", currentEditId())
+                .commit()
+        )
+    }
+
+    fun requireOutputSlot() {
+        check(!prefs.contains("pending")) { UNSETTLED_OUTPUT }
     }
 
     fun finish(s: JobState) {
         val edit = write(s)
-        if (s.phase == "done") edit.remove("pending")
+        if (s.phase == "done") edit.remove("pending").remove("pendingEdit")
         check(edit.commit())
     }
 
@@ -76,20 +95,25 @@ open class JobStorage(val context: Context, private val name: String) {
                             !rows.moveToFirst() -> false
                             rows.getInt(0) == 0 -> true
                             else -> {
-                                resolver.delete(uri, null, null)
+                                check(resolver.delete(uri, null, null) == 1) { UNSETTLED_OUTPUT }
                                 false
                             }
                         }
                     }
             }
-            if (result.getOrNull() == true) {
+            if (result.isFailure) {
+                finish(JobState("interrupted", UNSETTLED_OUTPUT))
+                return
+            }
+            val editId = prefs.getString("pendingEdit", null)
+            if (result.getOrThrow() && (editId == null || editId == currentEditId())) {
                 val message =
                     if (name == "photo") "「Pictures/Bokashi」に写真を保存しました。"
                     else "「Movies/Bokashi」に動画を保存しました。"
                 finish(JobState("done", message, 100, uri.toString()))
                 return
             }
-            if (result.isSuccess) check(prefs.edit().remove("pending").commit())
+            check(prefs.edit().remove("pending").remove("pendingEdit").commit())
         }
         if (state().running) finish(JobState("interrupted", "処理が中断されました。保存済みの枠から再実行できます。"))
     }

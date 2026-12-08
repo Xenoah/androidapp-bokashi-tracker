@@ -35,6 +35,7 @@ class MediaJob : Service() {
                 if (phase == "photo" || phase == "photo_detect") PhotoStore(ctx)
                 else VideoStore(ctx)
             store.recover()
+            if (phase == "export" || phase == "photo") store.requireOutputSlot()
             activePhase = phase
             cancel.set(false)
             store.state(JobState("queued", "開始しています…"))

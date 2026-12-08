@@ -20,6 +20,8 @@ data class PhotoRequest(
 )
 
 class PhotoStore(context: Context) : JobStorage(context, "photo") {
+    override fun currentEditId(): String? = request()?.id
+
     fun prepare(
         uri: Uri?,
         boxes: List<Box>,

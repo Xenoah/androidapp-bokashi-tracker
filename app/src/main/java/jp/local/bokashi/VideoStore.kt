@@ -40,6 +40,8 @@ data class Project(
 }
 
 class VideoStore(context: Context) : JobStorage(context, "video") {
+    override fun currentEditId(): String? = project()?.id
+
     private companion object {
         const val REVIEW_VERSION = 1
     }
