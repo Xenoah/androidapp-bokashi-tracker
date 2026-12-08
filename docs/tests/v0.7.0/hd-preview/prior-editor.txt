@@ -1,0 +1,41 @@
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.ReviewTimelineTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+jp.local.bokashi.ReviewTimelineTest:
+INSTRUMENTATION_STATUS: test=fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=jp.local.bokashi.ReviewTimelineTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=org.junit.ComparisonFailure: expected:<[追跡する場所を選ぶ]> but was:<[処理できませんでした]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at jp.local.bokashi.ReviewTimelineTest.fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail(ReviewTimelineTest.kt:46)
+
+INSTRUMENTATION_STATUS: stream=
+Error in fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail(jp.local.bokashi.ReviewTimelineTest):
+org.junit.ComparisonFailure: expected:<[追跡する場所を選ぶ]> but was:<[処理できませんでした]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at jp.local.bokashi.ReviewTimelineTest.fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail(ReviewTimelineTest.kt:46)
+
+INSTRUMENTATION_STATUS: test=fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 19.859
+There was 1 failure:
+1) fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail(jp.local.bokashi.ReviewTimelineTest)
+org.junit.ComparisonFailure: expected:<[追跡する場所を選ぶ]> but was:<[処理できませんでした]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at jp.local.bokashi.ReviewTimelineTest.fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail(ReviewTimelineTest.kt:46)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

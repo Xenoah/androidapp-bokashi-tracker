@@ -95,3 +95,9 @@ Android 15のATDエミュレータは5分以上の起動と、複数のOSプロ�
 v0.7.0の連続プレビュー修正候補をAndroid 10に更新し、トリミング済み動画の表示1件、サンプルの写真・動画の操作2件が合格。書き出し画面には実際に「動画を書き出し中　1 / 36フレーム」が表示された。写真の手動修正、動画の範囲・連続プレビュー・保存した動画の再生を含む7枚をREADMEに掲載した。出力は3秒・全36コマ・AAC142パケットで照合した。[操作結果](tests/v0.7.0/continuous-review/summary.json)・[保存したMP4の検査](verification/v0.7.0/frame-audit.json)
 
 同じ修正候補をAndroid 15 AOSP ATD（x86_64・4 KiB・オフライン）にもインストールした。専用エミュレータの以前の開発版はデバッグ署名が異なるため、生成素材だけの旧試験アプリを取り除いて新規インストールした。OSのメディア処理時間上限からの復旧1件、映像・写真・保存回復16件が全件合格。時間上限設定は試験後に復元した。[試験一覧](tests/v0.7.0/android15/summary.json)・[音声と編集区間の検査](verification/v0.7.0/android15)
+
+## 19時45分UTCの引き継ぎ
+
+Android 10の1080p編集画面で有効な動画のサムネイルを取得できない事象を再現した。MediaCodecで可視フレームを復号する代替処理を実装し、実際の通知からは映像読み込みを待たず書き出し進捗とキャンセル操作に戻れるようにした。署名済み候補で回帰3件と写真・動画の操作2件が合格。JVM11件合格。通知で6／72コマを開いた後に消灯し、44.821秒間消灯したまま保存を完了。72コマの画素と音声283パケットを検査した。[端末ログと試行](tests/v0.7.0/hd-preview)・[書き出し中の実画面](screenshots/export-progress.png)・[画素検査](verification/v0.7.0/hd-preview)
+
+タグのソースから両APKを再ビルドして ZIP 内容と署名を照合する。配布資料は `/workspace/artifacts/v0.7.0/release`。次の端末試験は `ANDROID_SERIAL=emulator-5562 BOKASHI_TEST_RELEASE_APK=/workspace/artifacts/v0.7.0/release/bokashi-0.7.0.apk bash tools/test_emulator.sh /workspace/artifacts/v0.7.0/release/tagged`。GitHubの対象リポジトリを19時16分UTCに再照会したが参照できず、push・Release・Actionsは未実行。
