@@ -9,7 +9,6 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.*
-import java.io.OutputStream
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -102,32 +101,8 @@ class EditorFlowTest {
         inst.waitForIdleSync()
     }
 
-    /** Test APK only. The callers below use bundled, originally generated media. */
-    private fun writeEvidence(name: String, mime: String, write: (OutputStream) -> Unit) {
-        val run = InstrumentationRegistry.getArguments().getString("evidenceRun") ?: return
-        require(run.matches(Regex("[A-Za-z0-9_-]{1,40}")))
-        val resolver = ctx.contentResolver
-        val vals =
-            ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-                put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/BokashiTests/$run")
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
-            }
-        val uri = requireNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, vals))
-        try {
-            requireNotNull(resolver.openOutputStream(uri)).use(write)
-            vals.clear()
-            vals.put(MediaStore.MediaColumns.IS_PENDING, 0)
-            check(resolver.update(uri, vals, null, null) == 1)
-        } catch (e: Throwable) {
-            resolver.delete(uri, null, null)
-            throw e
-        }
-    }
-
     private fun screenshot(name: String) {
-        writeEvidence("$name.png", "image/png") { output ->
+        TestEvidence.write(ctx, "$name.png", "image/png") { output ->
             val end = SystemClock.elapsedRealtime() + 15_000
             do {
                 val bitmap = requireNotNull(inst.uiAutomation.takeScreenshot())
@@ -148,7 +123,7 @@ class EditorFlowTest {
                         check(
                             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output)
                         )
-                        return@writeEvidence
+                        return@write
                     }
                 } finally {
                     bitmap.recycle()
@@ -189,7 +164,7 @@ class EditorFlowTest {
         launch()
         screenshot("home")
         click("写真サンプル")
-        find("全身").click()
+        click("全身")
         click("自動検出")
         device.pressHome()
         await(10 * 60_000L) {
@@ -282,7 +257,7 @@ class EditorFlowTest {
             val clip = Clips.inspect(ctx, uri)
             assertEquals(36, clip.times.size)
             assertNotNull(Clips.preview(ctx, uri, clip, 18))
-            writeEvidence("camera-export.mp4", "video/mp4") { output ->
+            TestEvidence.write(ctx, "camera-export.mp4", "video/mp4") { output ->
                 requireNotNull(ctx.contentResolver.openInputStream(uri)).use { it.copyTo(output) }
             }
             launch()
@@ -341,10 +316,14 @@ class EditorFlowTest {
                     device.pressEnter()
                 }
             }
-            requireNotNull(device.wait(Until.findObject(file), timeout)) {
-                    "ファイル選択で $display が見つかりません"
+            // DocumentsUI can replace a row after its thumbnail or provider metadata arrives.
+            await(timeout) {
+                try {
+                    device.findObject(file)?.also { it.click() } != null
+                } catch (_: StaleObjectException) {
+                    false
                 }
-                .click()
+            }
             edit()
         } finally {
             ctx.contentResolver.delete(input, null, null)

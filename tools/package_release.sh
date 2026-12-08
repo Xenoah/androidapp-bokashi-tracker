@@ -22,6 +22,11 @@ for variant in arm64 universal; do
   [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
   apk="bokashi-$version$suffix.apk"
   cp "$built" "$stage/$apk"
+  "$tools/aapt" dump permissions "$stage/$apk" > "$stage/$apk.permissions.txt"
+  if grep -Eq "android.permission.(INTERNET|ACCESS_NETWORK_STATE|READ_EXTERNAL_STORAGE|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|MANAGE_EXTERNAL_STORAGE)'" "$stage/$apk.permissions.txt"; then
+    echo "配布版に不要なネットワーク・ストレージ権限があります。" >&2
+    exit 1
+  fi
   "$tools/zipalign" -c -P 16 4 "$stage/$apk"
   python3 tools/verify_payload.py "$stage/$apk" "$variant" > "$stage/$apk.payload.json"
   "$tools/apksigner" verify --verbose --print-certs "$stage/$apk" > "$stage/signature-full"

@@ -24,11 +24,48 @@ def luma(path):
     ])
 
 
-def audio(path):
+def audio(path, index=0):
     return probe(
-        path, "-select_streams", "a:0", "-show_packets", "-show_data_hash", "sha256",
+        path, "-select_streams", f"a:{index}", "-show_packets", "-show_data_hash", "sha256",
         "-show_entries", "packet=pts_time,data_hash",
     )["packets"]
+
+
+def audit_audio(source, output):
+    def streams(path):
+        return probe(path, "-select_streams", "a", "-show_streams", "-show_format")
+
+    a, b = streams(source), streams(output)
+    assert len(a["streams"]) == len(b["streams"]) > 0
+    counts, maximum = [], 0.0
+    for index, (src, dest) in enumerate(zip(a["streams"], b["streams"])):
+        assert src["codec_name"] == dest["codec_name"] and src["sample_rate"] == dest["sample_rate"]
+        before, after = audio(source, index), audio(output, index)
+        assert len(before) == len(after) > 0, (index, len(before), len(after))
+        for x, y in zip(before, after):
+            assert x["data_hash"] == y["data_hash"], (index, x["pts_time"])
+            maximum = max(maximum, abs(float(x["pts_time"]) - float(y["pts_time"])))
+        assert abs(float(src["duration"]) - float(dest["duration"])) <= .0011, (src["duration"], dest["duration"])
+        counts.append(len(after))
+    assert maximum <= .001, maximum
+    duration = float(b["format"]["duration"])
+    assert abs(float(a["format"]["duration"]) - duration) <= .0011
+    return {"identical_audio_packets_by_track": counts, "max_audio_pts_drift_seconds": maximum,
+            "presentation_duration_seconds": duration}
+
+
+def audit_trim(source, output):
+    def physical_packets(path):
+        return probe(path, "-ignore_editlist", "1", "-select_streams", "a:0", "-show_packets",
+                     "-show_data_hash", "sha256", "-show_entries", "packet=data_hash")["packets"]
+
+    # 48 kHz AAC, 1024 samples per packet, media_time 49024, one audible second.
+    original, saved = physical_packets(source), physical_packets(output)
+    assert len(original) == 142 and saved == original[47:95], (len(original), len(saved))
+    duration = float(probe(output, "-select_streams", "a:0", "-show_streams")["streams"][0]["duration"])
+    assert abs(duration - 1) <= .001, duration
+    return {"source_packets": len(original), "output_packets": len(saved),
+            "first_source_packet": 47, "last_source_packet": 94, "audio_duration_seconds": duration}
 
 
 def times(path):
@@ -121,4 +158,10 @@ def audit(output):
 
 
 if __name__ == "__main__":
-    print(json.dumps(audit(Path(sys.argv[1])), indent=2))
+    if len(sys.argv) == 4 and sys.argv[1] == "--audio":
+        report = audit_audio(Path(sys.argv[2]), Path(sys.argv[3]))
+    elif len(sys.argv) == 4 and sys.argv[1] == "--trim":
+        report = audit_trim(Path(sys.argv[2]), Path(sys.argv[3]))
+    else:
+        report = audit(Path(sys.argv[1]))
+    print(json.dumps(report, indent=2))

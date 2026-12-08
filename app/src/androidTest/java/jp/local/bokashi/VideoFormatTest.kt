@@ -38,6 +38,68 @@ class VideoFormatTest {
     }
 
     @Test
+    fun trimmedAudioDropsHiddenPacketsOutsideTheAudibleSecond() =
+        withExport("trimmed-audio.mp4") { _, _, output, _ ->
+            val reader = MediaExtractor()
+            try {
+                reader.setDataSource(ctx, output, null)
+                reader.selectTrack(
+                    (0 until reader.trackCount).single {
+                        Clips.track(reader.getTrackFormat(it), "audio/")
+                    }
+                )
+                var packets = 0
+                while (reader.sampleTrackIndex >= 0) {
+                    packets++
+                    if (!reader.advance()) break
+                }
+                assertEquals(48, packets)
+            } finally {
+                reader.release()
+            }
+            TestEvidence.write(ctx, "trimmed-audio-export.mp4", "video/mp4") { stream ->
+                requireNotNull(ctx.contentResolver.openInputStream(output)).use {
+                    it.copyTo(stream)
+                }
+            }
+        }
+
+    @Test
+    fun twoAacTracksIncludeTheirFirstPacketsAndKeepThePresentationDuration() =
+        withExport("dual-audio.mp4") { input, _, output, _ ->
+            fun duration(uri: Uri): Long {
+                val reader = MediaMetadataRetriever()
+                return try {
+                    reader.setDataSource(ctx, uri)
+                    requireNotNull(
+                            reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                        )
+                        .toLong()
+                } finally {
+                    reader.release()
+                }
+            }
+            assertTrue("presentation duration", abs(duration(input) - duration(output)) <= 1L)
+            val reader = MediaExtractor()
+            try {
+                reader.setDataSource(ctx, output, null)
+                assertEquals(
+                    2,
+                    (0 until reader.trackCount).count {
+                        Clips.track(reader.getTrackFormat(it), "audio/")
+                    },
+                )
+            } finally {
+                reader.release()
+            }
+            TestEvidence.write(ctx, "dual-audio-export.mp4", "video/mp4") { stream ->
+                requireNotNull(ctx.contentResolver.openInputStream(output)).use {
+                    it.copyTo(stream)
+                }
+            }
+        }
+
+    @Test
     fun hdHevcImportsAndExportsFullResolutionAvc() =
         withExport("hd-hevc.mp4") { input, info, out, saved ->
             assertEquals(1280, saved.width)

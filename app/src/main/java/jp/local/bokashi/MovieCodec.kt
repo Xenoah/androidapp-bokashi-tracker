@@ -4,8 +4,15 @@ import android.content.ContentValues
 import android.content.Context
 import android.media.*
 import android.net.Uri
+import android.os.Build
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.MediaStore
+import androidx.media3.common.util.MediaFormatUtil
+import androidx.media3.container.Mp4OrientationData
+import androidx.media3.muxer.BufferInfo as Mp4BufferInfo
+import androidx.media3.muxer.Mp4Muxer
+import androidx.media3.muxer.SeekableMuxerOutput
 import java.nio.ByteBuffer
 import java.util.UUID
 import kotlin.math.*
@@ -220,28 +227,32 @@ object MovieCodec {
             requireNotNull(resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values))
         try {
             pending(dest)
-            requireNotNull(resolver.openFileDescriptor(dest, "rw")).use { fd ->
-                val mux = MediaMuxer(fd.fileDescriptor, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-                try {
-                    mux.setOrientationHint(info.rotation)
-                    encode(ctx, uri, info, mux, check) { feed ->
-                        val current =
-                            decode(ctx, uri, info, check) { index, time, picture ->
-                                val mark = plan.frames[index]
-                                val boxes =
-                                    if (mark.issue.isNotEmpty() && coverGaps) listOf(full)
-                                    else mark.boxes
-                                for (b in boxes) picture.mosaic(b, strength, info.rotation)
-                                feed(picture, time)
-                                progress(index + 1, info.times.size)
+            val fd = requireNotNull(resolver.openFileDescriptor(dest, "rw"))
+            ParcelFileDescriptor.AutoCloseOutputStream(fd).use { output ->
+                Mp4Muxer.Builder(SeekableMuxerOutput.of(output))
+                    .setSampleBatchingEnabled(false)
+                    .setAttemptStreamableOutputEnabled(false)
+                    .build()
+                    .use { mux ->
+                        mux.addMetadataEntry(Mp4OrientationData(info.rotation))
+                        encode(ctx, uri, info, mux, check) { feed ->
+                            val current =
+                                decode(ctx, uri, info, check) { index, time, picture ->
+                                    val mark = plan.frames[index]
+                                    val boxes =
+                                        if (mark.issue.isNotEmpty() && coverGaps) listOf(full)
+                                        else mark.boxes
+                                    for (b in boxes) picture.mosaic(b, strength, info.rotation)
+                                    feed(picture, time)
+                                    progress(index + 1, info.times.size)
+                                }
+                            require(
+                                plan.sourceSignature == null || plan.sourceSignature == current
+                            ) {
+                                "解析後に元の動画が変わりました。枠を確認し、もう一度解析してください。"
                             }
-                        require(plan.sourceSignature == null || plan.sourceSignature == current) {
-                            "解析後に元の動画が変わりました。枠を確認し、もう一度解析してください。"
                         }
                     }
-                } finally {
-                    mux.release()
-                }
             }
             check()
             values.clear()
@@ -256,11 +267,27 @@ object MovieCodec {
         }
     }
 
+    private fun Mp4Muxer.writeSample(track: Int, data: ByteBuffer, info: MediaCodec.BufferInfo) {
+        val slice = data.duplicate()
+        slice.limit(info.offset + info.size)
+        slice.position(info.offset)
+        // Some encoders attach EOS to the final access unit. Write its data first, then the
+        // explicit empty EOS carrying the reviewed track's end timestamp.
+        val flags =
+            if (info.size > 0) info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM.inv()
+            else info.flags
+        writeSampleData(
+            track,
+            slice.slice(),
+            Mp4BufferInfo(info.presentationTimeUs, info.size, flags),
+        )
+    }
+
     private fun encode(
         ctx: Context,
         uri: Uri,
         info: ClipInfo,
-        mux: MediaMuxer,
+        mux: Mp4Muxer,
         check: () -> Unit,
         frames: (((Planar, Long) -> Unit)) -> Unit,
     ) {
@@ -268,10 +295,15 @@ object MovieCodec {
         val ex = MediaExtractor()
         try {
             ex.setDataSource(ctx, uri, null)
+            val audioEdits = AudioTimeline.read(ctx, uri)
             val audio =
                 (0 until ex.trackCount)
                     .filter { Clips.track(ex.getTrackFormat(it), "audio/") }
-                    .associateWith { mux.addTrack(ex.getTrackFormat(it)) }
+                    .associateWith {
+                        mux.addTrack(
+                            MediaFormatUtil.createFormatFromMediaFormat(ex.getTrackFormat(it))
+                        )
+                    }
             val fps =
                 if (info.times.size > 1)
                     ((info.times.size - 1) * 1_000_000.0 / (info.times.last() - info.times.first()))
@@ -322,15 +354,17 @@ object MovieCodec {
                 val idx = codec.dequeueOutputBuffer(out, timeout)
                 if (idx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     require(videoTrack < 0)
-                    videoTrack = mux.addTrack(codec.outputFormat)
-                    mux.start()
+                    videoTrack =
+                        mux.addTrack(
+                            MediaFormatUtil.createFormatFromMediaFormat(codec.outputFormat)
+                        )
                 } else if (idx >= 0) {
                     try {
                         if (
                             out.size > 0 && out.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0
                         ) {
                             check(videoTrack >= 0)
-                            mux.writeSampleData(
+                            mux.writeSample(
                                 videoTrack,
                                 requireNotNull(codec.getOutputBuffer(idx)),
                                 out,
@@ -372,18 +406,36 @@ object MovieCodec {
             }
             require(written == info.times.size) { "書き出しフレーム数が一致しません。" }
             out.set(0, 0, eos, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-            mux.writeSampleData(videoTrack, ByteBuffer.allocate(0), out)
+            mux.writeSample(videoTrack, ByteBuffer.allocate(0), out)
             for ((source, target) in audio) {
-                // A negative first PTS can carry AAC encoder priming. Starting at
-                // seekTo(0) drops it. MediaMuxer writes an edit list for this offset.
+                // Read from the physical beginning so the edit can retain necessary AAC priming.
+                // Android 10 exposes the same delay in MediaFormat, with timestamps starting at
+                // zero.
                 val reader = MediaExtractor()
                 try {
                     reader.setDataSource(ctx, uri, null)
+                    val format = reader.getTrackFormat(source)
                     reader.selectTrack(source)
+                    val first = reader.sampleTime
+                    val edit = audioEdits[Clips.number(format, MediaFormat.KEY_TRACK_ID, -1)]
+                    val delayUs =
+                        if (edit != null) first - edit.firstUs
+                        else if (
+                            Build.VERSION.SDK_INT == 29 &&
+                                first == 0L &&
+                                format.getString(MediaFormat.KEY_MIME) ==
+                                    MediaFormat.MIMETYPE_AUDIO_AAC
+                        ) {
+                            val samples = Clips.number(format, MediaFormat.KEY_ENCODER_DELAY, 0)
+                            samples.toLong() * 1_000_000L /
+                                format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                        } else 0L
                     var buf = ByteBuffer.allocateDirect(64 * 1024)
                     var lastTime = Long.MIN_VALUE
                     while (reader.sampleTrackIndex >= 0) {
                         check()
+                        val time = reader.sampleTime - delayUs
+                        if (edit != null && time >= edit.endUs) break
                         if (reader.sampleSize > buf.capacity())
                             buf = ByteBuffer.allocateDirect(Math.toIntExact(reader.sampleSize))
                         buf.clear()
@@ -396,24 +448,37 @@ object MovieCodec {
                             if (reader.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0)
                                 MediaCodec.BUFFER_FLAG_KEY_FRAME
                             else 0
-                        lastTime = reader.sampleTime
-                        out.set(0, n, lastTime, sync)
-                        mux.writeSampleData(target, buf, out)
-                        if (!reader.advance()) break
+                        val hasNext = reader.advance()
+                        // Preserve only the access unit crossing the audible start, plus audible
+                        // packets. Copying a whole hidden prefix would expose trimmed source audio.
+                        val beforeEdit =
+                            edit != null &&
+                                time < edit.audibleStartUs &&
+                                hasNext &&
+                                reader.sampleTime - delayUs < edit.audibleStartUs
+                        if (!beforeEdit) {
+                            lastTime = time
+                            out.set(0, n, time, sync)
+                            mux.writeSample(target, buf, out)
+                        }
+                        if (!hasNext) break
                     }
-                    val f = reader.getTrackFormat(source)
-                    if (lastTime != Long.MIN_VALUE && f.containsKey(MediaFormat.KEY_DURATION)) {
-                        val endTime = f.getLong(MediaFormat.KEY_DURATION)
+                    if (
+                        lastTime != Long.MIN_VALUE &&
+                            (edit != null || format.containsKey(MediaFormat.KEY_DURATION))
+                    ) {
+                        val endTime =
+                            edit?.endUs
+                                ?: (format.getLong(MediaFormat.KEY_DURATION) + first - delayUs)
                         if (endTime > lastTime) {
                             out.set(0, 0, endTime, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                            mux.writeSampleData(target, ByteBuffer.allocate(0), out)
+                            mux.writeSample(target, ByteBuffer.allocate(0), out)
                         }
                     }
                 } finally {
                     reader.release()
                 }
             }
-            mux.stop()
         } finally {
             try {
                 codec.release()

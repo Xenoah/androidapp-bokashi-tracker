@@ -38,3 +38,39 @@ location = struct.pack(">I4sHH", 12 + len(position), b"\xa9xyz", len(position), 
 struct.pack_into(">I", movie, moov, moov_len + len(location))
 struct.pack_into(">I", movie, udta, udta_len + len(location))
 tagged.write_bytes(movie + location)
+
+# Two distinct AAC tracks: one has codec priming and one starts later in the movie.
+subprocess.run(common + ["-i", str(source), "-itsoffset", "0.125", "-f", "lavfi", "-i",
+    "sine=frequency=730:sample_rate=44100:duration=2.875", "-map", "0:v:0", "-map", "0:a:0",
+    "-map", "1:a:0", "-c:v", "copy", "-c:a:0", "copy", "-c:a:1", "aac",
+    "-metadata:s:a:0", "language=jpn", "-metadata:s:a:1", "language=eng",
+    str(assets / "dual-audio.mp4")], check=True)
+
+# Present only the middle second of the audio while the full video remains visible.
+# This reproduces a non-destructive audio edit without personal source material.
+movie = bytearray(source.read_bytes())
+def children(start, end):
+    while start + 8 <= end:
+        length, kind = struct.unpack_from(">I4s", movie, start)
+        assert length >= 8 and start + length <= end
+        yield kind, start + 8, start + length
+        start += length
+
+def child(bounds, wanted):
+    return next((lo, hi) for code, lo, hi in children(*bounds) if code == wanted)
+
+moov_range = child((0, len(movie)), b"moov")
+for kind, lo, hi in children(*moov_range):
+    if kind != b"trak":
+        continue
+    media = child((lo, hi), b"mdia")
+    handler, _ = child(media, b"hdlr")
+    if movie[handler + 8:handler + 12] != b"soun":
+        continue
+    tkhd, _ = child((lo, hi), b"tkhd")
+    elst, _ = child(child((lo, hi), b"edts"), b"elst")
+    assert movie[tkhd] == movie[elst] == 0
+    assert struct.unpack_from(">I", movie, elst + 4)[0] == 1
+    struct.pack_into(">I", movie, tkhd + 20, 1000)
+    struct.pack_into(">Ii", movie, elst + 8, 1000, 49024)
+(assets / "trimmed-audio.mp4").write_bytes(movie)

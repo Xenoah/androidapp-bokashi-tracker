@@ -15,8 +15,8 @@ android {
         }
         minSdk = 29
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.6.0"
+        versionCode = 7
+        versionName = "0.6.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
@@ -37,6 +37,8 @@ android {
 }
 dependencies {
     implementation("org.opencv:opencv:4.13.0")
+    implementation("androidx.media3:media3-muxer:1.9.4")
+    implementation("androidx.media3:media3-container:1.9.4")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")

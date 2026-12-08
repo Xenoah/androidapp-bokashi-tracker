@@ -22,3 +22,5 @@ YuNetは顔の小ささ、横顔、遮蔽に影響される。顔の上側にも
 OpenCV Android は Maven Central の `org.opencv:opencv:4.13.0` をビルド時に取り込む。
 AARのSHA-256は `a8c9b0929d8d6367bb476320a1f36587db2b57ea18d8f7521ce509514903ca04`。
 アプリ起動時のモデル取得は不要で、初回からCPUで推論する。
+
+MP4のコンテナ書き出しにはAndroidX Media3 muxer・container 1.9.4（Apache-2.0）を使用する。コンテナへの書き込みは端末内で完結する。位置情報などの入力メタデータをコピーせず、表示用の回転と音声・映像の時刻を引き継ぐ。muxer AARのSHA-256は `ba5a69b754adad29fe1ef26aa0d200b3fe9d11c16e5910dc1988bd97048f8586`。[AndroidX Media3](https://github.com/androidx/media)

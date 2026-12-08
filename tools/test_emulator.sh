@@ -57,3 +57,7 @@ if "${device_adb[@]}" shell test -f "/sdcard/Download/BokashiTests/$run_id/expor
 fi
 "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/camera-export.mp4" "$test_dir/camera-export.mp4"
 python3 tools/audit_movie.py "$test_dir/camera-export.mp4" | tee "$test_dir/frame-audit.json"
+"${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/dual-audio-export.mp4" "$test_dir/dual-audio-export.mp4"
+python3 tools/audit_movie.py --audio app/src/androidTest/assets/dual-audio.mp4 "$test_dir/dual-audio-export.mp4" | tee "$test_dir/audio-audit.json"
+"${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/trimmed-audio-export.mp4" "$test_dir/trimmed-audio-export.mp4"
+python3 tools/audit_movie.py --trim app/src/androidTest/assets/trimmed-audio.mp4 "$test_dir/trimmed-audio-export.mp4" | tee "$test_dir/trim-audit.json"
