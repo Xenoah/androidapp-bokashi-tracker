@@ -20,7 +20,8 @@
     "apk_sha256": {
       "bokashi-0.8.0-arm64.apk": "57518287455d4f7bc0b1e131db2982b59e7daafc272054fe8fbb47a188ac5ea5",
       "bokashi-0.8.0.apk": "38e8c2f309e1910c69aff3f73a85bfacd1779604a3f7d1b23b33634816e8b14d"
-    }
+    },
+    "distribution_status": "held_initial_detection"
   },
   "v0.9.0": {
     "version": "v0.9.0",
@@ -34,7 +35,8 @@
     "apk_sha256": {
       "bokashi-0.9.0-arm64.apk": "5cd52e335c0d007600e75d99297c151ce06565411624afcfc847b50e58c3fa69",
       "bokashi-0.9.0.apk": "d588aae500fc64601858ea4e87087294c750952ff657085533a86e932b1360e4"
-    }
+    },
+    "distribution_status": "held_initial_detection"
   },
   "v0.10.0": {
     "version": "v0.10.0",
@@ -48,7 +50,8 @@
     "apk_sha256": {
       "bokashi-0.10.0-arm64.apk": "0187c5e1dcc8dcc3e1b18ef7115fcf024593763d7d61f9a177bccce5905673bd",
       "bokashi-0.10.0.apk": "4ac2fe98650c8aaf7d789832a3ad7817b1e8d7f7e06efec0080d34147d32c48c"
-    }
+    },
+    "distribution_status": "held_initial_detection"
   },
   "v0.11.0": {
     "version": "v0.11.0",
@@ -62,7 +65,8 @@
     "apk_sha256": {
       "bokashi-0.11.0-arm64.apk": "303b77e11ae695ecf4081a4ef50f7ed01bdf317e87a14bfdd037c0a446fcf6a1",
       "bokashi-0.11.0.apk": "b4c154835dcacfcb3c4fb5d0479529d77ed17f2bc73c9c9ab316bcf80c92e116"
-    }
+    },
+    "distribution_status": "held_initial_detection"
   },
   "v0.12.0": {
     "version": "v0.12.0",
@@ -76,6 +80,7 @@
     "apk_sha256": {
       "bokashi-0.12.0-arm64.apk": "6f8c5c9ceddabc4fefbc2ae6bf725a206172242505fe25298ab5d0aa1c9358e2",
       "bokashi-0.12.0.apk": "63cbd1e40bc58526991c25244ecec79358e7b0636498198be9880abad8a9e3d2"
-    }
+    },
+    "distribution_status": "held_initial_detection"
   }
 }

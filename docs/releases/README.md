@@ -2,6 +2,8 @@
 
 ## GitHub Releasesの配布状況
 
+動画版の旧APKは配布を保留しています。2人が写る生成動画で、小さな顔が初めて検出される前の3コマを要確認にせず保存できました。0.12.1候補の署名済みAPKで再現し、保存MP4の画素をFFmpegでも確認しました。 v0.8.0〜v0.12.0にも同じ判定があるため、以前用意した配布キットからの公開を停止しました。[再現試験](../tests/initial-face-baseline/README.md)
+
 10個のソースタグを古い順に公開しました。6版のReleaseは下書きです。GitHubの添付サーバーが認証エラー（HTTP 401）を返したため、公開済みのRelease・添付APKはいずれも0件です。署名済みの手元のAPKと、GitHubにあるコード・実画面・ローカル試験記録の対応は下表を参照してください。
 
 | タグ | 主な変更 | APK |
@@ -11,11 +13,11 @@
 | [v0.2.1](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.2.1) | 半透明PNGの修正 | 署名済み写真版 |
 | [v0.6.2](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.6.2) | 動画の追跡・焼き付け・複数音声 | 鏡像・編集済み入力での表示の問題があるため履歴のみ |
 | [v0.7.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.7.0) | 小さい顔・消灯中の保存 | 編集済み入力の連続表示の問題があるため履歴のみ |
-| [v0.8.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.8.0) | 鏡像・編集済み動画の連続確認 | 署名済み動画対応版 |
-| [v0.9.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.9.0) | 48メガピクセル写真の保存 | 署名済み動画対応版 |
-| [v0.10.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.10.0) | 重なる顔枠と全身枠の個別編集 | 署名済み動画対応版 |
-| [v0.11.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.11.0) | SDR色行列・フルレンジ・片方の顔の遮蔽を検証 | 署名済み動画対応版 |
-| [v0.12.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.12.0) | 連続プレビューと保存モザイクの画素を一致させる処理 | 署名済み動画対応版 |
+| [v0.8.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.8.0) | 鏡像・編集済み動画の連続確認 | 冒頭の未検出による配布保留 |
+| [v0.9.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.9.0) | 48メガピクセル写真の保存 | 冒頭の未検出による配布保留 |
+| [v0.10.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.10.0) | 重なる顔枠と全身枠の個別編集 | 冒頭の未検出による配布保留 |
+| [v0.11.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.11.0) | SDR色行列・フルレンジ・片方の顔の遮蔽を検証 | 冒頭の未検出による配布保留 |
+| [v0.12.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.12.0) | 連続プレビューと保存モザイクの画素を一致させる処理 | 冒頭の未検出による配布保留 |
 
 配布用APKの署名証明書、ファイルのSHA-256、公開タグとビルド元の対応を記録しました。初期の半透明PNGでは元の模様が透ける場合があります。旧動画版にはプレビューと編集位置が一致しない入力があります。[署名とチェックサム](verified-apks.json)
 
