@@ -36,6 +36,51 @@ internal fun displayedReviewBitmap(activity: Activity): Bitmap {
 
 class ReviewTimelineTest {
     @Test
+    fun fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail() {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val ctx = inst.targetContext
+        val device = UiDevice.getInstance(inst)
+        val source = File(ctx.cacheDir, "hd-editor-frame.mp4")
+        var activity: Activity? = null
+        try {
+            inst.context.assets.open("camera-1080.mp4").use { input ->
+                source.outputStream().use { input.copyTo(it) }
+            }
+            val store = VideoStore(ctx)
+            store.create(Uri.fromFile(source), true)
+            activity =
+                inst.startActivitySync(
+                    Intent(ctx, VideoActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                )
+            val title = By.text(java.util.regex.Pattern.compile("追跡する場所を選ぶ|処理できませんでした"))
+            assertTrue(device.wait(Until.hasObject(title), 120_000))
+            val actualTitle = device.findObject(title).text
+            TestEvidence.write(ctx, "hd-editor-state.txt", "text/plain") { out ->
+                device.dumpWindowHierarchy(out)
+            }
+            assertEquals("追跡する場所を選ぶ", actualTitle)
+            inst.runOnMainSync {
+                val views = ArrayList<View>()
+                activity.window.decorView.findViewsWithText(
+                    views,
+                    "動画のモザイク範囲",
+                    View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION,
+                )
+                val frame = requireNotNull(views.filterIsInstance<MaskCanvas>().single().source)
+                assertEquals(16.0 / 9, frame.width.toDouble() / frame.height, .01)
+                val colors = mutableSetOf<Int>()
+                for (y in 0 until frame.height step 8) for (x in
+                    0 until frame.width step 8) colors += frame.getPixel(x, y)
+                assertTrue("Full-HD preview is blank", colors.size > 32)
+            }
+        } finally {
+            activity?.let { inst.runOnMainSync { it.finish() } }
+            source.delete()
+        }
+    }
+
+    @Test
     fun displayedContinuousReviewUsesTheVisibleFrameOfATrimmedMovie() {
         val inst = InstrumentationRegistry.getInstrumentation()
         val ctx = inst.targetContext

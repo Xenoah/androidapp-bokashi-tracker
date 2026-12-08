@@ -1,0 +1,3 @@
+Performing Push Install
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package jp.local.bokashi signatures do not match newer version; ignoring!]
+Signer #1 certificate SHA-256 digest: 215b1daba224a208d205c6ec60dd78f1a671e6d9683bfc6f0a31f034c8eca190

@@ -1,0 +1,26 @@
+{
+  "physical_source_frames": 36,
+  "physical_output_frames": 12,
+  "matching_source_indices": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "max_unmasked_luma_mae": 0.6326,
+  "trimmed_audio": {
+    "source_packets": 142,
+    "output_packets": 48,
+    "first_source_packet": 47,
+    "last_source_packet": 94,
+    "audio_duration_seconds": 1.0
+  }
+}
