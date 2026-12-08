@@ -26,9 +26,14 @@ def inspect(source, output, tracking):
     drift = max(abs(a-b) for a,b in zip(before_pts,after_pts))
     assert drift < 1000, drift
     width, height = 960, 640
+    video_ends_us = []
     for path in [source,output]:
         stream=probe(path, "-select_streams", "v:0", "-show_streams")["streams"][0]
         assert (stream["width"],stream["height"]) == (width,height)
+        end = float(stream["start_time"]) + float(stream["duration"])
+        video_ends_us.append(round(end * 1_000_000))
+    assert video_ends_us[0] == 60_000_000
+    assert abs(video_ends_us[0] - video_ends_us[1]) < 1000, video_ends_us
     stride = width * height
     block = round(height * (.012 + 7*.008))
     originals, residuals, outside = [], [], []
@@ -61,7 +66,7 @@ def inspect(source, output, tracking):
         for d in decoders:
             assert not d.stdout.read(1) and d.wait() == 0
     return {"verified_frames":720,"dimensions":[width,height],"source_frame_intervals_ms":sorted(intervals),
-            "maximum_video_pts_drift_us":drift,"minimum_original_cell_mae":round(min(originals),3),
+            "video_track_end_us":video_ends_us,"maximum_video_pts_drift_us":drift,"minimum_original_cell_mae":round(min(originals),3),
             "maximum_saved_cell_mae":round(max(residuals),3),"maximum_outside_mae":round(max(outside),3),
             **audit_audio(source,output)}
 
