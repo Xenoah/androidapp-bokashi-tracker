@@ -55,14 +55,12 @@ internal fun UiDevice.pressEditorLabel(inst: Instrumentation, label: String) {
 
 /** Browse the generated fixture through the ordinary local-storage drawer in DocumentsUI. */
 internal fun UiDevice.browseFixtureFolder(ctx: android.content.Context, video: Boolean) {
-    // Leave an active search before opening the drawer.
-    val search = By.clazz(android.widget.EditText::class.java)
-    if (hasObject(search)) {
-        pressBack()
-        if (wait(Until.hasObject(search), 500)) pressBack()
-    }
+    // The picker is opened anew by withPickedSample. Its idle toolbar can expose an
+    // editable search affordance even without a search session. Back would dismiss it.
     val toolbar = By.res(java.util.regex.Pattern.compile(".*:id/toolbar"))
-    val top = requireNotNull(wait(Until.findObject(toolbar), 15_000)) { "ファイル選択のツールバーがありません" }
+    val top = requireNotNull(wait(Until.findObject(toolbar), 30_000)) {
+        "ファイル選択のツールバーがありません（画面 $currentPackageName）"
+    }
     requireNotNull(top.findObject(By.clazz(android.widget.ImageButton::class.java))) {
             "ファイル選択の場所一覧を開けません"
         }
