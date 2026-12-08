@@ -65,7 +65,7 @@ for screen in home photo photo-result track review playback result; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$screen.png" "$test_dir/screenshots/$screen.png"
 done
 # Fast encoders may finish before UiAutomator sees a progress screen.
-for optional_screen in overlap-edit export notification export-progress review-trim review-mirror; do
+for optional_screen in review-sdr overlap-edit export notification export-progress review-trim review-mirror; do
   if "${device_adb[@]}" shell test -f "/sdcard/Download/BokashiTests/$run_id/$optional_screen.png"; then
     "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$optional_screen.png" "$test_dir/screenshots/$optional_screen.png"
   fi
@@ -112,3 +112,4 @@ for file in face-dropout.json face-dropout-export.mp4; do
 done
 python3 tools/audit_face_dropout.py "$test_dir/face-dropout" | tee "$test_dir/face-dropout-audit.json"
 "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/private-preview.json" "$test_dir/private-preview.json"
+"${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/sdr-review.json" "$test_dir/sdr-review.json"
