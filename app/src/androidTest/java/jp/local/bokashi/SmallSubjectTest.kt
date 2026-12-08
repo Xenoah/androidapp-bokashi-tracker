@@ -1,5 +1,6 @@
 package jp.local.bokashi
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -14,31 +15,38 @@ import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
+internal data class SmallSubjectScene(val image: Bitmap, val faces: List<Box>, val bodies: List<Box>)
+
+internal fun smallSubjectScene(ctx: Context): SmallSubjectScene {
+    val source = Pictures.peopleSample(ctx)
+    val image = Bitmap.createBitmap(1280, 800, Bitmap.Config.ARGB_8888)
+    val positions = listOf(125 to 100, 835 to 501)
+    val faces = mutableListOf<Box>()
+    val bodies = mutableListOf<Box>()
+    val canvas = Canvas(image)
+    canvas.drawColor(Color.rgb(195, 195, 195))
+    for ((x, y) in positions) {
+        val target = Rect(x, y, x + 240, y + 160)
+        canvas.drawBitmap(source, null, target, Paint(Paint.FILTER_BITMAP_FLAG))
+        fun region(l: Int, t: Int, r: Int, b: Int) =
+            Box(
+                (x + l * 240f / 900) / image.width,
+                (y + t * 160f / 600) / image.height,
+                (x + r * 240f / 900) / image.width,
+                (y + b * 160f / 600) / image.height,
+            )
+        faces += listOf(region(207, 82, 249, 134), region(641, 68, 688, 122))
+        bodies += listOf(region(153, 63, 298, 570), region(581, 45, 755, 570))
+    }
+    source.recycle()
+    return SmallSubjectScene(image, faces, bodies)
+}
+
 class SmallSubjectTest {
     @Test
     fun tiledScanFindsSmallFacesAndMapsThemBackToBothCorners() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
-        val source = Pictures.peopleSample(ctx)
-        val image = Bitmap.createBitmap(1280, 800, Bitmap.Config.ARGB_8888)
-        val positions = listOf(125 to 100, 835 to 501)
-        val faces = mutableListOf<Box>()
-        val bodies = mutableListOf<Box>()
-        val canvas = Canvas(image)
-        canvas.drawColor(Color.rgb(195, 195, 195))
-        for ((x, y) in positions) {
-            val target = Rect(x, y, x + 240, y + 160)
-            canvas.drawBitmap(source, null, target, Paint(Paint.FILTER_BITMAP_FLAG))
-            fun region(l: Int, t: Int, r: Int, b: Int) =
-                Box(
-                    (x + l * 240f / 900) / image.width,
-                    (y + t * 160f / 600) / image.height,
-                    (x + r * 240f / 900) / image.width,
-                    (y + b * 160f / 600) / image.height,
-                )
-            faces += listOf(region(207, 82, 249, 134), region(641, 68, 688, 122))
-            bodies += listOf(region(153, 63, 298, 570), region(581, 45, 755, 570))
-        }
-        source.recycle()
+        val (image, faces, bodies) = smallSubjectScene(ctx)
         fun coverage(a: Box, b: Box): Float {
             val w = max(0f, min(a.right, b.right) - max(a.left, b.left))
             val h = max(0f, min(a.bottom, b.bottom) - max(a.top, b.top))

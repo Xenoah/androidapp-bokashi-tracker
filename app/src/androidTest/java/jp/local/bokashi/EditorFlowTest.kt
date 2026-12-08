@@ -3,6 +3,7 @@ package jp.local.bokashi
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.SystemClock
@@ -284,11 +285,16 @@ class EditorFlowTest {
         }
     }
 
-    private fun withPickedSample(isVideo: Boolean, edit: () -> Unit) {
-        val type = if (isVideo) "video/mp4" else "image/jpeg"
+    private fun withPickedSample(isVideo: Boolean, image: Bitmap? = null, edit: () -> Unit) {
+        val type = when {
+            isVideo -> "video/mp4"
+            image != null -> "image/png"
+            else -> "image/jpeg"
+        }
         val sample = if (isVideo) "camera.mp4" else "studio.jpg"
         val token = "BKT${System.currentTimeMillis()%10_000_000}"
-        val display = "$token.${sample.substringAfterLast('.')}"
+        val extension = if (image != null) "png" else sample.substringAfterLast('.')
+        val display = "$token.$extension"
         val collection =
             if (isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI
             else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
@@ -305,7 +311,8 @@ class EditorFlowTest {
         val input = requireNotNull(ctx.contentResolver.insert(collection, vals))
         try {
             ctx.contentResolver.openOutputStream(input)!!.use { out ->
-                ctx.assets.open("sample/$sample").use { it.copyTo(out) }
+                if (image != null) check(image.compress(Bitmap.CompressFormat.PNG, 100, out))
+                else ctx.assets.open("sample/$sample").use { it.copyTo(out) }
             }
             vals.clear()
             vals.put(MediaStore.MediaColumns.IS_PENDING, 0)
@@ -359,6 +366,36 @@ class EditorFlowTest {
             device.click(rect.centerX(), rect.centerY())
             assertTrue(device.wait(Until.hasObject(By.text("モザイク 1か所")), timeout))
         }
+
+    @Test
+    fun pickSmallFacesEnableDetailAndReopenTheDetectedPhoto() {
+        grantNotification()
+        val (image, _, _) = smallSubjectScene(ctx)
+        try {
+            withPickedSample(false, image) {
+                val store = PhotoStore(ctx)
+                val oldId = store.request()?.id
+                val option = "小さい顔・人物も探す（時間がかかります）"
+                click(option)
+                click("自動検出")
+                await(12 * 60_000L) {
+                    store.request()?.id != oldId && !store.state().running
+                }
+                assertEquals(store.state().message, "detected", store.state().phase)
+                val request = requireNotNull(store.request())
+                assertTrue(request.detail)
+                assertEquals(4, request.kinds.count { it == "face" })
+                assertFalse(request.people)
+                launch()
+                click("前回の写真編集を開く")
+                assertTrue(find(option).isChecked)
+                find("モザイク 4か所")
+                assertImportedWindowIsPrivate()
+            }
+        } finally {
+            image.recycle()
+        }
+    }
 
     @Test
     fun pickAVideoAddTwoAnchorsCancelAndRetry() {
