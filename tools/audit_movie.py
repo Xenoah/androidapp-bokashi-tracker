@@ -221,6 +221,49 @@ def compare_pixels(source, output):
     }
 
 
+def audit_bag(source, output, tracking):
+    plan = json.loads(tracking.read_text())
+    assert plan["frames_for_review"] == [5, 6, 7]
+    width, height, count, cell = 704, 480, 12, 36
+    original, saved = luma(source), luma(output)
+    stride = width * height
+    assert len(original) == len(saved) == count * stride
+    assert len(plan["mask_by_frame"]) == count
+    residual, texture, outside = [], [], []
+    for i, mask in enumerate(plan["mask_by_frame"]):
+        if i in plan["frames_for_review"]:
+            assert mask is None
+            mask = [0, 0, 1, 1]
+        x0,y0 = math.floor(mask[0]*width),math.floor(mask[1]*height)
+        x1,y1 = math.ceil(mask[2]*width),math.ceil(mask[3]*height)
+        base = i * stride
+        before_errors, after_errors, outside_errors = [], [], []
+        for top in range(y0, y1, cell):
+            for left in range(x0, x1, cell):
+                bottom,right = min(top+cell,y1),min(left+cell,x1)
+                area = (bottom-top)*(right-left)
+                total = sum(sum(original[base+y*width+left:base+y*width+right]) for y in range(top,bottom))
+                avg = total / area
+                for y in range(top+2,bottom-2,3):
+                    for x in range(left+2,right-2,3):
+                        at = base+y*width+x
+                        before_errors.append(abs(original[at]-avg))
+                        after_errors.append(abs(saved[at]-avg))
+        for y in range(0,height,5):
+            for x in range(0,width,5):
+                if x<x0-4 or x>=x1+4 or y<y0-4 or y>=y1+4:
+                    at=base+y*width+x
+                    outside_errors.append(abs(original[at]-saved[at]))
+        residual.append(round(statistics.mean(after_errors),3))
+        texture.append(round(statistics.mean(before_errors),3))
+        outside.append(round(statistics.mean(outside_errors),3) if outside_errors else None)
+    assert all(b>5 and a<5 and a/b<.35 for a,b in zip(residual, texture)), (residual,texture)
+    assert max(x for x in outside if x is not None)<6, outside
+    return {"frames_checked":count, "full_frame_mosaic":plan["frames_for_review"],
+            "output_block_mean_error":residual, "source_block_mean_error":texture,
+            "outside_mae":outside, **audit_audio(source, output)}
+
+
 def audit_mirror(source, output):
     # The input supplied by the instrumentation is horizontally reflected and then rotated
     # clockwise. Construct that reference from the original unmodified RGB chart on the host.
@@ -284,6 +327,8 @@ if __name__ == "__main__":
         report = audit_audio(Path(sys.argv[2]), Path(sys.argv[3]))
     elif len(sys.argv) == 4 and sys.argv[1] == "--full-hd":
         report = audit_full_hd(Path(sys.argv[2]), Path(sys.argv[3]))
+    elif len(sys.argv) == 5 and sys.argv[1] == "--bag":
+        report = audit_bag(*(Path(item) for item in sys.argv[2:]))
     elif len(sys.argv) == 4 and sys.argv[1] == "--mirror":
         report = audit_mirror(Path(sys.argv[2]), Path(sys.argv[3]))
     elif len(sys.argv) == 4 and sys.argv[1] == "--video-edit":

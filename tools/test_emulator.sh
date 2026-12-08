@@ -75,3 +75,7 @@ for evidence in video-orientations.json mirror-90-export.mp4; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$evidence" "$test_dir/$evidence"
 done
 python3 tools/audit_movie.py --mirror app/src/androidTest/assets/orientation-chart.mp4 "$test_dir/mirror-90-export.mp4" | tee "$test_dir/mirror-audit.json"
+for evidence in platform-evaluation.json platform-tracking.json platform-bag-export.mp4; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$evidence" "$test_dir/$evidence"
+done
+python3 tools/audit_movie.py --bag app/src/androidTest/assets/platform-bag.mp4 "$test_dir/platform-bag-export.mp4" "$test_dir/platform-tracking.json" | tee "$test_dir/platform-bag-audit.json"

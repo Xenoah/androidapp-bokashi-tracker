@@ -1,0 +1,63 @@
+{
+  "size": [
+    1536,
+    1024
+  ],
+  "format": "left,top,right,bottom in source pixels",
+  "subjects": [
+    {
+      "label": "front",
+      "person": [
+        98,
+        73,
+        372,
+        910
+      ],
+      "face": [
+        230,
+        107,
+        307,
+        193
+      ]
+    },
+    {
+      "label": "profile",
+      "person": [
+        530,
+        183,
+        864,
+        747
+      ],
+      "face": [
+        655,
+        206,
+        706,
+        266
+      ]
+    },
+    {
+      "label": "rear",
+      "person": [
+        1049,
+        267,
+        1130,
+        498
+      ]
+    },
+    {
+      "label": "hand_over_face",
+      "person": [
+        932,
+        317,
+        1452,
+        913
+      ],
+      "face": [
+        1290,
+        369,
+        1363,
+        447
+      ]
+    }
+  ]
+}
