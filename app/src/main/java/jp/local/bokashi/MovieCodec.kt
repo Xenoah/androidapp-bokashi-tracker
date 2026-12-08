@@ -30,7 +30,7 @@ object MovieCodec {
         uri: Uri,
         info: ClipInfo,
         check: () -> Unit,
-        previewIndex: Int? = null,
+        previewFrames: IntRange? = null,
         visit: (Int, Long, Planar) -> Unit,
     ): String {
         val ex = MediaExtractor()
@@ -55,7 +55,8 @@ object MovieCodec {
                 format.getByteBuffer(key)?.duplicate()?.let { digest.update(it) }
             }
             ex.selectTrack(track)
-            val previewTime = previewIndex?.let { info.times[it] }
+            val previewTime = previewFrames?.let { info.times[it.first] }
+            val previewEnd = previewFrames?.let { info.times[it.last] }
             if (previewTime != null) {
                 ex.seekTo(
                     (previewTime - info.timeShiftUs).coerceAtLeast(0),
@@ -121,9 +122,11 @@ object MovieCodec {
                         val presented =
                             if (out.size > 0) info.visibleTime(out.presentationTimeUs) else null
                         if (
-                            presented != null && (previewTime == null || presented == previewTime)
+                            presented != null &&
+                                (previewTime == null ||
+                                    presented in previewTime..requireNotNull(previewEnd))
                         ) {
-                            val index = previewIndex ?: count
+                            val index = (previewFrames?.first ?: 0) + count
                             require(index < info.times.size && info.times[index] == presented) {
                                 "フレームの時刻がプレビューと一致しません。"
                             }
@@ -131,7 +134,7 @@ object MovieCodec {
                                 .use { frame.read(it) }
                             if (info.mirrorInput) frame.mirrorHorizontally()
                             visit(index, presented, frame)
-                            if (previewIndex != null) return ""
+                            if (index == previewFrames?.last) return ""
                             count++
                         }
                     } finally {
@@ -161,10 +164,50 @@ object MovieCodec {
         maxEdge: Int = 640,
     ): android.graphics.Bitmap {
         var result: android.graphics.Bitmap? = null
-        decode(ctx, uri, info, {}, index) { _, _, picture ->
+        decode(ctx, uri, info, {}, index..index) { _, _, picture ->
             result = picture.bitmap(info, maxEdge)
         }
         return requireNotNull(result) { "編集区間のコマを読み込めませんでした。" }
+    }
+
+    private fun applyMark(
+        picture: Planar,
+        mark: FrameMark,
+        projectStrength: Int,
+        coverGaps: Boolean,
+        rotation: Int,
+    ) {
+        val boxes = if (mark.issue.isNotEmpty() && coverGaps) listOf(full) else mark.boxes
+        for (box in boxes) picture.mosaic(box, projectStrength, rotation)
+    }
+
+    /** Render a short sequence from the source YUV planes using the same operation as export. */
+    internal fun reviewFrames(
+        ctx: Context,
+        project: Project,
+        info: ClipInfo,
+        plan: Plan,
+        indices: IntRange,
+        maxEdge: Int,
+    ): List<android.graphics.Bitmap> {
+        require(
+            indices.first in info.times.indices &&
+                indices.last in indices.first until info.times.size
+        )
+        val frames = ArrayList<android.graphics.Bitmap>(indices.count())
+        try {
+            decode(ctx, project.uri, info, {}, indices) { index, time, picture ->
+                val mark = plan.frames[index]
+                require(mark.pts == time) { "フレームの時刻が確認結果と一致しません。再解析してください。" }
+                applyMark(picture, mark, project.strength, project.coverGaps, info.rotation)
+                frames.add(picture.bitmap(info, maxEdge))
+            }
+            require(frames.size == indices.count()) { "確認用のコマを読み込めませんでした。" }
+            return frames
+        } catch (failure: Throwable) {
+            frames.forEach { it.recycle() }
+            throw failure
+        }
     }
 
     fun analyze(
@@ -286,10 +329,7 @@ object MovieCodec {
                             val current =
                                 decode(ctx, uri, info, check) { index, time, picture ->
                                     val mark = plan.frames[index]
-                                    val boxes =
-                                        if (mark.issue.isNotEmpty() && coverGaps) listOf(full)
-                                        else mark.boxes
-                                    for (b in boxes) picture.mosaic(b, strength, info.rotation)
+                                    applyMark(picture, mark, strength, coverGaps, info.rotation)
                                     feed(picture, time)
                                     progress(index + 1, info.times.size)
                                 }

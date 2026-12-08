@@ -117,19 +117,20 @@ class ReviewTimelineTest {
             try {
                 val original = Clips.inspect(ctx, Uri.fromFile(raw))
                 fun errorAgainst(physicalFrame: Int): Double {
-                    val src = Clips.preview(ctx, Uri.fromFile(raw), original, physicalFrame)
-                    val expected =
-                        try {
-                            Pictures.render(src, listOf(mask), project.strength)
-                        } finally {
-                            src.recycle()
-                        }
+                    val expected = Clips.preview(ctx, Uri.fromFile(raw), original, physicalFrame)
                     try {
                         assertEquals(expected.width, actual.width)
                         assertEquals(expected.height, actual.height)
                         var error = 0L
                         var n = 0
                         for (y in 104 until 200 step 2) for (x in 35 until 320 step 2) {
+                            if (
+                                mask.contains(
+                                    (x + .5f) / expected.width,
+                                    (y + .5f) / expected.height,
+                                )
+                            )
+                                continue
                             error +=
                                 abs(
                                     Color.green(expected.getPixel(x, y)) -

@@ -187,10 +187,10 @@ class VideoOrientationTest {
             val mask = Box(.12f, .18f, .42f, .46f)
             val store = VideoStore(ctx)
             val project = store.create(uri, true)
-            store.writePlan(
-                project,
-                Plan(clip.times.map { FrameMark(it, listOf(mask)) }, "0".repeat(64)),
-            )
+            val anchors = clip.times.indices.associateWith { Anchor(listOf(mask), false) }
+            val plan =
+                MovieCodec.analyze(ctx, uri, clip, anchors, false, false, {}, { _, _ -> }, false)
+            store.writePlan(project, plan)
             store.state(JobState("ready", "解析完了", 100))
             val index = clip.times.lastIndex
             activity =
@@ -206,20 +206,46 @@ class VideoOrientationTest {
             val actual = displayedReviewBitmap(activity)
             try {
                 verifyCorners(actual, case.corners)
-                val plain = Clips.preview(ctx, uri, clip, index)
-                val expected =
-                    try {
-                        Pictures.render(plain, listOf(mask), project.strength)
-                    } finally {
-                        plain.recycle()
-                    }
-                try {
-                    assertTrue(
-                        "The displayed pixels differ from the reviewed mask",
-                        expected.sameAs(actual),
+                val output =
+                    MovieCodec.export(
+                        ctx,
+                        uri,
+                        clip,
+                        plan,
+                        project.strength,
+                        false,
+                        {},
+                        {},
+                        { _, _ -> },
                     )
+                try {
+                    val saved =
+                        Clips.preview(
+                            ctx,
+                            output,
+                            Clips.inspect(ctx, output).copy(needsExactPreview = true),
+                            index,
+                        )
+                    try {
+                        assertEquals(saved.width, actual.width)
+                        assertEquals(saved.height, actual.height)
+                        val region = Pictures.pixels(mask, actual.width, actual.height)
+                        var total = 0L
+                        for (y in region.top until region.bottom) for (x in
+                            region.left until region.right) {
+                            total +=
+                                abs(
+                                    Color.green(saved.getPixel(x, y)) -
+                                        Color.green(actual.getPixel(x, y))
+                                )
+                        }
+                        val mae = total.toDouble() / (region.width() * region.height())
+                        assertTrue("Rotated mosaic MAE $mae", mae <= 4.0)
+                    } finally {
+                        saved.recycle()
+                    }
                 } finally {
-                    expected.recycle()
+                    ctx.contentResolver.delete(output, null, null)
                 }
                 TestEvidence.write(ctx, "review-mirror.png", "image/png") { out ->
                     val screen = requireNotNull(inst.uiAutomation.takeScreenshot())

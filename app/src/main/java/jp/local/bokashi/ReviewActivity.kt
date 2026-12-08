@@ -18,7 +18,8 @@ class ReviewActivity : StudioActivity() {
     private lateinit var image: ImageView
     private lateinit var caption: TextView
     private lateinit var play: Button
-    private var decoder: ClipFrameReader? = null
+    private val upcoming = ArrayDeque<android.graphics.Bitmap>()
+    private var nextBufferedIndex = -1
     private var index = 0
     private var playing = false
     private var inFlight = false
@@ -73,7 +74,6 @@ class ReviewActivity : StudioActivity() {
                 plan = requireNotNull(store.plan(project)) { "先に動画を解析してください。" }
                 clip = Clips.inspect(this, project.uri)
                 require(clip.times.size == plan.frames.size)
-                decoder = ClipFrameReader(this, project.uri, clip, 640)
             }
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
@@ -93,18 +93,19 @@ class ReviewActivity : StudioActivity() {
         val start = SystemClock.elapsedRealtime()
         work.execute {
             val result = runCatching {
-                val src = requireNotNull(decoder).read(target)
-                val mark = plan.frames[target]
-                val areas =
-                    if (mark.issue.isNotEmpty() && project.coverGaps) listOf(Box(0f, 0f, 1f, 1f))
-                    else mark.boxes
-                if (areas.isEmpty()) src
-                else
-                    try {
-                        Pictures.render(src, areas, project.strength)
-                    } finally {
-                        src.recycle()
-                    }
+                if (target != nextBufferedIndex || upcoming.isEmpty()) {
+                    releaseBuffered()
+                    // Show the first requested frame promptly. Reuse one codec for each small
+                    // batch during continuous playback, even for rotated or trimmed input.
+                    val end =
+                        if (target == nextBufferedIndex) min(target + 3, clip.times.lastIndex)
+                        else target
+                    upcoming.addAll(
+                        MovieCodec.reviewFrames(this, project, clip, plan, target..end, 640)
+                    )
+                }
+                nextBufferedIndex = target + 1
+                upcoming.removeFirst()
             }
             runOnUiThread {
                 inFlight = false
@@ -168,9 +169,13 @@ class ReviewActivity : StudioActivity() {
         out.putInt("index", index)
     }
 
+    private fun releaseBuffered() {
+        while (upcoming.isNotEmpty()) upcoming.removeFirst().recycle()
+    }
+
     override fun onDestroy() {
         handler.removeCallbacks(next)
-        work.execute { decoder?.close() }
+        work.execute { releaseBuffered() }
         work.shutdown()
         super.onDestroy()
     }
