@@ -194,3 +194,11 @@ v0.10.0最終候補はAndroid 11で重なった顔と全身の選択・移動・
 v0.9.0はオフラインのAndroid 10でタグ版42件がすべて初回に合格し、別試験でプロセス終了後に未完の出力を回収して1080p全72コマ・音声283パケットを書き出した。確認用ZIPに実画面11枚と出力ファイルを収録した。SHA-256 `da3e5cccbf3d6f7b2adf1285f8710e59bdf372a9291fe2939ce01e72dd2da429`。[タグ版試験](tests/v0.9.0/tagged-android10/test-summary.json)・検証ZIP
 
 v0.10.0のコミットは `e32af536f97a1e5d8582c079e8e32cccba5fe5ed`。ARM64版SHA-256は `0187c5e1dcc8dcc3e1b18ef7115fcf024593763d7d61f9a177bccce5905673bd`。汎用版SHA-256は `4ac2fe98650c8aaf7d789832a3ad7817b1e8d7f7e06efec0080d34147d32c48c`。APKと試験済み候補の全ZIP項目を照合し、埋め込みコミット番号のみが異なる。Android 11でも60秒の全720コマとAAC2814パケットが一致し、時刻のずれは0だった。Android 11でタグ版全44件の試験を開始した。ARM64版・汎用版・ソースとGit履歴・顔の枠だけを動かした実画面
+
+## 21時45分UTCの端末試験
+
+v0.10.0候補は別の新規Android 10でも7件が最終試行で合格。システムUIの応答停止後に同じバイナリでタップ試験を再実行し、顔枠のみの移動・削除を確認した。[全試行](tests/v0.10.0/android10-fresh/summary.json)
+
+Android 11のGoogle APIsイメージでARM64版を動かす専用ゲストを起動した。エミュレータが7.2GiBの初期空きを要求したため、以前の失敗したAndroid 16試験の空の書き込みディスクと再取得可能なSDKキャッシュを整理した。元SDK ZIPの配布元と検証値を `/workspace/artifacts/arm64-android11/recoverable-sdk-cache.json` に保存した。タグ版をインストールできたかは未確認。
+
+v0.11.0の初回候補ではAndroid 10で顔の遮蔽2コマの全面モザイク、縞模様の画面保護、v0.9.0から更新して中断中の72コマを再保存できた。色票2件が失敗。H.264の原色が未指定のときに行列が失われ、出力MP4に色情報が欠落していた。SPSの行列を読む修正とテストを `sdr-preview` に実装した。修正候補は `/workspace/artifacts/v0.11.0/color-fixed`。単体試験18件が合格し、Androidで再試験する。
