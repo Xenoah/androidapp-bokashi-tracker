@@ -25,7 +25,10 @@ for name, chart in reference.items():
     original, encoded = streams(source), streams(output)
     stream = encoded["streams"][0]
     assert (stream["width"],stream["height"]) == (192,96)
-    assert stream["color_range"] == chart["range"], (name,stream)
+    # A full-range source may be encoded with explicitly remapped limited-range samples
+    # on a device that cannot signal full range. RGB error is verified below for both paths.
+    output_range = stream["color_range"]
+    assert output_range == chart["range"] or (chart["range"], output_range) == ("pc", "tv"), (name,stream)
     assert stream["color_space"] == chart["matrix"], (name,stream)
     assert [f["best_effort_timestamp_time"] for f in original["frames"]] == [f["best_effort_timestamp_time"] for f in encoded["frames"]]
     a,b = pixels(source),pixels(output)
@@ -44,6 +47,6 @@ for name, chart in reference.items():
                 diffs.append(abs(a[pos]-b[pos]))
         changes.append(round(statistics.mean(diffs),3))
     assert max_error <= 9 and min(changes) >= 11, (name,max_error,changes)
-    results[name] = {"frames":3,"matrix":stream["color_space"],"range":stream["color_range"],
+    results[name] = {"frames":3,"matrix":stream["color_space"],"source_range":chart["range"],"range":stream["color_range"],
                      "maximum_outside_chart_channel_error":max_error,"masked_green_mae_by_frame":changes}
 print(json.dumps(results,indent=2))

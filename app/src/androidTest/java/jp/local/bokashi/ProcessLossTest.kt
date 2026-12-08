@@ -95,24 +95,31 @@ class ProcessLossTest {
         openHome()
         select("前回の動画編集を開く")
         select("動画を書き出す")
-        select("書き出す")
-        device.pressHome()
-        waitFor(180_000, "waiting for a real pending output") {
-            store.state().phase == "export" &&
-                store.state().percent in 3..90 &&
-                store.prefs.getString("pending", null) != null
+        val prefs = store.prefs
+        val observer = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "percent") {
+                val state = store.state()
+                val current = prefs.getString("pending", null)
+                if (current != null && state.phase == "export" && state.percent in 3..90 &&
+                    pendingFlag(Uri.parse(current)) == 1) {
+                    inst.sendStatus(2, Bundle().apply {
+                        putString("pendingOutput", current)
+                        putString("projectBeforeStop", project.id)
+                        putString("exportPercent", state.percent.toString())
+                    })
+                    // Hold this dedicated instrumentation process at a real partially written
+                    // file. The host force-stops it and independently starts the recovery test.
+                    android.os.Process.sendSignal(android.os.Process.myPid(), android.system.OsConstants.SIGSTOP)
+                }
+            }
         }
-        val uri = Uri.parse(requireNotNull(store.prefs.getString("pending", null)))
-        assertEquals(1, pendingFlag(uri))
-        inst.sendStatus(
-            2,
-            Bundle().apply {
-                putString("pendingOutput", uri.toString())
-                putString("projectBeforeStop", project.id)
-                putString("exportPercent", store.state().percent.toString())
-            },
-        )
-        waitFor(180_000, "host did not stop the process during export") { false }
+        prefs.registerOnSharedPreferenceChangeListener(observer)
+        try {
+            select("書き出す")
+            waitFor(180_000, "host did not stop the process during export") { false }
+        } finally {
+            prefs.unregisterOnSharedPreferenceChangeListener(observer)
+        }
     }
 
     @Test

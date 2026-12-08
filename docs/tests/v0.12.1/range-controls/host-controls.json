@@ -1,0 +1,60 @@
+{
+  "source": "generated SDR charts encoded on Android 10, then converted or deliberately mislabeled with FFmpeg",
+  "correctly_converted": {
+    "chart-601-full.mp4": {
+      "frames": 3,
+      "matrix": "smpte170m",
+      "source_range": "pc",
+      "range": "tv",
+      "maximum_outside_chart_channel_error": 2,
+      "masked_green_mae_by_frame": [
+        23.283,
+        23.327,
+        23.367
+      ]
+    },
+    "chart-601-limited.mp4": {
+      "frames": 3,
+      "matrix": "smpte170m",
+      "source_range": "tv",
+      "range": "tv",
+      "maximum_outside_chart_channel_error": 2,
+      "masked_green_mae_by_frame": [
+        23.162,
+        23.162,
+        23.162
+      ]
+    },
+    "chart-709-full.mp4": {
+      "frames": 3,
+      "matrix": "bt709",
+      "source_range": "pc",
+      "range": "tv",
+      "maximum_outside_chart_channel_error": 3,
+      "masked_green_mae_by_frame": [
+        23.879,
+        23.921,
+        23.919
+      ]
+    },
+    "chart-709-limited.mp4": {
+      "frames": 3,
+      "matrix": "bt709",
+      "source_range": "tv",
+      "range": "tv",
+      "maximum_outside_chart_channel_error": 2,
+      "masked_green_mae_by_frame": [
+        23.957,
+        23.957,
+        23.957
+      ]
+    }
+  },
+  "wrong_label_control": "AssertionError: ('chart-601-full.mp4', 15, [23.603, 23.668, 23.697])",
+  "jvm": {
+    "tests": 19,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  }
+}

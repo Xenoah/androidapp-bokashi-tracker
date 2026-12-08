@@ -321,29 +321,39 @@ object MovieCodec {
             )
         try {
             pending(dest)
-            val fd = requireNotNull(resolver.openFileDescriptor(dest, "rw"))
-            ParcelFileDescriptor.AutoCloseOutputStream(fd).use { output ->
-                Mp4Muxer.Builder(SeekableMuxerOutput.of(output))
-                    .setSampleBatchingEnabled(false)
-                    .setAttemptStreamableOutputEnabled(false)
-                    .build()
-                    .use { mux ->
-                        mux.addMetadataEntry(Mp4OrientationData(info.rotation))
-                        encode(ctx, uri, info, mux, check) { feed ->
-                            val current =
-                                decode(ctx, uri, info, check) { index, time, picture ->
-                                    val mark = plan.frames[index]
-                                    applyMark(picture, mark, strength, coverGaps, info.rotation)
-                                    feed(picture, time)
-                                    progress(index + 1, info.times.size)
+            fun writeOutput(normalizeFullRange: Boolean) {
+                val fd = requireNotNull(resolver.openFileDescriptor(dest, "rwt"))
+                ParcelFileDescriptor.AutoCloseOutputStream(fd).use { output ->
+                    Mp4Muxer.Builder(SeekableMuxerOutput.of(output))
+                        .setSampleBatchingEnabled(false)
+                        .setAttemptStreamableOutputEnabled(false)
+                        .build()
+                        .use { mux ->
+                            mux.addMetadataEntry(Mp4OrientationData(info.rotation))
+                            encode(ctx, uri, info, mux, check, normalizeFullRange) { feed ->
+                                val current =
+                                    decode(ctx, uri, info, check) { index, time, picture ->
+                                        val mark = plan.frames[index]
+                                        applyMark(picture, mark, strength, coverGaps, info.rotation)
+                                        feed(picture, time)
+                                        progress(index + 1, info.times.size)
+                                    }
+                                require(
+                                    plan.sourceSignature == null || plan.sourceSignature == current
+                                ) {
+                                    "解析後に元の動画が変わりました。枠を確認し、もう一度解析してください。"
                                 }
-                            require(
-                                plan.sourceSignature == null || plan.sourceSignature == current
-                            ) {
-                                "解析後に元の動画が変わりました。枠を確認し、もう一度解析してください。"
                             }
                         }
-                    }
+                }
+            }
+            try {
+                writeOutput(false)
+            } catch (_: EncoderUsesLimitedRange) {
+                // Discard the unfinished muxer and start the same hidden file again. Some
+                // encoders ignore full-range requests and explicitly signal limited range.
+                check()
+                writeOutput(true)
             }
             check()
             values.clear()
@@ -386,12 +396,15 @@ object MovieCodec {
         }
     }
 
+    private class EncoderUsesLimitedRange : Exception()
+
     private fun encode(
         ctx: Context,
         uri: Uri,
         info: ClipInfo,
         mux: Mp4Muxer,
         check: () -> Unit,
+        normalizeFullRange: Boolean,
         frames: (((Planar, Long) -> Unit)) -> Unit,
     ) {
         var encoder: MediaCodec? = null
@@ -455,7 +468,11 @@ object MovieCodec {
             // Some accelerated AVC encoders accept a full-range input but emit limited-range
             // SPS flags. Use a supported software encoder for these inputs when available.
             val fullRange = format.getInteger(MediaFormat.KEY_COLOR_RANGE, 0) == MediaFormat.COLOR_RANGE_FULL
-            val software = if (fullRange) {
+            if (normalizeFullRange) {
+                check(fullRange)
+                format.setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
+            }
+            val software = if (fullRange && !normalizeFullRange) {
                 MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.firstOrNull { candidate ->
                     candidate.isEncoder && candidate.isSoftwareOnly && !candidate.isAlias &&
                         candidate.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) } &&
@@ -476,10 +493,10 @@ object MovieCodec {
                     require(videoTrack < 0)
                     val outputFormat = codec.outputFormat
                     val codedRange = VideoColor.fromFormat(outputFormat)?.range
-                    require(
-                        !fullRange || codedRange == null || codedRange == MediaFormat.COLOR_RANGE_FULL
-                    ) {
-                        "この端末のエンコーダーでは元の動画の色域を保持できません。"
+                    if (fullRange && !normalizeFullRange && codedRange == MediaFormat.COLOR_RANGE_LIMITED)
+                        throw EncoderUsesLimitedRange()
+                    require(!normalizeFullRange || codedRange != MediaFormat.COLOR_RANGE_FULL) {
+                        "この端末では動画の色域を正しく書き出せません。"
                     }
                     videoTrack =
                         mux.addTrack(
@@ -527,6 +544,7 @@ object MovieCodec {
             }
             frames { picture, time ->
                 val i = input()
+                if (normalizeFullRange) picture.convertFullToLimitedRange()
                 requireNotNull(codec.getInputImage(i)) { "この端末ではこのサイズの動画を書き出せません。" }
                     .use { picture.write(it) }
                 codec.queueInputBuffer(i, 0, info.width * info.height * 3 / 2, time, 0)

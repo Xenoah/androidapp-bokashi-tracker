@@ -253,6 +253,20 @@ class Planar(val w: Int, val h: Int) {
         flip(v, w / 2)
     }
 
+    internal fun convertFullToLimitedRange() {
+        fun convert(plane: ByteArray, table: ByteArray) {
+            for (i in plane.indices) plane[i] = table[plane[i].toInt() and 255]
+        }
+        convert(y, limitedLuma)
+        convert(u, limitedChroma)
+        convert(v, limitedChroma)
+    }
+
+    private companion object {
+        val limitedLuma = ByteArray(256) { (16 + (219 * it + 127) / 255).toByte() }
+        val limitedChroma = ByteArray(256) { (16 + (224 * it + 127) / 255).toByte() }
+    }
+
     fun write(image: Image) {
         plane(image, 0, y, true)
         plane(image, 1, u, true)
