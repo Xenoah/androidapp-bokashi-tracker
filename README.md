@@ -4,7 +4,7 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 
 ## 実際の画面
 
-Android 11で署名済みv0.8.0を操作し、アプリに同梱した生成素材で撮影しました。
+Android 10で署名済みv0.9.0の最終候補を操作し、アプリに同梱した生成素材で撮影しました。
 
 | 素材を選ぶ | 写真の顔・全身を確認 | 動画で追跡する範囲 |
 | --- | --- | --- |
@@ -12,7 +12,9 @@ Android 11で署名済みv0.8.0を操作し、アプリに同梱した生成素�
 
 | 追跡結果を確認 | 書き出し中 | 保存した動画を再生 |
 | --- | --- | --- |
-| <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export.png" alt="書き出し1／36フレームの進捗とキャンセルボタン" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
+| <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export.png" alt="書き出し8／36フレームの進捗とキャンセルボタン" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
+
+保存した写真は結果画面で実際のピクセル寸法を確認できます。[900 × 600の写真を保存した画面](docs/screenshots/photo-result.png)
 
 書き出し前に連続プレビューを再生し、途中のコマから修正できます。[連続プレビューの実画面](docs/screenshots/playback.png)・[反転・回転した動画の連続プレビュー](docs/screenshots/review-mirror.png)
 
@@ -36,6 +38,10 @@ Android 15以降では、アプリを画面に表示していない間のメデ�
 - 顔はYuNet、全身はNanoDet、任意枠にはViTTrackと模様照合を使います。「手動枠の追跡にAIを使う」を外すと軽量な模様照合に切り替わります。[モデル・素材の出典、ライセンス、SHA-256](docs/MODELS.md)
 
 ## 保存ファイルの検証
+
+v0.9.0では、ファイル選択画面から48メガピクセルの縦向き写真を開き、縮小確認の取り消し、枠を残したままの再選択、保存、結果の寸法表示までをAndroid 10で確認しました。表示方向6000 × 8000に対し、この端末の保存サイズは4898 × 6531でした。別のデコーダーでPNGを読み、枠内の画素が変わり、枠外の緑成分の平均誤差は0.162／255、原本のハッシュは一致しました。端末のメモリに応じて保存可能な寸法は変わります。[保存した画素とメタデータの検査](docs/verification/v0.9.0/android10/large-ui-audit.json)・[初回を含む編集試験6件](docs/tests/v0.9.0/android10/final-attempts.json)
+
+Android 15でも同じ原本を3172 × 4230で保存しました。Android 15の最終候補の選択試験は7件中6件が合格し、OSの時間上限コールバックを待つ1件は完走しませんでした。Android 11の大きな画像の選択ではOS側のメディアプロバイダーが応答停止しました。[Android 15の端末ログ](docs/tests/v0.9.0/android15-hd/summary.json)・[Android 11の記録](docs/tests/v0.9.0/android11-provider-interruption.txt)
 
 Android 11・オフラインのv0.8.0で、向き・見落とし・追跡の修正を確認しました。最終候補では写真・動画の編集画面、1080p素材、トリミングと鏡像の連続プレビューを含む7項目が最終試行で合格しました。初回はシステムUIの応答停止ダイアログが表示され、1項目を同じAPKで再試行しました。[端末ごとの試行](docs/tests/v0.8.0/android11-hd/final-attempts.json)・[保存した36コマと音声](docs/verification/v0.8.0/android11-hd/frame-audit.json)
 

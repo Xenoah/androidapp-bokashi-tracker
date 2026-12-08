@@ -1,0 +1,74 @@
+{
+  "runs": [
+    {
+      "file": "large-picker.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "failed": 1
+      }
+    },
+    {
+      "file": "editor-flows.txt",
+      "declared": 5,
+      "ended": true,
+      "status_counts": {
+        "passed": 5
+      }
+    },
+    {
+      "file": "large-picker-retry.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 6,
+  "latest_counts": {
+    "passed": 6
+  },
+  "attempts": {
+    "jp.local.bokashi.EditorFlowTest#pickLargeRotatedPhotoAndApproveTheDisplayedExportSize": [
+      {
+        "file": "large-picker.txt",
+        "status": "failed"
+      },
+      {
+        "file": "large-picker-retry.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave": [
+      {
+        "file": "editor-flows.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#sampleVideoContinuesBehindHomeAndProducesPlayableExport": [
+      {
+        "file": "editor-flows.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#displayedContinuousReviewUsesTheVisibleFrameOfATrimmedMovie": [
+      {
+        "file": "editor-flows.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ReviewTimelineTest#fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail": [
+      {
+        "file": "editor-flows.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.VideoOrientationTest#continuousReviewShowsTheMirroredChartWithItsMaskAtDisplayCoordinates": [
+      {
+        "file": "editor-flows.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
