@@ -74,10 +74,11 @@ class ReviewActivity : StudioActivity() {
                 plan = requireNotNull(store.plan(project)) { "先に動画を解析してください。" }
                 clip = Clips.inspect(this, project.uri)
                 require(clip.times.size == plan.frames.size)
-                decoder =
-                    MediaMetadataRetriever().apply {
-                        setDataSource(this@ReviewActivity, project.uri)
-                    }
+                if (!clip.needsExactPreview)
+                    decoder =
+                        MediaMetadataRetriever().apply {
+                            setDataSource(this@ReviewActivity, project.uri)
+                        }
             }
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
@@ -97,16 +98,7 @@ class ReviewActivity : StudioActivity() {
         val start = SystemClock.elapsedRealtime()
         work.execute {
             val result = runCatching {
-                val scale = min(1.0, 640.0 / max(clip.displayWidth, clip.displayHeight))
-                val src =
-                    requireNotNull(
-                        decoder?.getScaledFrameAtTime(
-                            clip.times[target],
-                            MediaMetadataRetriever.OPTION_CLOSEST,
-                            max(1, (clip.displayWidth * scale).roundToInt()),
-                            max(1, (clip.displayHeight * scale).roundToInt()),
-                        )
-                    )
+                val src = Clips.preview(this, project.uri, clip, target, decoder, 640)
                 val mark = plan.frames[target]
                 val areas =
                     if (mark.issue.isNotEmpty() && project.coverGaps) listOf(Box(0f, 0f, 1f, 1f))
