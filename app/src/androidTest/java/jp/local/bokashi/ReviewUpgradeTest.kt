@@ -41,8 +41,12 @@ class ReviewUpgradeTest {
         val file = File(ctx.filesDir, "video-plan.bin")
         RandomAccessFile(file, "rw").use { f -> f.seek(f.length()); f.writeInt(1) }
         assertNull(store.plan(p))
-        assertEquals(plan, store.plan(p.copy(anchors = emptyMap())))
-        assertEquals(plan, store.plan(p.copy(smart = false)))
+        assertEquals(plan, store.plan(p.copy(faces = false, anchors = emptyMap())))
+        assertEquals(plan, store.plan(p.copy(faces = false, smart = false)))
+        RandomAccessFile(file, "rw").use { f -> f.seek(f.length() - 4); f.writeInt(2) }
+        assertNull(store.plan(p))
+        assertNull(store.plan(p.copy(faces = false, people = true)))
+        assertEquals(plan, store.plan(p.copy(faces = false)))
     }
 
     /**

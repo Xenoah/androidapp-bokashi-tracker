@@ -43,7 +43,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
     override fun currentEditId(): String? = project()?.id
 
     private companion object {
-        const val REVIEW_VERSION = 2
+        const val REVIEW_VERSION = 3
     }
 
     private val planFile = AtomicFile(File(context.filesDir, "video-plan.bin"))
@@ -202,7 +202,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                     0
                 }
             if (version !in 0..REVIEW_VERSION) return null
-            if (version < 1 && (p.faces || p.people)) return null
+            if (version < 3 && (p.faces || p.people)) return null
             if (version < 2 && p.smart && p.anchors.values.any { it.boxes.isNotEmpty() }) return null
             Plan(frames, signature)
         }

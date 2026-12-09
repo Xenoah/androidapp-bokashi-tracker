@@ -19,6 +19,20 @@ data class PhotoRequest(
     val outputSize: PhotoSize? = null,
 )
 
+// Old automatic photo boxes carry no landmarks. Expand them horizontally when restored;
+// a new detection pass can compute the pose-specific margin. Preserve every manual edit.
+internal fun restorePhotoBoxes(boxes: List<Box>, kinds: List<String>, currentBounds: Boolean): List<Box> {
+    if (currentBounds) return boxes
+    return boxes.mapIndexed { index, b ->
+        val extra = when (kinds.getOrNull(index)) {
+            "face" -> .32f * b.width
+            "person" -> .10f * b.width
+            else -> 0f
+        }
+        b.copy(left = (b.left - extra).coerceAtLeast(0f), right = (b.right + extra).coerceAtMost(1f))
+    }
+}
+
 class PhotoStore(context: Context) : JobStorage(context, "photo") {
     override fun currentEditId(): String? = request()?.id
 
@@ -61,6 +75,7 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
                 .put("id", id)
                 .put("uri", uri?.toString().orEmpty())
                 .put("boxes", areas)
+                .put("poseBounds", true)
                 .put("strength", strength)
                 .put("kinds", JSONArray(spec.kinds))
                 .put("faces", spec.faces)
@@ -89,12 +104,13 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
                     b.getDouble(3).toFloat(),
                 )
             }
+        val kinds = boxes.indices.map { obj.optJSONArray("kinds")?.optString(it, "manual") ?: "manual" }
         return PhotoRequest(
             obj.getString("id"),
             obj.getString("uri").takeIf { it.isNotEmpty() }?.let(Uri::parse),
-            boxes,
+            restorePhotoBoxes(boxes, kinds, obj.optBoolean("poseBounds")),
             obj.getInt("strength"),
-            boxes.indices.map { obj.optJSONArray("kinds")?.optString(it, "manual") ?: "manual" },
+            kinds,
             obj.optBoolean("faces", true),
             obj.optBoolean("people", false),
             obj.optString("signature").takeIf { it.isNotEmpty() },

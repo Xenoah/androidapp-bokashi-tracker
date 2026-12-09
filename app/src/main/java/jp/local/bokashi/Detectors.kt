@@ -160,10 +160,14 @@ class Detectors private constructor(private val assets: android.content.res.Asse
                     val y = r[1]
                     val w = r[2]
                     val h = r[3]
+                    // In profile the nose is offset from the eyes, towards the front of
+                    // the face. Reserve extra room on the opposite side for the cheek and ear.
+                    val yaw = (r[4] + r[6]) * .5f - r[8]
+                    val side = ((abs(yaw) - .05f * w) * 1.5f).coerceIn(0f, .4f * w)
                     Box.between(
-                            (x - .15f * w) / bgr.cols(),
+                            (x - .15f * w - if (yaw < 0f) side else 0f) / bgr.cols(),
                             (y - .28f * h) / bgr.rows(),
-                            (x + 1.15f * w) / bgr.cols(),
+                            (x + 1.15f * w + if (yaw > 0f) side else 0f) / bgr.cols(),
                             (y + 1.15f * h) / bgr.rows(),
                         )
                         ?.let { add(Candidate(it, "face", r[14])) }
@@ -265,12 +269,15 @@ class Detectors private constructor(private val assets: android.content.res.Asse
             }
             return kept.map { c ->
                 val b = c.box
+                // A wide pose can include extended arms or clothes beyond the detector's torso.
+                val aspect = b.width * w / (b.height * h)
+                val horizontal = .04f + ((aspect - .4f) * .2f).coerceIn(0f, .1f)
                 c.copy(
                     box =
                         Box.between(
-                            b.left - .04f * b.width,
+                            b.left - horizontal * b.width,
                             b.top - .04f * b.height,
-                            b.right + .04f * b.width,
+                            b.right + horizontal * b.width,
                             b.bottom + .04f * b.height,
                         ) ?: b
                 )
