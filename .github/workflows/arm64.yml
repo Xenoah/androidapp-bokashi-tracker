@@ -1,0 +1,44 @@
+name: Android native ARM64
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  android-arm64:
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check host architecture and codec tools
+        run: |
+          test "$(uname -m)" = arm64
+          if ! command -v ffmpeg >/dev/null; then brew install ffmpeg; fi
+          ffmpeg -version | head -1
+      - name: Compile Android application and test driver
+        run: ./gradlew -PtargetAbi=arm64-v8a testDebugUnitTest assembleDebug assembleDebugAndroidTest
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
+        with:
+          api-level: 30
+          arch: arm64-v8a
+          target: aosp_atd
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -accel off -gpu swiftshader_indirect -cores 2 -memory 2048
+          emulator-boot-timeout: 1200
+          script: ANDROID_SERIAL=emulator-5554 bash tools/test_arm_bridge.sh build/native-arm64
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-arm64-offline-evidence
+          path: |
+            app/build/reports/tests/
+            build/native-arm64/

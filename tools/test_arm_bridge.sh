@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exercise ARM-only OpenCV code on a dedicated Android system that advertises the ARM64 bridge.
+# Exercise ARM-only OpenCV code on a dedicated Android guest with native or translated ARM64.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=${1:-build/device-evidence/arm64}
@@ -50,7 +50,12 @@ done
 "${device[@]}" shell dumpsys package jp.local.bokashi | grep -E 'primaryCpuAbi=|secondaryCpuAbi=|versionName=' | tee "$out/package.txt"
 grep -Fq 'primaryCpuAbi=arm64-v8a' "$out/package.txt"
 path=$("${device[@]}" shell pm path jp.local.bokashi | sed -n 's/^package://p' | tr -d '\r')
-expected=$(sha256sum "$apk" | cut -d' ' -f1)
+expected=$(python3 - "$apk" <<'PYCODE'
+import hashlib, sys
+with open(sys.argv[1], "rb") as stream:
+    print(hashlib.sha256(stream.read()).hexdigest())
+PYCODE
+)
 actual=$("${device[@]}" shell sha256sum "$path" | cut -d' ' -f1)
 echo "Installed package SHA-256 $actual; expected $expected"
 [[ "$expected" == "$actual" ]]
