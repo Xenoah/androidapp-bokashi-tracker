@@ -22,6 +22,11 @@ installation() {
 old_sha=$(sha256sum "$old" | cut -d' ' -f1)
 [[ "$(installed_hash)" == "$old_sha" ]]
 first=$(installation)
+sdk=$("${device[@]}" shell getprop ro.build.version.sdk | tr -d '\r')
+# This scenario starts a foreground job on the previous app, then observes it after updating.
+if (( sdk >= 33 )); then
+  "${device[@]}" shell pm grant jp.local.bokashi android.permission.POST_NOTIFICATIONS
+fi
 [[ -n "$first" ]]
 "${device[@]}" install --no-streaming -r "$driver" > "$out/install-test.txt"
 "${device[@]}" shell input keyevent KEYCODE_WAKEUP
@@ -32,7 +37,11 @@ stage() {
   "${device[@]}" shell am instrument -w -r -e exerciseReviewUpgrade "$1" \
     -e upgradeScenario "$scenario" -e class jp.local.bokashi.ReviewUpgradeTest#reopenAProjectAcrossAnInstalledUpdate \
     jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner > "$out/$1.txt"
-  grep -Eq '^OK \(1 test\)' "$out/$1.txt"
+  if ! grep -Eq '^OK \(1 test\)' "$out/$1.txt"; then
+    cat "$out/$1.txt"
+    "${device[@]}" shell dumpsys activity activities | grep -m1 'mResumedActivity\|topResumedActivity' || true
+    return 1
+  fi
 }
 stage prepare
 "${device[@]}" install --no-streaming -r "$new" > "$out/install-update.txt"
