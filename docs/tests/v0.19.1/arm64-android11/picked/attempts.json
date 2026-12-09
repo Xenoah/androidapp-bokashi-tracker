@@ -1,0 +1,36 @@
+{
+  "runs": [
+    {
+      "file": "initial-picker.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "failed": 1
+      }
+    },
+    {
+      "file": "device-folder-picker.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 1,
+  "latest_counts": {
+    "passed": 1
+  },
+  "attempts": {
+    "jp.local.bokashi.EditorFlowTest#pickAVideoAddTwoAnchorsCancelAndRetry": [
+      {
+        "file": "initial-picker.txt",
+        "status": "failed"
+      },
+      {
+        "file": "device-folder-picker.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

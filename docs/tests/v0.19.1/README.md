@@ -40,3 +40,7 @@ Android 11の最初の共有操作試験は4件中3件が合格。低速読み�
 Android 10に配布用汎用APKをオフラインで新規インストールし、生成動画を保存して再生しました。3秒・36コマの出力にモザイクが焼き付いており、元動画のAAC142パケットと表示時刻が一致しました。2つの対象が交差する21コマと、画面外に出て戻る37コマも、保存したMP4を復号して確認しました。[保存・再生の実画面](android10/full/screenshots/)・[保存動画](android10/full/camera-export.mp4)・[交差時の画素と音声](android10/full/crossing-audit.json)・[再登場時の2種類の追跡](android10/full/reentry-audit.json)
 
 配布用の2つのAPKは、依頼者向け保存先から再取得して元のバイト列と照合しました。[サイズとSHA-256](packaging/distribution-readback.json)
+
+Android 11の配布用ARM64 APKで「写真・動画を選ぶ」から端末ストレージの生成動画を開き、2コマに手動枠を描きました。解析をキャンセルして再実行し、ホームに移動してから編集を開き直し、書き出して最後まで再生しました。初回は「最近使ったファイル」の選択後に編集画面へ到達できず、端末内の「Movies」フォルダから選ぶと成功しました。このエミュレータでは軽量追跡を使用します。保存MP4の全36コマでモザイクを検査し、AAC142パケットは内容・時刻とも元動画と一致しました。[2回の操作試験](arm64-android11/picked/attempts.json)・[配布用ARM64 APKの照合](arm64-android11/picked/environment.json)・[保存したMP4](arm64-android11/picked/picked-camera-export.mp4)・[画素と音声](arm64-android11/picked/picked-frame-audit.json)
+
+同じ配布用ARM64 APK・試験用APKのまま、エミュレータの画面遷移アニメーションを一時的に無効にして、遅い取り込みをキャンセルする試験を再実行しました。以前の編集を保持し、一時ファイルを削除して合格しました。試験後にアニメーション設定を元に戻しました。4つの共有試験の最終試行はすべて合格です。[初回の失敗と再試行を含む全結果](arm64-android11/sharing/summary.json)

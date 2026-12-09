@@ -4,7 +4,7 @@
 
 動画版の旧APKは配布を保留しています。2人が写る生成動画で、小さな顔が初めて検出される前の3コマを要確認にせず保存できました。0.12.1候補の署名済みAPKで再現し、保存MP4の画素をFFmpegでも確認しました。 v0.8.0〜v0.12.0にも同じ判定があるため、以前用意した配布キットからの公開を停止しました。[再現試験](../tests/initial-face-baseline/README.md)
 
-ソースは17個のタグを作成順に公開しました。v0.18.0は最新版として公開し、通常の認証で添付先がHTTP 401を返したためGitHubの添付は0件です。依頼者用の署名済みARM64専用APKと汎用APK、チェックサムと試験記録は個別に納品し、保存先から再取得してSHA-256を照合しました。旧版6件のReleaseは下書きで、APKの添付はありません。[v0.18.0 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.18.0)・[公開APIの確認](../tests/v0.18.0/tagged/github-release.json)
+ソースは19個のタグを作成順に公開しました。最新版はv0.19.1です。GitHubの添付先がHTTP 401を返したため、Releaseの添付は0件です。依頼者向けには署名済みのARM64専用APKと汎用APKを保存し、両方を再取得してバイト列とSHA-256を照合しました。v0.19.0では、ホームから戻った際に以前のファイル選択画面が開く現象を確認し、タグと試験記録を公開しました。[v0.19.1 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.19.1)・[APKの照合](../tests/v0.19.1/packaging/distribution-readback.json)・[配布状況](../tests/v0.19.1/packaging/github-release.json)
 
 | タグ | 主な変更 | APK |
 | --- | --- | --- |
@@ -25,6 +25,8 @@
 | [v0.16.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.16.0) | 交差時の追跡中断と再指定 | 横顔と広い姿勢の自動枠が一部不足するため保留 |
 | [v0.17.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.17.0) | 横顔・広い姿勢の枠、旧編集の再確認 | 鏡像写真で靴先が一部残ったため履歴のみ |
 | [v0.18.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.18.0) | 反転写真を含む全身枠と旧編集の復元 | 配布APKの検証記録は版別の試験ページ参照 |
+| [v0.19.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.19.0) | 共有から解析、動画の要確認区間一覧 | [共有中にホームから戻るときの問題で保留](../tests/v0.19.0/android11-launcher-regression.json) |
+| [v0.19.1](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.19.1) | 共有した素材へ復帰、実際のコールド・起動中の共有を確認 | [配布用APKの試験と実画面](../tests/v0.19.1/) |
 
 配布用APKの署名証明書、ファイルのSHA-256、公開タグとビルド元の対応を記録しました。初期の半透明PNGでは元の模様が透ける場合があります。旧動画版にはプレビューと編集位置が一致しない入力があります。[署名とチェックサム](verified-apks.json)
 

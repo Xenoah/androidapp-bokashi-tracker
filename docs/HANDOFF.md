@@ -2,7 +2,13 @@
 
 作業開始は2026年12月8日15時25分UTC。配布先は `Xenoah/androidapp-bokashi-tracker`。22時05分UTCに所有者が公開リポジトリとして作成し、作成順のpushを依頼した。以下には作成前の経緯も含む。
 
-## 現在の配布と継続検証
+## 2026年12月9日 16:48 JSTの配布
+
+v0.19.1を最新版として公開しました。公開タグのコミットは `bc5beb9d6c33acd8a2538694f71f217c00df5689`。タグは19個です。共有先からの写真・動画の自動解析、ホームに戻ったときの編集の復帰、要確認区間の一覧に対応しています。GitHub Releaseのファイル添付はHTTP 401で0件。署名済みARM64版と汎用版は依頼者向けの保存先から再取得して照合済みです。[Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.19.1)・[実画面と試験](tests/v0.19.1/)・[配布記録](releases/verified-apks.json)
+
+新規の検証用エミュレータでは `tools/test_emulator.sh` を配布APKと対応する試験用APKで実行できます。別アプリからコールド起動した写真・起動中の動画を続けて共有する操作は `ANDROID_SERIAL=<端末ID> python3 tools/test_shared_start.py build/shared-start`、処理中の強制停止から保存までの再試験は `ANDROID_SERIAL=<端末ID> bash tools/test_process_loss.sh build/process-loss`。それぞれ同じ専用端末を順番に使用します。物理ARM端末の速度と未収録の被写体での検出率は未測定です。
+
+## v0.12.0配布時の記録
 
 10個のタグを作成順に公開しました。v0.12.0は公開コミット `9837143e42511b712dfcd5f8a1d21a2d4dfc4ae7` です。GitHub Releasesの添付ホストがHTTP 401を返したため6個の下書きに添付はなく、公開リリースは0件です。署名済み配布物とSHA-256は所有者に別途引き渡しました。公開用履歴は個人用連絡先と配布リンクを除いてあります。[配布履歴](releases/README.md)
 

@@ -107,5 +107,19 @@
     },
     "distribution_status": "held_shared_editor_return",
     "verification": "../tests/v0.19.0/android11-launcher-regression.json"
+  },
+  "v0.19.1": {
+    "version": "v0.19.1",
+    "version_code": 23,
+    "public_git_commit": "bc5beb9d6c33acd8a2538694f71f217c00df5689",
+    "signing_certificate_sha256": "0fef58033a9a042c89e5437082273a5648b76455936630fba5f463fee54aab79",
+    "apk_sha256": {
+      "bokashi-0.19.1-arm64.apk": "ecea82ead1903028a61d6de0e8db40a7b1129aff0f7fedcbb03219d169269853",
+      "bokashi-0.19.1.apk": "c0ccc890f199043a07b297e08f8d0f4ee675eae0b7933629fe6d62f48e8b3c94"
+    },
+    "distribution_status": "owner_delivery_verified",
+    "github_release_url": "https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.19.1",
+    "github_uploaded_assets": 0,
+    "verification": "../tests/v0.19.1/"
   }
 }

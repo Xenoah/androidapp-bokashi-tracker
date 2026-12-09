@@ -1,0 +1,55 @@
+{
+  "runs": [
+    {
+      "file": "initial-sharing.txt",
+      "declared": 4,
+      "ended": true,
+      "status_counts": {
+        "passed": 3,
+        "failed": 1
+      }
+    },
+    {
+      "file": "repeat-cancel.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 4,
+  "latest_counts": {
+    "passed": 4
+  },
+  "attempts": {
+    "jp.local.bokashi.ShareFlowTest#cancellingSlowShareKeepsThePrecedingEdits": [
+      {
+        "file": "initial-sharing.txt",
+        "status": "failed"
+      },
+      {
+        "file": "repeat-cancel.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ShareFlowTest#invalidMultipleAndUngrantedSharesPreserveBothEdits": [
+      {
+        "file": "initial-sharing.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ShareFlowTest#sharingAPhotoStartsBothDetectorsAndRestoresTheSameEdit": [
+      {
+        "file": "initial-sharing.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ShareFlowTest#sharingAVideoStartsAnalysisAndLeavesItsGapsForReview": [
+      {
+        "file": "initial-sharing.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
