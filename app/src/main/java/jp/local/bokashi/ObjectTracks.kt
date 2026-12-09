@@ -67,6 +67,7 @@ class ObjectTracks(private val ctx: Context, private val smart: Boolean) {
         var patch: PatchTracker,
         val net: TrackerVit?,
         val reference: FloatArray?,
+        val initialAspect: Float,
         var last: Box,
     )
 
@@ -105,6 +106,7 @@ class ObjectTracks(private val ctx: Context, private val smart: Boolean) {
                     PatchTracker(frame.gray, box),
                     net,
                     if (smart) frame.colors(box) else null,
+                    box.width / box.height,
                     box,
                 )
         }
@@ -169,7 +171,7 @@ class ObjectTracks(private val ctx: Context, private val smart: Boolean) {
                 predicted.right + .025f * predicted.width,
                 predicted.bottom + .025f * predicted.height,
             ) ?: predicted
-        return if (patch == null) padded
+        val result = if (patch == null) padded
         else
             Box(
                 min(padded.left, patch.left),
@@ -177,5 +179,9 @@ class ObjectTracks(private val ctx: Context, private val smart: Boolean) {
                 max(padded.right, patch.right),
                 max(padded.bottom, patch.bottom),
             )
+        // A single-object tracker can widen around two copies while its center stays stable.
+        // Requiring a new anchor also lets the editor accept a genuine change of shape.
+        val relativeAspect = (result.width / result.height) / region.initialAspect
+        return result.takeIf { relativeAspect in (2f / 3f)..1.5f }
     }
 }
