@@ -35,17 +35,17 @@ jobs:
           test -s "$manifest"
           output="$PWD/build/release-payload"
           mkdir -p "$output"
-          git worktree add --detach "$RUNNER_TEMP/tag-source" "$RELEASE_TAG"
+          git clone --quiet --no-checkout --local . "$RUNNER_TEMP/tag-source"
+          git -C "$RUNNER_TEMP/tag-source" checkout --quiet --detach "$RELEASE_TAG"
           (
             cd "$RUNNER_TEMP/tag-source"
-            ./gradlew -PtargetAbi=arm64-v8a assembleDebugAndroidTest assembleRelease
-            export BOKASHI_CI_PASSWORD=$(openssl rand -hex 24)
-            ci_key="$RUNNER_TEMP/arm64-ci.p12"
-            signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
-            keytool -genkeypair -storetype PKCS12 -keystore "$ci_key" -storepass:env BOKASHI_CI_PASSWORD -keypass:env BOKASHI_CI_PASSWORD -alias ci -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Temporary Android CI"
-            "$signer" sign --ks "$ci_key" --ks-key-alias ci --ks-pass env:BOKASHI_CI_PASSWORD --out "$RUNNER_TEMP/arm64-ci.apk" app/build/outputs/apk/release/app-release-unsigned.apk
-            "$signer" sign --ks "$ci_key" --ks-key-alias ci --ks-pass env:BOKASHI_CI_PASSWORD --out "$RUNNER_TEMP/arm64-driver.apk" app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-            rm "$ci_key"
+            export BOKASHI_KEY_PASSWORD=$(openssl rand -hex 24)
+            export BOKASHI_KEYSTORE="$RUNNER_TEMP/arm64-ci.p12"
+            trap 'rm -f "$BOKASHI_KEYSTORE"' EXIT
+            keytool -genkeypair -storetype PKCS12 -keystore "$BOKASHI_KEYSTORE" -storepass:env BOKASHI_KEY_PASSWORD -keypass:env BOKASHI_KEY_PASSWORD -alias bokashi -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Temporary Android CI"
+            ./gradlew -PtargetAbi=arm64-v8a assembleRelease assembleDebugAndroidTest
+            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/arm64-ci.apk"
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$BOKASHI_KEYSTORE" --ks-key-alias bokashi --ks-pass env:BOKASHI_KEY_PASSWORD --out "$RUNNER_TEMP/arm64-driver.apk" app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
           )
           if ! python3 tools/check_release_payload.py "$RUNNER_TEMP/arm64-ci.apk" "$manifest" "$(git rev-parse "$RELEASE_TAG^{commit}")" > "$output/comparison.json"; then
             cat "$output/comparison.json"
