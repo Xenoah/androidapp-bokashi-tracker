@@ -41,6 +41,7 @@ class MaskCanvas(context: Context) : View(context) {
             invalidate()
         }
 
+    var newBoxOnly = false
     var editable = true
     var onEdit: (List<Box>, Int) -> Unit = { _, _ -> }
     private var rendered: Bitmap? = null
@@ -130,7 +131,7 @@ class MaskCanvas(context: Context) : View(context) {
                         )
                 // Drag the active box. A tap can cycle to a face nested inside the person's mask.
                 gesture =
-                    if (resize || selected in touched) selected else touched.firstOrNull() ?: -1
+                    if (newBoxOnly) -1 else if (resize || selected in touched) selected else touched.firstOrNull() ?: -1
                 return true
             }
             MotionEvent.ACTION_MOVE,
@@ -156,7 +157,7 @@ class MaskCanvas(context: Context) : View(context) {
                 if (event.actionMasked == MotionEvent.ACTION_UP) {
                     val next = boxes.toMutableList()
                     var index =
-                        if (!moved && touched.isNotEmpty()) {
+                        if (!newBoxOnly && !moved && touched.isNotEmpty()) {
                             val current = touched.indexOf(selected)
                             touched[(current + 1) % touched.size]
                         } else gesture

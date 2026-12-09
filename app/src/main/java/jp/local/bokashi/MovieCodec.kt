@@ -175,6 +175,50 @@ object MovieCodec {
         return requireNotNull(result) { "編集区間のコマを読み込めませんでした。" }
     }
 
+    /** Decode in bounded batches so a long interval never retains full video frames in RAM. */
+    internal fun proposeInterval(
+        ctx: Context, project: Project, info: ClipInfo, plan: Plan, seed: Int, box: Box,
+        check: () -> Unit,
+    ): IntervalRepair {
+        val range = plan.ranges.single { seed in it }
+        var seedImage: IntervalImage? = null
+        decode(ctx, project.uri, info, check, seed..seed) { _, _, picture ->
+            seedImage = picture.intervalImage(info)
+        }
+        fun follow(step: Int): List<Box> {
+            val tracker = IntervalTracker(requireNotNull(seedImage), box)
+            val result = ArrayList<Box>()
+            var cursor = seed + step
+            // A seed placed on an existing mask needs a human check before any extension.
+            if (plan.frames[seed].boxes.any { overlapsSubject(it, box) }) return result
+            while (cursor in range) {
+                check()
+                val batch = if (step > 0) cursor..minOf(cursor + 23, range.last)
+                    else maxOf(cursor - 23, range.first)..cursor
+                val decoded = ArrayList<IntervalImage>(batch.count())
+                decode(ctx, project.uri, info, check, batch) { _, _, picture -> decoded.add(picture.intervalImage(info)) }
+                for (i in if (step > 0) batch else batch.reversed()) {
+                    check()
+                    // An editor-defined entry or a different warning has its own review boundary.
+                    val boundary = maxOf(i, i - step)
+                    if (plan.frames[i].issue != plan.frames[seed].issue ||
+                        plan.frames[boundary].issue == "場面が変わりました" || boundary in project.anchors ||
+                        (project.entrySource == plan.sourceSignature && boundary in project.confirmedEntries)
+                    ) return result
+                    val next = tracker.next(decoded[i - batch.first], plan.frames[i].boxes) ?: return result
+                    result.add(next)
+                }
+                cursor += step * batch.count()
+            }
+            return result
+        }
+        val before = follow(-1)
+        val after = follow(1)
+        val span = seed - before.size..seed + after.size
+        return IntervalRepair(span, before.asReversed() + box + after, project.revision,
+            IntervalRepair.fingerprint(plan.frames, span))
+    }
+
     private fun applyMark(
         picture: Planar,
         mark: FrameMark,

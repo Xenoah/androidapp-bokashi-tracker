@@ -262,7 +262,7 @@ class MediaJob : Service() {
                                 )
                             check()
                             video.writePlan(p, plan)
-                            JobState("ready", "解析完了。要確認 ${plan.ranges.size}区間。", 100)
+                            JobState("ready", "解析完了。要確認 ${video.correctedPlan(p, plan).ranges.size}区間。", 100)
                         } else {
                             val plan = requireNotNull(video.plan(p)) { "動画を再解析してください。" }
                             require(p.uncheckedAutomaticStart(plan) == null) {

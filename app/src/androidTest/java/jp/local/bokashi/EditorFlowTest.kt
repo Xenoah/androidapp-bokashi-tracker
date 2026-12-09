@@ -714,6 +714,123 @@ class EditorFlowTest {
         }
     }
 
+    @Test fun correctThreeInitialFramesWithOneOutline() = exerciseInterval(false)
+
+    @Test fun leaveAnOcclusionForReviewAndCoverOnlyTheUnresolvedSpan() = exerciseInterval(true)
+
+    private fun exerciseInterval(occlusion: Boolean) {
+        grantNotification()
+        val store = VideoStore(ctx)
+        val previousId = store.project()?.id
+        val name = if (occlusion) "interval-occlusion" else "interval-both-directions"
+        withPickedSample(true, testAsset = if (occlusion) "interval-occlusion.mp4" else "initial-faces.mp4", automaticFaces = true) {
+            await(12 * 60_000L) {
+                val id = store.project()?.id
+                id != null && previousId != id && store.state().phase == "ready"
+            }
+            find("追跡結果を確認")
+            val initial = requireNotNull(store.plan(requireNotNull(store.project())))
+            assertEquals(listOf(0..2), initial.ranges)
+            click("後の検出コマを見る")
+            device.findEditorLabel("4 / 6 コマ", contains = true)
+            val bar = device.findObject(By.descContains("要確認のタイムライン")).visibleBounds
+            device.click(bar.left + bar.width()/5, bar.centerY())
+            device.findEditorLabel("1 / 6 コマ", contains = true)
+            if (!occlusion) {
+                click("次のコマ ›")
+                device.findEditorLabel("2 / 6 コマ", contains = true)
+            }
+            TestEvidence.recordGeneratedEditor("$name-timeline.png")
+            click("この区間の対象を囲む")
+            device.findEditorLabel("このコマの対象を一度囲んでください", contains = true)
+            val rect = device.findObject(By.desc("動画のモザイク範囲")).visibleBounds
+            val scale = minOf(rect.width()/480f, rect.height()/320f)
+            val x = rect.centerX() - 240*scale
+            val y = rect.centerY() - 160*scale
+            // One gesture around the first participant's small face, in the generated 480 x 320 source.
+            device.swipe((x+106*scale).toInt(), (y+120*scale).toInt(),
+                (x+135*scale).toInt(), (y+151*scale).toInt(), 22)
+            find("区間の枠を確認")
+            val button = find("この範囲の枠を確定")
+            await { runCatching { button.isEnabled }.getOrDefault(false) }
+            val count = if (occlusion) 1 else 3
+            device.findEditorLabel("3コマ中 ${count}コマに枠を追加", contains = true)
+            if (occlusion) device.findEditorLabel("2コマは要確認のまま", contains = true)
+            TestEvidence.recordGeneratedEditor("$name-proposal.png")
+            assertEquals(initial, store.plan(requireNotNull(store.project())))
+            click("この範囲の枠を確定")
+            await {
+                for (heading in listOf("プレビューできませんでした", "処理できませんでした")) {
+                    if (device.hasObject(By.text(heading))) {
+                        val message = device.findObject(By.res("android", "message"))?.text
+                        throw AssertionError("$heading　$message")
+                    }
+                }
+                store.plan(requireNotNull(store.project()))?.editedSpans?.isNotEmpty() == true
+            }
+            try {
+                find("直前の区間修正を取り消す")
+            } catch (failure: AssertionError) {
+                val labels = device.findObjects(By.clazz("android.widget.TextView")).map { it.text }
+                throw AssertionError("区間確定後の画面 $labels。動画の状態 ${store.state().phase}", failure)
+            }
+            val corrected = requireNotNull(store.plan(requireNotNull(store.project())))
+            assertEquals(if (occlusion) listOf(1..2) else emptyList<IntRange>(), corrected.ranges)
+            assertTrue(corrected.frames[0].boxes.size == initial.frames[0].boxes.size + 1)
+            for (i in initial.frames.indices) {
+                assertTrue(corrected.frames[i].boxes.containsAll(initial.frames[i].boxes))
+                if (i < count) assertTrue(corrected.frames[i].boxes.last().contains(.25f, .42f))
+                else assertEquals(initial.frames[i], corrected.frames[i])
+            }
+            assertEquals("", store.state().output)
+            if (!occlusion) {
+                launch()
+                click("前回の動画編集を開く")
+                find("追跡結果を確認")
+                assertEquals(corrected, store.plan(requireNotNull(store.project())))
+                click("連続プレビューで確認")
+                find("追跡結果を再生")
+                click("編集に戻る")
+            }
+            assertFalse(find("動画を書き出す").isEnabled)
+            if (occlusion) {
+                click("要確認区間へ　1件")
+                device.findEditorLabel("2 / 6 コマ", contains = true)
+                TestEvidence.recordGeneratedEditor("$name-unresolved.png")
+                click("この区間だけ全面モザイク")
+                click("区間全体を隠す")
+                await { store.plan(requireNotNull(store.project()))?.ranges?.isEmpty() == true }
+                click("自動検出の先頭コマへ")
+            }
+            click("このコマの検出範囲を確認")
+            click("範囲を確認した")
+            val finalPlan = requireNotNull(store.plan(requireNotNull(store.project())))
+            assertTrue(finalPlan.ranges.isEmpty())
+            assertFalse(requireNotNull(store.project()).coverGaps)
+            val full = finalPlan.frames.indices.filter { fullFrame in finalPlan.frames[it].boxes }
+            assertEquals(if (occlusion) listOf(1,2) else emptyList<Int>(), full)
+            click("動画を書き出す")
+            device.findEditorLabel("全面モザイク ${full.size}コマ", contains = true)
+            click("書き出す")
+            await { store.state().phase in listOf("done", "error") }
+            assertEquals("done", store.state().phase)
+            val result = android.net.Uri.parse(store.state().output)
+            try {
+                TestEvidence.write(ctx, "$name.mp4", "video/mp4") { out ->
+                    requireNotNull(ctx.contentResolver.openInputStream(result)).use { it.copyTo(out) }
+                }
+                click("保存した動画を再生")
+                find("保存した動画")
+                val record = JSONObject().put("outline_gestures",1).put("seed_frame",if (occlusion) 0 else 1)
+                    .put("initial_gaps", JSONArray(initial.gaps)).put("after_outline_gaps", JSONArray(corrected.gaps))
+                    .put("confirmed_track", JSONArray(listOf(0,count-1))).put("full_frames", JSONArray(full))
+                    .put("final_gaps", JSONArray(finalPlan.gaps)).put("export_blocked_until_review",true)
+                    .put("original_masks_preserved",true).put("saved_and_opened_in_player",true)
+                TestEvidence.write(ctx, "$name.json","application/json") { it.write(record.toString(2).toByteArray()) }
+            } finally { ctx.contentResolver.delete(result, null, null) }
+        }
+    }
+
     @Test
     fun pickAVideoAddTwoAnchorsCancelAndRetry() {
         grantNotification()

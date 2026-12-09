@@ -44,9 +44,12 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
 
     private companion object {
         const val REVIEW_VERSION = 4
+        val editLock = Any()
     }
 
     private val planFile = AtomicFile(File(context.filesDir, "video-plan.bin"))
+
+    private val intervals = IntervalStore(context)
 
     fun project(): Project? {
         val o = prefs.getString("project", null)?.let(::JSONObject) ?: return null
@@ -65,7 +68,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                             v.getDouble(3).toFloat(),
                         )
                     }
-                put(row.getInt("frame"), Anchor(boxes, row.getBoolean("auto")))
+                put(row.getInt("frame"), Anchor(boxes, row.getBoolean("auto"), row.optInt("editedAtRevision")))
             }
         }
         val currentApproval = o.optBoolean("poseBounds") && (!o.getBoolean("people") || o.optBoolean("widePoseBounds"))
@@ -92,12 +95,12 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
         )
     }
 
-    fun save(p: Project) {
+    fun save(p: Project): Unit = synchronized(editLock) {
         val a = JSONArray()
         for ((i, anchor) in p.anchors) {
             val boxes = JSONArray()
             for (b in anchor.boxes) boxes.put(JSONArray(listOf(b.left, b.top, b.right, b.bottom)))
-            a.put(JSONObject().put("frame", i).put("auto", anchor.auto).put("boxes", boxes))
+            a.put(JSONObject().put("frame", i).put("auto", anchor.auto).put("editedAtRevision", anchor.editedAtRevision).put("boxes", boxes))
         }
         val json =
             JSONObject()
@@ -123,11 +126,12 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
         check(prefs.edit().putString("project", json.toString()).commit()) { "編集内容を保存できませんでした。" }
     }
 
-    fun create(uri: Uri, sample: Boolean): Project {
+    fun create(uri: Uri, sample: Boolean): Project = synchronized(editLock) {
         val old = project()
         val p = Project(UUID.randomUUID().toString(), uri, sample)
         save(p)
         planFile.delete()
+        intervals.clear()
         state(JobState())
         if (old != null && old.uri != uri && !old.sample)
             runCatching {
@@ -137,7 +141,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                 )
             }
         if (old?.uri != uri) SharedMedia.removeIfUnused(context, old?.uri)
-        return p
+        p
     }
 
     fun writePlan(p: Project, plan: Plan) {
@@ -208,7 +212,39 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
             if (version !in 0..REVIEW_VERSION) return null
             if ((version < 3 && p.faces) || (version < 4 && p.people)) return null
             if (version < 2 && p.smart && p.anchors.values.any { it.boxes.isNotEmpty() }) return null
-            Plan(frames, signature)
+            correctedPlan(p, Plan(frames, signature))
         }
+    }
+
+    internal fun correctedPlan(project: Project, original: Plan): Plan {
+        val edits = intervals.read(project, requireNotNull(original.sourceSignature), original.frames.size)
+        if (edits.isEmpty()) return original
+        val frames = original.frames.toMutableList()
+        edits.forEach { it.apply(frames, project.revision, project.anchors) }
+        return original.copy(frames = frames, editedSpans = edits.map { it.span })
+    }
+
+    /** Recheck the same visible edit before committing, including after activity recreation. */
+    @JvmName("editInterval")
+    internal fun editInterval(p: Project, reviewed: Plan, repair: IntervalRepair?): Unit = synchronized(editLock) {
+        val current = requireNotNull(project())
+        require(!MediaJob.active && current == p) { "編集中の素材が変わりました。区間を選び直してください。" }
+        val plan = requireNotNull(plan(current)) { "先に動画を再解析してください。" }
+        val signature = requireNotNull(reviewed.sourceSignature)
+        require(plan.sourceSignature == signature && reviewed.frames == plan.frames &&
+            plan.editedSpans == reviewed.editedSpans) { "解析結果が変わりました。もう一度確認してください。" }
+        val edits = intervals.read(p, signature, plan.frames.size).toMutableList()
+        if (repair == null) {
+            require(edits.isNotEmpty())
+            edits.removeAt(edits.lastIndex)
+        } else {
+            require(repair.revision == p.revision && plan.ranges.any {
+                repair.span.first in it && repair.span.last in it
+            } && repair.baseline == IntervalRepair.fingerprint(plan.frames, repair.span))
+            edits.add(repair)
+        }
+        save(current.copy(checkedRevision = -1, checkedSource = "", coverGaps = false))
+        intervals.write(current, signature, edits)
+        state(JobState("ready", "区間の修正を保存しました。"))
     }
 }

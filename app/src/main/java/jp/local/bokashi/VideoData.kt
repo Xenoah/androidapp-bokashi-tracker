@@ -32,11 +32,11 @@ data class ClipInfo(
         get() = if (rotation % 180 == 0) height else width
 }
 
-data class Anchor(val boxes: List<Box>, val auto: Boolean)
+data class Anchor(val boxes: List<Box>, val auto: Boolean, val editedAtRevision: Int = 0)
 
 data class FrameMark(val pts: Long, val boxes: List<Box>, val issue: String = "")
 
-data class Plan(val frames: List<FrameMark>, val sourceSignature: String? = null) {
+data class Plan(val frames: List<FrameMark>, val sourceSignature: String? = null, val editedSpans: List<IntRange> = emptyList()) {
     val gaps
         get() = frames.indices.filter { frames[it].issue.isNotEmpty() }
 
@@ -299,6 +299,21 @@ class Planar(val w: Int, val h: Int) {
         for (row in 0 until gh) for (col in 0 until gw) a[row * gw + col] =
             y[rawIndex((col + .5f) / gw, (row + .5f) / gh, info.rotation)]
         return GrayFrame(gw, gh, a)
+    }
+
+    internal fun intervalImage(info: ClipInfo): IntervalImage {
+        val luma = gray(info)
+        val cw = max(1, luma.width / 2)
+        val ch = max(1, luma.height / 2)
+        val blue = ByteArray(cw * ch)
+        val red = ByteArray(cw * ch)
+        for (row in 0 until ch) for (col in 0 until cw) {
+            val at = rawIndex((col + .5f) / cw, (row + .5f) / ch, info.rotation)
+            val chroma = (at / w / 2) * (w / 2) + at % w / 2
+            blue[row * cw + col] = u[chroma]
+            red[row * cw + col] = v[chroma]
+        }
+        return IntervalImage(luma, GrayFrame(cw, ch, blue), GrayFrame(cw, ch, red))
     }
 
     fun bitmap(info: ClipInfo, maxEdge: Int = 640): Bitmap {

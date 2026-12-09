@@ -33,6 +33,7 @@ class VideoActivity : StudioActivity() {
     private var statusView: TextView? = null
     private var progressView: ProgressBar? = null
     private var runMode = ""
+    private var outlineInterval = false
     private var showOriginal = false
     private var notice = ""
     private val tick =
@@ -151,7 +152,13 @@ class VideoActivity : StudioActivity() {
         return "%d:%02d.%03d".format(ms / 60000, ms / 1000 % 60, ms % 1000)
     }
 
+    private fun endTime(range: IntRange): String {
+        val ms = ((info.times.getOrNull(range.last + 1) ?: info.durationUs) - info.times.first()) / 1000
+        return "%d:%02d.%03d".format(ms / 60000, ms / 1000 % 60, ms % 1000)
+    }
+
     private fun seek(next: Int) {
+        outlineInterval = false
         val target = next.coerceIn(info.times.indices)
         val token = ++serial
         loading = true
@@ -212,7 +219,7 @@ class VideoActivity : StudioActivity() {
     }
 
     private fun anchor(boxes: List<Box>, auto: Boolean) {
-        change(project.copy(anchors = project.anchors + (index to Anchor(boxes, auto))))
+        change(project.copy(anchors = project.anchors + (index to Anchor(boxes, auto, project.revision + 1))))
     }
 
     private fun addJobProgress(s: JobState) {
@@ -250,7 +257,7 @@ class VideoActivity : StudioActivity() {
                         val frames = if (range.first == range.last) "${range.first + 1}コマ目"
                             else "${range.first + 1}〜${range.last + 1}コマ"
                         label.isSingleLine = false
-                        label.text = "${time(range.first)}　$frames\n${reviewed.frames[range.first].issue}"
+                        label.text = "${time(range.first)}〜${endTime(range)}　$frames\n${reviewed.frames[range.first].issue}"
                         label.setPadding(dp(16), dp(8), dp(16), dp(8))
                         return label
                     }
@@ -286,6 +293,9 @@ class VideoActivity : StudioActivity() {
         val mark = plan?.frames?.getOrNull(index)
         val unsafe = mark?.issue?.isNotEmpty() == true
         if (!busy) plan?.takeIf { it.ranges.isNotEmpty() }?.let { addReviewNavigation(it, scroll) }
+        val interval = plan?.ranges?.firstOrNull { index in it }
+        if (outlineInterval && interval != null)
+            add(text("このコマの対象を一度囲んでください。前後の候補をプレビューします。", 15, rust, true), top = 8)
         val shown = if (unsafe && project.coverGaps) listOf(Box(0f, 0f, 1f, 1f)) else areas()
         canvas =
             MaskCanvas(this).also { view ->
@@ -297,10 +307,19 @@ class VideoActivity : StudioActivity() {
                 view.strength = project.strength
                 view.boxes = shown
                 view.selected = selected
+                view.newBoxOnly = outlineInterval
                 view.editable = !busy
                 view.onEdit = { boxes, ix ->
                     if (!loading && !busy) {
-                        if (boxes != shown)
+                        if (outlineInterval && interval != null && boxes.size == shown.size + 1) {
+                            val b = boxes.last()
+                            outlineInterval = false
+                            startActivityForResult(Intent(this, ReviewActivity::class.java)
+                                .putExtra("index", index).putExtra("edit_id", project.id)
+                                .putExtra("revision", project.revision)
+                                .putExtra("source", plan?.sourceSignature)
+                                .putExtra("seed_box", floatArrayOf(b.left, b.top, b.right, b.bottom)), 52)
+                        } else if (!outlineInterval && boxes != shown)
                             anchor(
                                 boxes,
                                 project.anchors[index]?.auto ?: (project.faces || project.people),
@@ -348,6 +367,10 @@ class VideoActivity : StudioActivity() {
                 )
             }
         add(seek, 38)
+        if (!busy && plan?.ranges?.isNotEmpty() == true) {
+            add(text("要確認の時間帯（タップで移動）", 14, rust), top = 2)
+            add(ReviewTimeline(this, info, requireNotNull(plan).ranges, index) { seek(it) }, 42)
+        }
         fun pair(
             a: String,
             b: String,
@@ -398,6 +421,23 @@ class VideoActivity : StudioActivity() {
         )
         if (unsafe) {
             add(text("要確認　${mark?.issue}", 15, rust, true), top = 10)
+            if (interval != null && !project.coverGaps) {
+                add(button(if (outlineInterval) "枠の指定をやめる" else "この区間の対象を囲む", !outlineInterval) {
+                    outlineInterval = !outlineInterval
+                    draw()
+                    if (outlineInterval) canvas?.post { (column.parent as? ScrollView)?.smoothScrollTo(0, (canvas?.top ?: 0) - dp(55)) }
+                }, 48, 6)
+                add(button("この区間だけ全面モザイク") {
+                    AlertDialog.Builder(this).setTitle("この区間を全面モザイクにしますか？")
+                        .setMessage("${time(interval.first)}〜${endTime(interval)} の${interval.count()}コマをすべて隠します。")
+                        .setNegativeButton("戻る", null)
+                        .setPositiveButton("区間全体を隠す") { _, _ ->
+                            val reviewed = requireNotNull(plan)
+                            commitInterval(IntervalRepair(interval, emptyList(), project.revision,
+                                IntervalRepair.fingerprint(reviewed.frames, interval)))
+                        }.show()
+                }, 46, 6)
+            }
             if (areas().isNotEmpty())
                 add(
                     button("この枠で追跡を再開") {
@@ -471,6 +511,9 @@ class VideoActivity : StudioActivity() {
             )
         }
         if (plan != null) {
+            if (plan!!.editedSpans.isNotEmpty()) add(button("直前の区間修正を取り消す") {
+                commitInterval(null)
+            }, 46, 6)
             add(
                 button("連続プレビューで確認") {
                     startActivityForResult(
@@ -677,8 +720,36 @@ class VideoActivity : StudioActivity() {
     @Deprecated("Platform review result")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 52) {
+            (column.parent as? ScrollView)?.scrollTo(0, 0)
+            project = requireNotNull(store.project())
+            if (resultCode == RESULT_OK) index = data?.getIntExtra("index", index) ?: index
+            openClip()
+            return
+        }
         if (requestCode == 51 && resultCode == RESULT_OK && ::info.isInitialized)
             seek(data?.getIntExtra("index", index) ?: index)
+    }
+
+    private fun commitInterval(repair: IntervalRepair?) {
+        if (loading || MediaJob.active) return
+        val reviewed = plan ?: return
+        val owner = project
+        loading = true
+        page("動画の編集")
+        add(text("区間の修正を保存しています…", 18), top = 14)
+        canvas?.editable = false
+        io.execute {
+            val result = runCatching { store.editInterval(owner, reviewed, repair) }
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                loading = false
+                result.onSuccess {
+                    project = requireNotNull(store.project())
+                    openClip()
+                }.onFailure { draw(); fail(it) }
+            }
+        }
     }
 
     private fun editMinimum() {
@@ -737,7 +808,7 @@ class VideoActivity : StudioActivity() {
         AlertDialog.Builder(this)
             .setTitle("この内容で保存しますか？")
             .setMessage(
-                "全${marks.frames.size}コマのうち、全面モザイク ${if(project.coverGaps) marks.gaps.size else 0}コマ、対象なし ${clear}コマです。音声を引き継ぎ、新しいMP4に保存します。$minimumNotice"
+                "全${marks.frames.size}コマのうち、全面モザイク ${marks.frames.count { fullFrame in it.boxes || (project.coverGaps && it.issue.isNotEmpty()) }}コマ、対象なし ${clear}コマです。音声を引き継ぎ、新しいMP4に保存します。$minimumNotice"
             )
             .setNegativeButton("プレビューに戻る", null)
             .setPositiveButton("書き出す") { _, _ -> start("export") }

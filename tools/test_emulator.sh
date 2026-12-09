@@ -199,3 +199,9 @@ for file in auto-face-home.png auto-face-editor.png auto-face-video.png auto-fac
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/$file"
 done
 python3 tools/audit_initial_faces.py --saved-file "$test_dir/picked-auto-faces.mp4" | tee "$test_dir/picked-auto-faces-audit.json"
+
+mkdir -p "$test_dir/intervals"
+for file in interval-both-directions.mp4 interval-both-directions.json interval-occlusion.mp4 interval-occlusion.json interval-both-directions-timeline.png interval-both-directions-proposal.png interval-occlusion-unresolved.png; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/intervals/$file"
+done
+python3 tools/audit_interval.py "$test_dir/intervals" | tee "$test_dir/interval-audit.json"

@@ -31,3 +31,13 @@ subprocess.run(["ffmpeg","-v","error","-y","-i",str(assets/"initial-faces.mp4"),
                 "trim=end_frame=1,tpad=stop_mode=clone:stop=5","-c:v","libx264","-crf","18",
                 "-threads","1","-g","6","-c:a","copy","-movflags","+faststart",
                 str(assets/"persistently-small-face.mp4")],check=True)
+# During frame 2, a different miniature participant is visible to the right of the
+# selected place. The original participant returns on frame 3. Do not reconnect across it.
+subprocess.run(["ffmpeg","-v","error","-nostdin","-y","-i",str(assets/"initial-faces.mp4"),
+                "-loop","1","-i",str(photo),"-filter_complex_threads","1","-filter_complex",
+                "[1:v]scale=480:320,crop=240:320:240:0,scale=48:64[twin];"
+                "[0:v]drawbox=x=0:y=0:w=240:h=320:color=0xc0c0c0:t=fill:enable='eq(n,1)'[base];"
+                "[base][twin]overlay=x=132:y=122:enable='eq(n,1)':shortest=1[v]",
+                "-map","[v]","-map","0:a","-frames:v","6","-c:v","libx264","-threads","1",
+                "-crf","18","-g","6","-c:a","copy","-movflags","+faststart",
+                str(assets/"interval-occlusion.mp4")],check=True)
