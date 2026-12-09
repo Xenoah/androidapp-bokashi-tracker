@@ -48,6 +48,7 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
         outputSize: PhotoSize? = null,
     ): String {
         require(boxes.size == kinds.size)
+        val previous = request()?.uri
         val id = UUID.randomUUID().toString()
         save(
             PhotoRequest(
@@ -63,6 +64,7 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
                 outputSize,
             )
         )
+        if (previous != uri) SharedMedia.removeIfUnused(context, previous)
         return id
     }
 

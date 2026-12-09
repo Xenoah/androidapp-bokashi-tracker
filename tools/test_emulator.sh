@@ -181,3 +181,16 @@ for file in profile-photo.json profile-face.png profile-person.png mirror-profil
 done
 python3 tools/audit_profile_photo.py "$test_dir/profile-photo" | tee "$test_dir/profile-photo-audit.json"
 python3 tools/audit_profile_photo.py --mirrored "$test_dir/profile-photo" | tee "$test_dir/mirror-profile-audit.json"
+
+for file in shared-photo.json shared-video.json picked-camera-export.mp4; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/$file"
+done
+for file in sharesheet-photo.png sharesheet-video.png shared-photo-editor.png shared-video-review.png; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/screenshots/$file"
+done
+python3 tools/audit_movie.py "$test_dir/picked-camera-export.mp4" | tee "$test_dir/picked-frame-audit.json"
+mkdir -p "$test_dir/reentry"
+for file in reentry.json reentry-ai.mp4 reentry-classic.mp4; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/reentry/$file"
+done
+python3 tools/audit_edge_reentry.py "$test_dir/reentry" | tee "$test_dir/reentry-audit.json"

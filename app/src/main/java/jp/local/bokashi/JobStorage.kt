@@ -12,7 +12,7 @@ data class JobState(
     val output: String = "",
 ) {
     val running
-        get() = phase in listOf("queued", "analysis", "export", "photo", "photo_detect")
+        get() = phase in listOf("queued", "share", "analysis", "export", "photo", "photo_detect")
 }
 
 open class JobStorage(val context: Context, private val name: String) {
@@ -74,7 +74,7 @@ open class JobStorage(val context: Context, private val name: String) {
     fun recover() {
         if (
             (name == "video" && MediaJob.videoActive) ||
-                (name == "photo" && MediaJob.active && !MediaJob.videoActive)
+                (name == "photo" && MediaJob.photoActive)
         )
             return
         val uri = prefs.getString("pending", null)?.let(Uri::parse)

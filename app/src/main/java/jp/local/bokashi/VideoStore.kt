@@ -136,6 +136,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                     Intent.FLAG_GRANT_READ_URI_PERMISSION,
                 )
             }
+        if (old?.uri != uri) SharedMedia.removeIfUnused(context, old?.uri)
         return p
     }
 

@@ -25,7 +25,40 @@ class MediaJob : Service() {
         val videoActive
             get() = activePhase == "analysis" || activePhase == "export"
 
+        val importing
+            get() = activePhase == "share"
+
+        val photoActive
+            get() = activePhase == "photo" || activePhase == "photo_detect"
+
+        @Volatile private var shareCancellation: android.os.CancellationSignal? = null
         private val cancel = AtomicBoolean()
+
+        @Synchronized
+        internal fun startShare(ctx: Context, input: SharedMedia.Input, id: java.util.UUID) {
+            if (active) throw SharedMedia.InputError("別の素材を処理中です。完了後にもう一度共有してください。")
+            val transfer = SharedTransfer(ctx)
+            transfer.begin(id)
+            val service =
+                Intent(ctx, MediaJob::class.java)
+                    .setAction("share")
+                    .setDataAndType(input.uri, input.declaredType)
+                    .putExtra("share_id", id.toString())
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            // The service keeps the sender's read grant when the chooser activity leaves.
+            service.clipData = android.content.ClipData.newRawUri("共有された素材", input.uri)
+            activePhase = "share"
+            cancel.set(false)
+            shareCancellation = android.os.CancellationSignal()
+            try {
+                ctx.startForegroundService(service)
+            } catch (e: Exception) {
+                shareCancellation = null
+                activePhase = null
+                transfer.finish(JobState("error", "取り込みを開始できません。もう一度共有してください。"))
+                throw e
+            }
+        }
 
         @Synchronized
         fun start(ctx: Context, phase: String) {
@@ -50,11 +83,13 @@ class MediaJob : Service() {
 
         fun interrupt() {
             cancel.set(true)
+            shareCancellation?.cancel()
         }
     }
 
     private val worker = Executors.newSingleThreadExecutor()
-    private lateinit var store: JobStorage
+    @Volatile private lateinit var store: JobStorage
+    private var sharedId: String? = null
     private var isPhoto = false
     private var timedOut = false
     private var working = false
@@ -84,9 +119,16 @@ class MediaJob : Service() {
             PendingIntent.getActivity(
                 this,
                 0,
-                Intent(this, if (isPhoto) MainActivity::class.java else VideoActivity::class.java)
-                    .putExtra("restore_photo", isPhoto)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                if (sharedId != null) SharedTransfer(this).progressIntent()
+                else
+                    Intent(
+                            this,
+                            if (isPhoto) MainActivity::class.java else VideoActivity::class.java,
+                        )
+                        .putExtra("restore_photo", isPhoto)
+                        .addFlags(
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        ),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         return Notification.Builder(this, CHANNEL)
@@ -98,7 +140,7 @@ class MediaJob : Service() {
             .setOngoing(ongoing)
             .apply {
                 if (ongoing) {
-                    setProgress(100, s.percent, s.phase == "queued")
+                    setProgress(100, s.percent, s.phase == "queued" || s.percent < 0)
                     val stop =
                         PendingIntent.getService(
                             this@MediaJob,
@@ -113,19 +155,22 @@ class MediaJob : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val mode = intent?.action
-        if (mode == "cancel") {
+        val requested = intent?.action
+        if (requested == "cancel") {
             interrupt()
             if (!working) stopSelf()
             return START_NOT_STICKY
         }
         if (working) return START_NOT_STICKY
-        if (mode != "analysis" && mode != "export" && mode != "photo" && mode != "photo_detect") {
+        if (requested !in setOf("analysis", "export", "photo", "photo_detect", "share")) {
             stopSelf()
             return START_NOT_STICKY
         }
-        isPhoto = mode == "photo" || mode == "photo_detect"
-        store = if (isPhoto) PhotoStore(this) else VideoStore(this)
+        isPhoto = requested == "photo" || requested == "photo_detect"
+        sharedId = if (requested == "share") intent?.getStringExtra("share_id") else null
+        store =
+            if (requested == "share") SharedTransfer(this)
+            else if (isPhoto) PhotoStore(this) else VideoStore(this)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "解析と書き出し", NotificationManager.IMPORTANCE_LOW)
         )
@@ -146,16 +191,20 @@ class MediaJob : Service() {
             keepCpuAwake()
         } catch (e: Exception) {
             releaseCpu()
+            shareCancellation = null
             activePhase = null
             store.state(JobState("error", "バックグラウンド処理を開始できませんでした。画面を開いて再実行してください。"))
             stopSelf()
             return START_NOT_STICKY
         }
-        activePhase = mode
+        activePhase = requested
         working = true
         worker.execute {
             val result =
                 try {
+                    val mode =
+                        if (requested == "share") importShared(requireNotNull(intent))
+                        else requireNotNull(requested)
                     val label =
                         when (mode) {
                             "photo" -> "写真を書き出し中"
@@ -236,8 +285,16 @@ class MediaJob : Service() {
                     }
                 } catch (e: CancellationException) {
                     JobState("cancelled", "キャンセルしました。保存済みの枠から再実行できます。")
+                } catch (e: android.os.OperationCanceledException) {
+                    JobState("cancelled", "取り込みをキャンセルしました。")
                 } catch (e: Exception) {
-                    JobState("error", e.localizedMessage ?: "処理できませんでした。")
+                    if (cancel.get()) JobState("cancelled", "処理をキャンセルしました。")
+                    else
+                        JobState(
+                            "error",
+                            if (store is SharedTransfer) SharedMedia.errorMessage(e)
+                            else e.localizedMessage ?: "処理できませんでした。",
+                        )
                 } finally {
                     releaseCpu()
                 }
@@ -248,6 +305,7 @@ class MediaJob : Service() {
                     else result
                 store.finish(finished)
                 activePhase = null
+                shareCancellation = null
                 working = false
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 manager.notify(ID + 1, notification(finished, false))
@@ -255,6 +313,64 @@ class MediaJob : Service() {
             }
         }
         return START_NOT_STICKY
+    }
+
+    private fun importShared(intent: Intent): String {
+        val transfer = store as SharedTransfer
+        val token = java.util.UUID.fromString(requireNotNull(sharedId))
+        require(token.toString() == transfer.id)
+        val signal =
+            shareCancellation ?: android.os.CancellationSignal().also { shareCancellation = it }
+        if (cancel.get()) signal.cancel()
+        val input = SharedMedia.Input(requireNotNull(intent.data), intent.type)
+        val copy =
+            try {
+                var lastUpdate = 0L
+                SharedMedia.copy(this, input, token, signal) { bytes, total ->
+                    keepCpuAwake()
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastUpdate >= 400 || bytes == total) {
+                        lastUpdate = now
+                        val percent = if (total > 0) (100.0 * bytes / total).toInt().coerceIn(0, 100) else -1
+                        val amount = if (percent >= 0) "$percent%" else "${bytes / 1024 / 1024} MiB"
+                        val state = JobState("share", "共有された素材を読み込み中　$amount", percent)
+                        transfer.state(state)
+                        manager.notify(ID, notification(state, true))
+                    }
+                }
+            } catch (_: OutOfMemoryError) {
+                throw SharedMedia.InputError("この端末では素材が大きすぎます。サイズを小さくして共有してください。")
+            }
+        try {
+            signal.throwIfCanceled()
+            val target = if (copy.video) VideoStore(this) else PhotoStore(this)
+            target.recover()
+            target.requireOutputSlot()
+            val phase =
+                if (target is VideoStore) {
+                    target.create(copy.uri, false).copy(faces = true).let(target::save)
+                    "analysis"
+                } else {
+                    (target as PhotoStore).prepare(
+                        copy.uri,
+                        emptyList(),
+                        5,
+                        faces = true,
+                        people = true,
+                        signature = copy.photoSignature,
+                    )
+                    "photo_detect"
+                }
+            isPhoto = !copy.video
+            store = target
+            target.state(JobState(phase, "端末内で解析を開始しています…"))
+            activePhase = phase
+            transfer.ready(copy.video)
+            return phase
+        } finally {
+            shareCancellation = null
+            SharedMedia.removeIfUnused(this, copy.uri)
+        }
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {

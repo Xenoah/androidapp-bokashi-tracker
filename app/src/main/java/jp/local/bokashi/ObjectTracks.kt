@@ -56,7 +56,20 @@ class AnalysisFrame(picture: Planar, info: ClipInfo, detail: Boolean = false) : 
     }
 }
 
-class ObjectTracks(private val ctx: Context, private val smart: Boolean) {
+class ObjectTracks(private val ctx: Context, preferAi: Boolean) {
+    companion object {
+        // The Google Android 11 x86 emulator's ARM64 translator traps during ViT inference.
+        // A native ARM64 handset, a native x86 build, and later system images keep their AI path.
+        internal fun supportsVit(ctx: Context): Boolean =
+            supportsVit(android.os.Build.VERSION.SDK_INT, android.os.Build.PRODUCT,
+                android.os.Build.HARDWARE, ctx.applicationInfo.nativeLibraryDir)
+
+        internal fun supportsVit(api: Int, product: String, hardware: String, libs: String): Boolean =
+            !(api == 30 && product == "sdk_gphone_x86_64" && hardware == "ranchu"
+                && libs.substringAfterLast('/') == "arm64")
+    }
+
+    private val smart = preferAi && supportsVit(ctx)
     private val engines = mutableListOf<TrackerVit>()
     private val weights by lazy {
         check(OpenCVLoader.initLocal()) { "追跡用AIを起動できませんでした。" }

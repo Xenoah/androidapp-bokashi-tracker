@@ -396,9 +396,19 @@ class EditorFlowTest {
                 // A just-published MediaStore row may not have entered DocumentsUI's Recent
                 // or Search index. The folder path is available as soon as the file is published.
                 if (InstrumentationRegistry.getArguments().getString("preferFolder") == "true" ||
-                    !device.wait(Until.hasObject(file), 3_000)) {
-                    device.browseFixtureFolder(ctx, isVideo, display)
+                    !device.wait(Until.hasObject(file), 12_000)) {
+                    try {
+                        device.browseFixtureFolder(ctx, isVideo, display)
+                    } catch (failure: Exception) {
+                        if (InstrumentationRegistry.getArguments().getString("capturePickedMovie") == "true") {
+                            TestEvidence.write(ctx, "picker-diagnostic.xml", "application/xml") { device.dumpWindowHierarchy(it) }
+                            screenshot("picker-diagnostic")
+                        }
+                        throw failure
+                    }
                 }
+                if (isVideo && InstrumentationRegistry.getArguments().getString("capturePickedMovie") == "true")
+                    screenshot("system-video-picker")
                 // DocumentsUI can replace a row after its thumbnail or provider metadata arrives.
                 await(timeout) {
                     try {
@@ -670,6 +680,8 @@ class EditorFlowTest {
                     15,
                 )
             }
+            val aiAvailable = ObjectTracks.supportsVit(ctx)
+            if (!aiAvailable) find("このエミュレータでは手動枠に軽量追跡を使います。")
             selectCamera(0)
             await { store.project()?.anchors?.containsKey(0) == true }
             click("次のコマ ›")
@@ -680,8 +692,10 @@ class EditorFlowTest {
             click("処理をキャンセル")
             await { store.state().phase == "cancelled" }
             assertEquals(setOf(0, 1), store.project()?.anchors?.keys)
-            click("手動枠の追跡にAIを使う")
-            await(30_000) { store.project()?.smart == false }
+            if (aiAvailable) {
+                click("手動枠の追跡にAIを使う")
+                await(30_000) { store.project()?.smart == false }
+            }
             click("動画を解析する")
             await { store.state().phase in listOf("queued", "analysis", "ready", "error") }
             device.pressHome()
@@ -690,6 +704,26 @@ class EditorFlowTest {
             val plan = requireNotNull(store.plan(requireNotNull(store.project())))
             assertEquals(36, plan.frames.size)
             assertTrue(plan.frames[1].boxes.isNotEmpty())
+            launch()
+            click("前回の動画編集を開く")
+            find("追跡結果を確認")
+            if (plan.ranges.isNotEmpty()) click("要確認区間の全コマを全面モザイク")
+            click("動画を書き出す")
+            click("書き出す")
+            await { store.state().phase in listOf("done", "error", "interrupted") }
+            assertEquals(store.state().message, "done", store.state().phase)
+            val saved = android.net.Uri.parse(store.state().output)
+            try {
+                assertEquals(36, Clips.inspect(ctx, saved).times.size)
+                TestEvidence.write(ctx, "picked-camera-export.mp4", "video/mp4") { out ->
+                    requireNotNull(ctx.contentResolver.openInputStream(saved)).use { it.copyTo(out) }
+                }
+                click("保存した動画を再生")
+                find("保存した動画")
+                await { device.hasObject(By.text("最初から再生")) }
+            } finally {
+                ctx.contentResolver.delete(saved, null, null)
+            }
         }
     }
 }

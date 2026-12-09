@@ -219,6 +219,44 @@ class VideoActivity : StudioActivity() {
         add(button("処理をキャンセル") { MediaJob.interrupt() }, 48, 10)
     }
 
+    private fun addReviewNavigation(reviewed: Plan, scroll: ScrollView?) {
+        val ranges = reviewed.ranges
+        fun jump(frameIndex: Int) {
+            scroll?.scrollTo(0, 0)
+            seek(frameIndex)
+        }
+        val buttons = row()
+        buttons.addView(
+            button("要確認区間へ　${ranges.size}件") {
+                jump((ranges.firstOrNull { it.first > index } ?: ranges.first()).first)
+            },
+            LinearLayout.LayoutParams(0, dp(48), 1.4f),
+        )
+        buttons.addView(
+            button("区間の一覧") {
+                val items = object : ArrayAdapter<IntRange>(this, android.R.layout.simple_list_item_1, ranges) {
+                    override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
+                        val label = super.getView(position, convertView, parent) as TextView
+                        val range = ranges[position]
+                        val frames = if (range.first == range.last) "${range.first + 1}コマ目"
+                            else "${range.first + 1}〜${range.last + 1}コマ"
+                        label.isSingleLine = false
+                        label.text = "${time(range.first)}　$frames\n${reviewed.frames[range.first].issue}"
+                        label.setPadding(dp(16), dp(8), dp(16), dp(8))
+                        return label
+                    }
+                }
+                AlertDialog.Builder(this)
+                    .setTitle("確認する区間を選ぶ")
+                    .setAdapter(items) { _, position -> jump(ranges[position].first) }
+                    .setNegativeButton("閉じる", null)
+                    .show()
+            },
+            LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(6) },
+        )
+        add(buttons, top = 8)
+    }
+
     private fun draw() {
         if (!::info.isInitialized || frame == null) return
         val previousScroll = (column.parent as? ScrollView)?.scrollY ?: 0
@@ -238,6 +276,7 @@ class VideoActivity : StudioActivity() {
         )
         val mark = plan?.frames?.getOrNull(index)
         val unsafe = mark?.issue?.isNotEmpty() == true
+        if (!busy) plan?.takeIf { it.ranges.isNotEmpty() }?.let { addReviewNavigation(it, scroll) }
         val shown = if (unsafe && project.coverGaps) listOf(Box(0f, 0f, 1f, 1f)) else areas()
         canvas =
             MaskCanvas(this).also { view ->
@@ -415,14 +454,6 @@ class VideoActivity : StudioActivity() {
             )
         }
         if (plan != null && plan!!.ranges.isNotEmpty()) {
-            val ranges = plan!!.ranges
-            add(
-                button("要確認区間へ　${ranges.size}件") {
-                    seek((ranges.firstOrNull { it.first > index } ?: ranges.first()).first)
-                },
-                46,
-                6,
-            )
             add(
                 checkbox("要確認区間の全コマを全面モザイク", project.coverGaps) {
                     change(project.copy(coverGaps = it), false)
@@ -538,12 +569,16 @@ class VideoActivity : StudioActivity() {
                 draw()
             }
         )
-        add(
-            checkbox("手動枠の追跡にAIを使う", project.smart) {
-                change(project.copy(smart = it))
-                draw()
-            }
-        )
+        if (ObjectTracks.supportsVit(this)) {
+            add(
+                checkbox("手動枠の追跡にAIを使う", project.smart) {
+                    change(project.copy(smart = it))
+                    draw()
+                }
+            )
+        } else {
+            add(text("このエミュレータでは手動枠に軽量追跡を使います。", 14, muted), top = 4)
+        }
         add(
             button(if (plan == null) "動画を解析する" else "再解析する", plan == null) {
                 if (project.anchors.isEmpty() && !project.faces && !project.people) {

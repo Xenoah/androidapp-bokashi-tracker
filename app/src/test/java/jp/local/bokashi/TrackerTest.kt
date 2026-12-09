@@ -5,6 +5,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TrackerTest {
+    @Test
+    fun onlyTheAffectedAndroid11ArmTranslatorUsesTheLightweightTracker() {
+        val image = "sdk_gphone_x86_64"
+        val arm = "/sample/lib/arm64"
+        assertFalse(ObjectTracks.supportsVit(30, image, "ranchu", arm))
+        assertTrue(ObjectTracks.supportsVit(30, image, "ranchu", "/sample/lib/x86_64"))
+        assertTrue(ObjectTracks.supportsVit(30, "phone", "phone", arm))
+        assertTrue(ObjectTracks.supportsVit(35, image, "ranchu", arm))
+    }
+
     private val tile = ByteArray(32 * 28).also { Random(160).nextBytes(it) }
 
     private fun frame(x: Int, flat: Boolean = false): GrayFrame {

@@ -59,6 +59,14 @@ class MainActivity : StudioActivity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        if (state == null && intent.action == Intent.ACTION_MAIN) {
+            val incoming = SharedTransfer(this)
+            if (incoming.pending()) {
+                startActivity(incoming.progressIntent())
+                finish()
+                return
+            }
+        }
         val previous = jobs.state()
         jobs.recover()
         if (state != null) {
@@ -520,7 +528,9 @@ class MainActivity : StudioActivity() {
                 )
             }
         }
+        val previous = jobs.request()?.uri
         jobs.prefs.edit().remove("request").apply()
+        SharedMedia.removeIfUnused(this, previous)
         uri = null
         sourceSignature = null
         sample = false
