@@ -5,3 +5,7 @@ Android 10のネットワークを切り、インストールした汎用APKのS
 タグ固定のGitHub ActionsではAndroid 11のx86_64で65件、Android 15のx86_64で66件、Android 15のARM命令変換で5件を実行しました。別ジョブで16 KiBページ・4 GiBメモリのAndroid 15でもARM命令変換の5件が合格しました。いずれもデバッグビルドです。物理端末は未試験です。[3ジョブの結果](github-actions.json)・[16 KiBの結果](github-actions-arm64-16k.json)
 
 署名済み汎用APKとARM64専用APKは28個の共通エントリがすべて一致します。両者はAPK自体のSHA-256が異なります。[共有する実行コードとモデル](common-arm64-payload.json)・[配布APKのSHA-256](SHA256SUMS)
+
+動画サンプルでカメラの枠を追跡し、処理中にホームへ戻りました。アプリを再び開いて範囲を確認し、書き出したMP4を結果画面で再生しました。FFmpegで3秒・36コマを復号し、音声142パケットが入力と一致、映像の最大時刻差は0秒でした。[実画面](screenshots/)・[生成素材を加工したMP4](camera-export.mp4)・[画素と時刻の検査](editor-audit.json)
+
+Android 15のCIでv0.17.0をインストールし、顔と全身を有効にして動画に手動枠を追加してからv0.18.0に更新しました。インストール日時・編集ID・手動枠を維持し、旧全身プランを破棄して再解析する手順が通りました。両APKには同じCI用デバッグ鍵を使いました。[上書き更新の試験](github-actions-upgrade.json)

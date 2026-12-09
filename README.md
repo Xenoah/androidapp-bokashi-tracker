@@ -12,23 +12,23 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 
 ## 実際の画面
 
-下の画面はAndroid 10のv0.17.0で同梱の生成素材を操作して撮影しました。v0.18.0の署名済み配布APKでも、素材選択、写真の編集、保存結果を撮影しました。[v0.18.0の画面と端末試験](docs/tests/v0.18.0/tagged/)
+下の6枚は、Android 10でv0.18.0の署名済み配布APKを操作し、同梱の生成素材を使って撮影しました。保存した3秒の動画も再生できます。[撮影時の試験と保存MP4](docs/tests/v0.18.0/tagged/)
 
 | 素材を選ぶ | 写真の顔・全身を確認 | 動画で追跡する範囲 |
 | --- | --- | --- |
-| <img src="docs/screenshots/home.png" alt="写真と動画の素材選択" width="210"> | <img src="docs/screenshots/photo.png" alt="生成した人物写真のモザイク編集" width="210"> | <img src="docs/screenshots/track.png" alt="動くカメラを囲んだ追跡の修正点" width="210"> |
+| <img src="docs/tests/v0.18.0/tagged/screenshots/home.png" alt="写真と動画の素材選択" width="210"> | <img src="docs/tests/v0.18.0/tagged/screenshots/photo.png" alt="生成した人物写真のモザイク編集" width="210"> | <img src="docs/tests/v0.18.0/tagged/screenshots/track.png" alt="動くカメラを囲んだ追跡の修正点" width="210"> |
 
 | 追跡結果を確認 | 書き出し中 | 保存した動画を再生 |
 | --- | --- | --- |
-| <img src="docs/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/screenshots/export.png" alt="動画を書き出している実画面とキャンセルボタン" width="210"> | <img src="docs/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
+| <img src="docs/tests/v0.18.0/tagged/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/tests/v0.18.0/tagged/screenshots/export.png" alt="動画を書き出している実画面とキャンセルボタン" width="210"> | <img src="docs/tests/v0.18.0/tagged/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
 
 ホーム画面に戻った後も、通知から動画の解析状況を確認できます。[v0.11.0で通知を開いた実画面](https://github.com/Xenoah/androidapp-bokashi-tracker/blob/v0.11.0/docs/screenshots/notification.png)
 
 顔と全身の枠が重なる位置でタップを繰り返すと、移動する枠を選べます。[顔だけを動かした実画面](docs/screenshots/overlap-edit.png)
 
-保存した写真は結果画面で実際のピクセル寸法を確認できます。[900 × 600の写真を保存した画面](docs/screenshots/photo-result.png)
+保存した写真は結果画面で実際のピクセル寸法を確認できます。[900 × 600の写真を保存した画面](docs/tests/v0.18.0/tagged/screenshots/photo-result.png)
 
-書き出し前に連続プレビューを再生し、途中のコマから修正できます。[連続プレビューの実画面](docs/screenshots/playback.png)・[反転・回転した動画の連続プレビュー](docs/screenshots/review-mirror.png)
+書き出し前に連続プレビューを再生し、途中のコマから修正できます。[連続プレビューの実画面](docs/tests/v0.18.0/tagged/screenshots/playback.png)・[反転・回転した動画の連続プレビュー](docs/screenshots/review-mirror.png)
 
 鏡像のBT.709フルレンジ動画で、確認画面に表示された8色を元映像と照合しました。[色票を表示した実画面](docs/screenshots/review-sdr.png)
 

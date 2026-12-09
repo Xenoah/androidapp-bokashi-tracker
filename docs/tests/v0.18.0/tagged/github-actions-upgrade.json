@@ -1,0 +1,11 @@
+{
+  "headSha": "a7e7b0b315d20840589cbacc56c4239c7cdcbaab",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48206708803",
+  "previous_app_tag": "v0.17.0",
+  "next_app_tag": "v0.18.0",
+  "signing": "shared runner debug certificate",
+  "api": 35,
+  "workflow_case": "wide-pose"
+}
