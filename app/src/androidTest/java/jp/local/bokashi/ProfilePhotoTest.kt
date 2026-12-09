@@ -21,6 +21,7 @@ class ProfilePhotoTest {
         val report = JSONObject()
         val baseline = InstrumentationRegistry.getArguments().getString("measurePreviousBounds") == "true"
         val store = PhotoStore(ctx)
+        store.recover()
         try {
             for (kind in listOf("face", "person")) {
                 store.prepare(Uri.fromFile(input), emptyList(), 9, faces = kind == "face", people = kind == "person")
@@ -38,7 +39,9 @@ class ProfilePhotoTest {
                         .put("covered", best.contains(ref.left, ref.top) && best.contains(ref.right, ref.bottom)))
                 }
                 report.put(kind, refs)
+                store.requireOutputSlot()
                 val output = store.export({}, { _, _ -> })
+                store.finish(JobState("done", "保存しました", 100, output.toString()))
                 try {
                     TestEvidence.write(ctx, "profile-$kind.png", "image/png") { dst ->
                         ctx.contentResolver.openInputStream(output)!!.use { it.copyTo(dst) }
