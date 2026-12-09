@@ -58,7 +58,12 @@ echo "Installed package SHA-256 $actual; expected $expected"
 id="arm64-$(date +%s)"
 "${device[@]}" shell am instrument --abi arm64-v8a -w -r -e class jp.local.bokashi.DetectionTest,jp.local.bokashi.MultipleTracksTest,jp.local.bokashi.InitialFacesTest \
   -e evidenceRun "$id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee "$out/instrumentation.txt"
-grep -Eq '^OK \(5 tests\)' "$out/instrumentation.txt"
+if ! grep -Eq '^OK \(5 tests\)' "$out/instrumentation.txt"; then
+  # Capture the ABI, native instruction or Java exception if the translation runtime exits.
+  "${device[@]}" logcat -b crash -d -t 300 | tee "$out/crash.txt"
+  "${device[@]}" shell dumpsys activity exit-info jp.local.bokashi | head -90 | tee "$out/exit-info.txt" || true
+  exit 1
+fi
 "${device[@]}" pull "/sdcard/Download/BokashiTests/$id/." "$out/"
 python3 tools/audit_initial_faces.py "$out" > "$out/initial-audit.json"
 python3 - "$abis" "$page" "$actual" "$variant" > "$out/result.json" <<'PY'
