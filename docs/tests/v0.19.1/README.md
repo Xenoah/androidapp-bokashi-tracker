@@ -40,7 +40,9 @@ Android 11では共有元の読み取り許可をサービスが受け取った�
 
 Android 10の配布用汎用APKをオフラインで新規インストールし、端末試験71件すべてが合格しました。[配布用APKと端末の照合](android10/full/environment.json)・[端末試験の全項目](android10/full/test-summary.json)
 
-標準「ファイル」から共有した6コマの動画でも、送信元のコピー削除後に冒頭3コマの全面モザイクと最初の検出範囲を確認し、保存済みの項目が1件増えました。この共有経路の動画は保存ファイルの独立検査と最後までの再生が未確認です。前表の36コマの通し試験はアプリ内のシステムファイル選択から実行しています。[この共有経路の試行](arm64-android11/shared-export/attempt.json)
+Android 11の標準「ファイル」から共有した6コマの動画は、送信元のコピーを削除した後も編集できました。冒頭3コマの全面モザイクと最初の検出範囲を確認して保存し、同じ保存結果を公開メディアから再取得しました。2人の顔を全6コマで検査し、元動画と音声72パケットの内容・時刻が一致しました。再起動後にアプリを開いた際にAndroidシステムが応答停止し、この共有動画のアプリ上での最後までの再生は未確認です。[再生を試した際のシステム画面](arm64-android11/shared-export/playback-system-dialog.png)[保存MP4](arm64-android11/shared-export/shared-export.mp4)・[保存結果の画素と音声](arm64-android11/shared-export/pixels.json)
+
+Android 10の配布用汎用版でも、別アプリから共有して自動解析した動画を、3コマの全面モザイクと先頭の検出範囲を確認して保存しました。保存MP4の全6コマにある2人の顔と音声全72パケットを照合しました。保存動画の再生画面は開きましたが、この追加試験で最後まで再生できたかは未確認です。[保存動画](android10/shared-export/shared-export.mp4)・[画素と音声](android10/shared-export/pixels.json)
 
 Android 10の配布用汎用版で、書き出し中のプロセスを強制停止し、以前の編集を開き直して再保存しました。[中断と復帰](android10/process-loss/process-loss.json)・[復帰後に保存した映像・音声](android10/process-loss/frame-audit.json)
 

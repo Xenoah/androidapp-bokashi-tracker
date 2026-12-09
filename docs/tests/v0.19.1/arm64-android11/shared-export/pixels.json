@@ -1,0 +1,98 @@
+{
+  "inspection": "saved pixels and audio",
+  "frames": [
+    {
+      "frame": 0,
+      "left_face_pixel_count": 70,
+      "original_to_saved_luma_mae": 87.8,
+      "original_luma_sd": 54.04,
+      "saved_luma_sd": 17.134,
+      "right_face": {
+        "pixels": 288,
+        "original_to_saved_luma_mae": 37.49,
+        "original_flat_neighbor_fraction": 0.263,
+        "saved_flat_neighbor_fraction": 0.939
+      }
+    },
+    {
+      "frame": 1,
+      "left_face_pixel_count": 70,
+      "original_to_saved_luma_mae": 87.8,
+      "original_luma_sd": 54.04,
+      "saved_luma_sd": 17.134,
+      "right_face": {
+        "pixels": 288,
+        "original_to_saved_luma_mae": 37.5,
+        "original_flat_neighbor_fraction": 0.263,
+        "saved_flat_neighbor_fraction": 0.937
+      }
+    },
+    {
+      "frame": 2,
+      "left_face_pixel_count": 70,
+      "original_to_saved_luma_mae": 87.8,
+      "original_luma_sd": 54.04,
+      "saved_luma_sd": 17.134,
+      "right_face": {
+        "pixels": 288,
+        "original_to_saved_luma_mae": 37.5,
+        "original_flat_neighbor_fraction": 0.263,
+        "saved_flat_neighbor_fraction": 0.937
+      }
+    },
+    {
+      "frame": 3,
+      "left_face_pixel_count": 168,
+      "original_to_saved_luma_mae": 44.667,
+      "original_luma_sd": 42.38,
+      "saved_luma_sd": 12.848,
+      "right_face": {
+        "pixels": 288,
+        "original_to_saved_luma_mae": 35.288,
+        "original_flat_neighbor_fraction": 0.263,
+        "saved_flat_neighbor_fraction": 0.906
+      }
+    },
+    {
+      "frame": 4,
+      "left_face_pixel_count": 168,
+      "original_to_saved_luma_mae": 44.554,
+      "original_luma_sd": 42.38,
+      "saved_luma_sd": 13.329,
+      "right_face": {
+        "pixels": 288,
+        "original_to_saved_luma_mae": 35.458,
+        "original_flat_neighbor_fraction": 0.263,
+        "saved_flat_neighbor_fraction": 0.937
+      }
+    },
+    {
+      "frame": 5,
+      "left_face_pixel_count": 168,
+      "original_to_saved_luma_mae": 44.554,
+      "original_luma_sd": 42.38,
+      "saved_luma_sd": 13.329,
+      "right_face": {
+        "pixels": 288,
+        "original_to_saved_luma_mae": 35.458,
+        "original_flat_neighbor_fraction": 0.263,
+        "saved_flat_neighbor_fraction": 0.937
+      }
+    }
+  ],
+  "timestamps_us": [
+    0,
+    250000,
+    500000,
+    750000,
+    1000000,
+    1250000
+  ],
+  "audio": {
+    "identical_audio_packets_by_track": [
+      72
+    ],
+    "max_audio_pts_drift_seconds": 0.0,
+    "presentation_duration_seconds": 1.5
+  }
+}

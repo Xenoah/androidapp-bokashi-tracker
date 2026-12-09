@@ -1,0 +1,13 @@
+{
+  "installed_apk_sha256": "ecea82ead1903028a61d6de0e8db40a7b1129aff0f7fedcbb03219d169269853",
+  "source_apps": {
+    "photo": "com.google.android.documentsui",
+    "video": "com.google.android.documentsui"
+  },
+  "isolated_matching_moviedirectory_row": true,
+  "sender_files_removed": true,
+  "new_output_bytes": 32193,
+  "saved_file_sha256": "5a9887c2853ea473bf62aab36d6df3e40b58e963fadd0d86c3ce4f4232515610",
+  "video_frames": 6,
+  "audio_packets_in_stream": 72
+}
