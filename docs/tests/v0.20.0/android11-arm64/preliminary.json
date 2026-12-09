@@ -1,0 +1,7 @@
+{
+  "candidate_sha256": "9019ff3c7f947e32812e6a39484df46cb715395549a546aa87ed86b9c0f181d5",
+  "result": {
+    "failed": 1
+  },
+  "failure": "The UI look-up for the finished face count timed out. The final test waits for the newly selected input to finish inference, then checks the visible count."
+}

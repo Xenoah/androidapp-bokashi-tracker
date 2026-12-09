@@ -2,6 +2,10 @@
 
 作業開始は2026年12月8日15時25分UTC。配布先は `Xenoah/androidapp-bokashi-tracker`。22時05分UTCに所有者が公開リポジトリとして作成し、作成順のpushを依頼した。以下には作成前の経緯も含む。
 
+## v0.20.0 ファイル選択からの顔モザイク
+
+「写真・動画を選ぶ」から開いた素材を端末内のYuNetで処理します。新しい素材だけで検出を開始し、前回の編集を開いた場合は保存済みの枠を使います。書き出す前に顔の見落としを確認できます。署名済みAPKの再試験手順と保存結果は版別ページにあります。[配布記録](releases/verified-apks.json)・[実画面と試験](tests/v0.20.0/)
+
 ## 2026年12月9日 v0.19.2 のアイコン更新
 
 配布用APKはソース `9a4579d77e99d80c121b8572b9e826871fc4d958` から署名しました。Android 10でホームに置いた旧ショートカットの自動更新と、標準「ファイル」からの写真・動画の共有を確認しました。Android 11のARM64変換環境でも上書きとアイコン解決試験が通りました。写真・動画の共有は `ANDROID_SERIAL=<端末ID> python3 tools/test_shared_start.py --files-app build/share-ui`、アイコン単体はAndroidJUnitRunnerで `jp.local.bokashi.LauncherIconTest` を指定して再試験できます。[試験・実画面・端末条件](tests/v0.19.2/)・[配布記録](releases/verified-apks.json)

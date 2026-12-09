@@ -1,0 +1,32 @@
+{
+  "bokashi-0.20.0-arm64.apk": {
+    "bytes": 35543626,
+    "sha256": "49264d554a1cf4845105edd4a5da7ea67eb3fa2236b119b203cfba1790b69924",
+    "certificate_sha256": "0fef58033a9a042c89e5437082273a5648b76455936630fba5f463fee54aab79",
+    "version": "0.20.0",
+    "version_code": 25,
+    "source": "2fa624ef4c1e35697e5db8e39f0ff3b82a1cfc45",
+    "permission_list_matches_v0192": true,
+    "internet_permission": false,
+    "bundled_model_sha256": {
+      "assets/models/face_detection_yunet_2023mar.onnx": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+      "assets/models/object_detection_nanodet_2022nov.onnx": "4b82da9944b88577175ee23a459dce2e26e6e4be573def65b1055dc2d9720186",
+      "assets/models/object_tracking_vittrack_2023sep.onnx": "2990f0b7cd44d92afa48cd97db6de7be113fc1d9594fddb74e2725c10478e91d"
+    }
+  },
+  "bokashi-0.20.0.apk": {
+    "bytes": 157650194,
+    "sha256": "393f668be9b660eba597628fef6bc481a1eb15bad01431e8dda962f22046c018",
+    "certificate_sha256": "0fef58033a9a042c89e5437082273a5648b76455936630fba5f463fee54aab79",
+    "version": "0.20.0",
+    "version_code": 25,
+    "source": "2fa624ef4c1e35697e5db8e39f0ff3b82a1cfc45",
+    "permission_list_matches_v0192": true,
+    "internet_permission": false,
+    "bundled_model_sha256": {
+      "assets/models/face_detection_yunet_2023mar.onnx": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+      "assets/models/object_detection_nanodet_2022nov.onnx": "4b82da9944b88577175ee23a459dce2e26e6e4be573def65b1055dc2d9720186",
+      "assets/models/object_tracking_vittrack_2023sep.onnx": "2990f0b7cd44d92afa48cd97db6de7be113fc1d9594fddb74e2725c10478e91d"
+    }
+  }
+}

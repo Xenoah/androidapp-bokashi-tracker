@@ -1,0 +1,16 @@
+{
+  "emulator": true,
+  "device": [
+    "google/sdk_gphone_x86_64/generic_x86_64_arm64:11/RSR1.240422.006/12134477:userdebug/dev-keys",
+    "4096",
+    "    primaryCpuAbi=arm64-v8a",
+    "    versionCode=25 minSdk=29 targetSdk=35",
+    "    versionName=0.20.0"
+  ],
+  "previous_v0192_apk": "f205f4fa877116961c76bb5c054b5aa83ae8907fdf59c51fb34f2f91142f4c10",
+  "first_v020_candidate": "9019ff3c7f947e32812e6a39484df46cb715395549a546aa87ed86b9c0f181d5",
+  "installed_distribution_apk": "49264d554a1cf4845105edd4a5da7ea67eb3fa2236b119b203cfba1790b69924",
+  "offline": true,
+  "test_driver": "signed androidTest APK",
+  "fixture": "generated people and generated six-frame face video"
+}

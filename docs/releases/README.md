@@ -4,7 +4,7 @@
 
 動画版の旧APKは配布を保留しています。2人が写る生成動画で、小さな顔が初めて検出される前の3コマを要確認にせず保存できました。0.12.1候補の署名済みAPKで再現し、保存MP4の画素をFFmpegでも確認しました。 v0.8.0〜v0.12.0にも同じ判定があるため、以前用意した配布キットからの公開を停止しました。[再現試験](../tests/initial-face-baseline/README.md)
 
-最新版はv0.19.2です。Android 10のホームに置いたショートカットと、標準「ファイル」の写真・動画の共有先で新しいアイコンを確認しました。GitHubへのAPK添付はHTTP 401で0件です。署名済みのARM64版と汎用版は、依頼者向け保存先から再取得してSHA-256とバイト列を照合しました。[v0.19.2 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.19.2)・[更新前後と試験結果](../tests/v0.19.2/)・[配布APKの照合](../tests/v0.19.2/packaging/distribution-readback.json)
+最新版はv0.20.0です。ファイル選択後の顔の検出・モザイク表示に対応しました。GitHubのファイル添付先はHTTP 401を返しました。署名済みのARM64版と汎用版を依頼者向け保存先から再取得し、両方をバイト単位で照合しました。[Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.20.0)・[保存ファイルの検証](../tests/v0.20.0/)
 
 | タグ | 主な変更 | APK |
 | --- | --- | --- |
@@ -28,6 +28,7 @@
 | [v0.19.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.19.0) | 共有から解析、動画の要確認区間一覧 | [共有中にホームから戻るときの問題で保留](../tests/v0.19.0/android11-launcher-regression.json) |
 | [v0.19.1](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.19.1) | 共有した素材へ復帰、実際のコールド・起動中の共有を確認 | [配布用APKの試験と実画面](../tests/v0.19.1/) |
 | [v0.19.2](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.19.2) | ホーム・写真と動画の共有先・処理通知のアイコンを更新 | [署名済みAPKの更新試験と実画面](../tests/v0.19.2/) |
+| [v0.20.0](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.20.0) | 素材選択から顔を自動検出・モザイク表示 | [署名済みAPKの試験と実画面](../tests/v0.20.0/) |
 
 配布用APKの署名証明書、ファイルのSHA-256、公開タグとビルド元の対応を記録しました。初期の半透明PNGでは元の模様が透ける場合があります。旧動画版にはプレビューと編集位置が一致しない入力があります。[署名とチェックサム](verified-apks.json)
 

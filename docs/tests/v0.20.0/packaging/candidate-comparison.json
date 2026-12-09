@@ -1,0 +1,14 @@
+{
+  "bokashi-0.20.0-arm64.apk": {
+    "identical_application_code_resources_models": true,
+    "changed_entries": [
+      "META-INF/version-control-info.textproto"
+    ]
+  },
+  "bokashi-0.20.0.apk": {
+    "identical_application_code_resources_models": true,
+    "changed_entries": [
+      "META-INF/version-control-info.textproto"
+    ]
+  }
+}

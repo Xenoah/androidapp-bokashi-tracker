@@ -1,0 +1,9 @@
+{
+  "workflow": 48303155913,
+  "job": 148300503235,
+  "attempt": 1,
+  "phase": "before installation and instrumentation",
+  "message": "Active default network: 100",
+  "exit_code": 2,
+  "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48303155913/job/148300503235"
+}

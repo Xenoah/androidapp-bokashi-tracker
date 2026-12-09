@@ -1,0 +1,16 @@
+{
+  "emulator": true,
+  "device": [
+    "Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys",
+    "4096",
+    "    primaryCpuAbi=x86_64",
+    "    versionCode=25 minSdk=29 targetSdk=35",
+    "    versionName=0.20.0"
+  ],
+  "previous_v0192_apk": "ed8c6a9375e0b88753164e994a9b01427027d011bd15e43253ba38c9222c28d1",
+  "first_v020_candidate": "a5d9bf971dec8d236e445e93d2ce74e5dc62ac9413cc9e98d062fa1f33f4c928",
+  "installed_distribution_apk": "393f668be9b660eba597628fef6bc481a1eb15bad01431e8dda962f22046c018",
+  "offline": true,
+  "test_driver": "signed androidTest APK",
+  "fixture": "generated people and generated six-frame face video"
+}

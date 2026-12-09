@@ -1,0 +1,67 @@
+{
+  "runs": [
+    {
+      "file": "first-instrumentation.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "failed": 1,
+        "passed": 1
+      }
+    },
+    {
+      "file": "retry-instrumentation.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "failed": 1
+      }
+    },
+    {
+      "file": "diagnostic-instrumentation.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "final-rerun-instrumentation.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 2,
+  "latest_counts": {
+    "passed": 2
+  },
+  "attempts": {
+    "jp.local.bokashi.EditorFlowTest#pickTwoFaceClipAndCoverTheFramesBeforeTheSecondDetection": [
+      {
+        "file": "first-instrumentation.txt",
+        "status": "failed"
+      },
+      {
+        "file": "retry-instrumentation.txt",
+        "status": "failed"
+      },
+      {
+        "file": "diagnostic-instrumentation.txt",
+        "status": "passed"
+      },
+      {
+        "file": "final-rerun-instrumentation.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#pickedPhotoAutomaticallyMosaicsBothFacesInTheSavedPng": [
+      {
+        "file": "first-instrumentation.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
