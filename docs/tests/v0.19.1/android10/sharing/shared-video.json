@@ -1,0 +1,10 @@
+{
+  "frames": 6,
+  "review_frames": [
+    0,
+    1,
+    2
+  ],
+  "same_edit_after_recreate": true,
+  "published_output": false
+}

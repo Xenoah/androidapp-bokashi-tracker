@@ -1,0 +1,9 @@
+{
+  "previous_picker_open": true,
+  "returned_to_shared_editor": true,
+  "installed_arm64_apk_sha256": "ecea82ead1903028a61d6de0e8db40a7b1129aff0f7fedcbb03219d169269853",
+  "api": 30,
+  "page_bytes": 4096,
+  "network": "offline",
+  "guest_abi": "x86_64 with ARM64 translation"
+}

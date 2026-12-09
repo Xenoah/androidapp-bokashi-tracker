@@ -44,3 +44,5 @@ MP4のコンテナ書き出しにはAndroidX Media3 muxer・container 1.9.4（Ap
 | `face-dropout.mp4` | `bdc86873e5c2ad32f2ee1bff96fc3ce6ec9d7fcc033a05def6345e7fb299ac66` |
 
 Android 10では、AVCの原色・伝達関数が未指定で行列だけが指定された場合や、エンコーダーの出力情報から色が省かれた場合がありました。AVCのSPSに記録された行列とレンジを確認し、該当する値をMP4の映像トラックに渡します。[H.264のVUI仕様（Annex E）](https://www.itu.int/rec/T-REC-H.264)・[AndroidXのNAL単位のビット読み取り](https://developer.android.com/reference/androidx/media3/container/ParsableNalUnitBitArray)
+
+画面外への退出・再登場試験の `edge-reentry.mp4` は、同梱の合成カメラ動画から作成した37コマのテスト専用素材です。音声は生成した正弦波です。SHA-256 は `f2d578a45006a24c9ac72d790dd9b77c3caf33fce5bee8b428730cc99eb82b16`、座標の `edge-reentry.json` は `772a07d1e6262db52bdd3409daa70d441ea55b555dbea7e4a80324217b0d30f6` です。[生成スクリプト](../tools/make_reentry_fixture.py)

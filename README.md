@@ -20,11 +20,11 @@ Android 11 の Google x86_64 エミュレータで ARM64 版を実行した場�
 
 ## 共有の実画面
 
-下の3枚は Android 10 に配布用の v0.19.0 汎用APKを入れ、別のアプリから生成素材を共有して撮影したものです。[共有の試験方法](docs/tests/v0.19.0/)
+下の3枚は Android 10 に配布用の v0.19.1 汎用APKを入れ、別のアプリから生成素材を共有して撮影したものです。[共有の試験方法](docs/tests/v0.19.1/)
 
 | 動画の共有先を選ぶ | 写真の顔・全身を確認 | 動画の要確認区間を開く |
 | --- | --- | --- |
-| <img src="docs/tests/v0.19.0/sharing/sharesheet-video.png" alt="システムの共有先一覧に表示されたぼかし手帖" width="210"> | <img src="docs/tests/v0.19.0/sharing/shared-photo-editor.png" alt="共有した写真から見つかった2人の顔と全身" width="210"> | <img src="docs/tests/v0.19.0/sharing/shared-video-review.png" alt="動画の解析結果と要確認区間の一覧を開くボタン" width="210"> |
+| <img src="docs/tests/v0.19.1/android10/sharing/sharesheet-video.png" alt="システムの共有先一覧に表示されたぼかし手帖" width="210"> | <img src="docs/tests/v0.19.1/android10/sharing/shared-photo-editor.png" alt="共有した写真から見つかった2人の顔と全身" width="210"> | <img src="docs/tests/v0.19.1/android10/sharing/shared-video-review.png" alt="動画の解析結果と要確認区間の一覧を開くボタン" width="210"> |
 
 ## 実際の画面
 

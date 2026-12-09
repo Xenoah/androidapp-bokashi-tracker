@@ -1,0 +1,36 @@
+{
+  "tests": 24,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "jp.local.bokashi.AvcColorTest",
+      "tests": 3
+    },
+    {
+      "name": "jp.local.bokashi.DetectionHistoryTest",
+      "tests": 2
+    },
+    {
+      "name": "jp.local.bokashi.DetectionReviewTest",
+      "tests": 3
+    },
+    {
+      "name": "jp.local.bokashi.GeometryTest",
+      "tests": 4
+    },
+    {
+      "name": "jp.local.bokashi.PhotoSizeTest",
+      "tests": 3
+    },
+    {
+      "name": "jp.local.bokashi.SdrMatrixTest",
+      "tests": 3
+    },
+    {
+      "name": "jp.local.bokashi.TrackerTest",
+      "tests": 6
+    }
+  ]
+}

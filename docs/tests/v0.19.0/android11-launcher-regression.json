@@ -1,0 +1,17 @@
+{
+  "version": "v0.19.0",
+  "source_commit": "1702c4043112b1e79cf8cbc7cef08c65b676e1cd",
+  "apk_sha256": "81fde71a19a195e96455333375b5dc7ab234980fda8f4cd90de667fabbf2ebd5",
+  "android_api": 30,
+  "page_bytes": 4096,
+  "arm64_translation": true,
+  "scenario": "Previously open system picker, incoming share, Home during copy, launcher after automatic photo detection",
+  "photo_detection": "completed with face/person regions and no new MediaStore output",
+  "launcher_result": "existing DocumentsUI picker resumed instead of the shared photo editor",
+  "observed_tasks": {
+    "incoming_share": 27,
+    "old_launcher_task": 25,
+    "foreground_after_relaunch": "com.google.android.documentsui/com.android.documentsui.picker.PickActivity"
+  },
+  "apk_distribution": "withheld"
+}
