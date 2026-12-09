@@ -5,6 +5,9 @@ cd "$(dirname "$0")/.."
 out=${1:-build/device-evidence/arm64}
 device=(adb -s "${ANDROID_SERIAL:?Set ANDROID_SERIAL to the dedicated test emulator}")
 mkdir -p "$out"
+if [[ "$("${device[@]}" shell getprop ro.boot.qemu | tr -d '\r')" != 1 ]]; then
+  [[ "$("${device[@]}" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+fi
 abis=$("${device[@]}" shell getprop ro.product.cpu.abilist | tr -d '\r')
 echo "Emulator ABIs: $abis"
 page=$("${device[@]}" shell getconf PAGE_SIZE | tr -d '\r')
@@ -19,18 +22,31 @@ fi
 if [[ -n ${BOKASHI_TEST_ARM64_APK:-} ]]; then
   apk="$BOKASHI_TEST_ARM64_APK"
   variant=release
+  driver=${BOKASHI_SIGNED_TEST_APK:?Supply the signed matching test APK}
 else
-  ./gradlew -PtargetAbi=arm64-v8a assembleDebug
+  ./gradlew -PtargetAbi=arm64-v8a assembleDebug assembleDebugAndroidTest
   apk=app/build/outputs/apk/debug/app-debug.apk
   variant=debug
+  driver=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 fi
 python3 - "$apk" <<'PY'
 import sys,zipfile
 with zipfile.ZipFile(sys.argv[1]) as z:
     assert {p.split("/")[1] for p in z.namelist() if p.startswith("lib/") and p.endswith(".so")} == {"arm64-v8a"}
 PY
-# The preceding ordinary run has installed the matching instrumentation APK.
+# Use a fresh offline guest for the CI ARM job, independently of the x86 test suite.
+"${device[@]}" shell cmd connectivity airplane-mode enable
+"${device[@]}" shell svc wifi disable
+if "${device[@]}" shell service check phone | grep -q 'phone: found'; then "${device[@]}" shell svc data disable; fi
+deadline=$((SECONDS + 45))
+until "${device[@]}" shell dumpsys connectivity | grep -Fi 'Active default network: none' > /dev/null; do
+  (( SECONDS < deadline )) || { echo "Offline state could not be established"; exit 1; }
+  sleep 2
+done
+"${device[@]}" shell input keyevent KEYCODE_WAKEUP
+"${device[@]}" shell wm dismiss-keyguard
 "${device[@]}" install --no-streaming -r --abi arm64-v8a "$apk" 2>&1 | tee "$out/install.txt"
+"${device[@]}" install --no-streaming -r "$driver" 2>&1 | tee "$out/driver.txt"
 "${device[@]}" shell dumpsys package jp.local.bokashi | grep -E 'primaryCpuAbi=|secondaryCpuAbi=|versionName=' | tee "$out/package.txt"
 grep -Fq 'primaryCpuAbi=arm64-v8a' "$out/package.txt"
 path=$("${device[@]}" shell pm path jp.local.bokashi | sed -n 's/^package://p' | tr -d '\r')
