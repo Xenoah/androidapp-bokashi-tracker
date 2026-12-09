@@ -28,8 +28,7 @@ if [[ -n ${BOKASHI_TEST_RELEASE_APK:-} ]]; then
   test_signature="$("$signer" verify --print-certs "$test_apk" | grep 'certificate SHA-256 digest')"
   [[ -n "$app_signature" && "$app_signature" == "$test_signature" ]]
 fi
-"${device_adb[@]}" install --no-streaming -r "$app_apk"
-"${device_adb[@]}" install --no-streaming -r "$test_apk"
+previous_package=$("${device_adb[@]}" shell pm path jp.local.bokashi | tr -d '\r')
 "${device_adb[@]}" shell input keyevent KEYCODE_WAKEUP
 "${device_adb[@]}" shell wm dismiss-keyguard
 sdk="$("${device_adb[@]}" shell getprop ro.build.version.sdk | tr -d '\r')"
@@ -58,6 +57,18 @@ grep -qi 'Active default network: none' "$test_dir/environment.txt" || {
   cat "$test_dir/environment.txt"
   echo '端末がオフラインになってから実行してください。'; exit 2;
 }
+# Disconnect before installing either APK, including the first run on a fresh CI guest.
+"${device_adb[@]}" install --no-streaming -r "$app_apk"
+"${device_adb[@]}" install --no-streaming -r "$test_apk"
+installed=$("${device_adb[@]}" shell pm path jp.local.bokashi | sed -n 's/^package://p' | tr -d '\r')
+actual=$("${device_adb[@]}" shell sha256sum "$installed" | cut -d' ' -f1)
+expected=$(sha256sum "$app_apk" | cut -d' ' -f1)
+[[ "$expected" == "$actual" ]]
+{
+  echo "installed_apk_sha256=$actual"
+  echo "offline_before_install=true"
+  if [[ -z "$previous_package" ]]; then echo "previously_installed=false"; else echo "previously_installed=true"; fi
+} >> "$test_dir/environment.txt"
 # The instrumentation publishes only synthetic fixtures in this emulator's Downloads.
 run_id="run-$(date +%s)-$$"
 printf '%s\n' "$run_id" > "$test_dir/evidence-run.txt"
