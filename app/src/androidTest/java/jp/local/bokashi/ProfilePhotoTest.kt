@@ -1,5 +1,6 @@
 package jp.local.bokashi
 
+import android.media.ExifInterface
 import android.net.Uri
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -32,11 +33,21 @@ class ProfilePhotoTest {
     }
 
     @Test
-    fun renderedFaceAndPersonCoverThePredeclaredProfileAndWidePose() {
+    fun renderedFaceAndPersonCoverThePredeclaredProfileAndWidePose() = exportAnnotatedPhoto(false)
+
+    @Test
+    fun exifMirroredPortraitCoversTheOppositeSideOfTheProfileAndWidePose() = exportAnnotatedPhoto(true)
+
+    private fun exportAnnotatedPhoto(mirrored: Boolean) {
         val inst = InstrumentationRegistry.getInstrumentation()
         val ctx = inst.targetContext
         val input = File(ctx.cacheDir, "generated-profile-holdout.jpg")
         inst.context.assets.open("platform-holdout.jpg").use { src -> input.outputStream().use(src::copyTo) }
+        if (mirrored) ExifInterface(input).apply {
+            setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_FLIP_HORIZONTAL.toString())
+            saveAttributes()
+        }
+        val prefix = if (mirrored) "mirror-profile" else "profile"
         val reference = JSONObject(inst.context.assets.open("platform-reference.json").bufferedReader().use { it.readText() })
         val subjects = reference.getJSONArray("subjects")
         val size = reference.getJSONArray("size")
@@ -52,7 +63,9 @@ class ProfilePhotoTest {
                 val refs = JSONArray()
                 for (i in 0 until subjects.length()) {
                     val subject = subjects.getJSONObject(i)
-                    val raw = subject.optJSONArray(kind) ?: continue
+                    val original = subject.optJSONArray(kind) ?: continue
+                    val raw = if (mirrored) JSONArray(listOf(size.getInt(0) - original.getInt(2), original.getInt(1),
+                        size.getInt(0) - original.getInt(0), original.getInt(3))) else original
                     val ref = Box(raw.getInt(0).toFloat() / size.getInt(0), raw.getInt(1).toFloat() / size.getInt(1),
                         raw.getInt(2).toFloat() / size.getInt(0), raw.getInt(3).toFloat() / size.getInt(1))
                     val best = boxes.maxBy { it.overlap(ref) }
@@ -65,14 +78,14 @@ class ProfilePhotoTest {
                 val output = store.export({}, { _, _ -> })
                 store.finish(JobState("done", "保存しました", 100, output.toString()))
                 try {
-                    TestEvidence.write(ctx, "profile-$kind.png", "image/png") { dst ->
+                    TestEvidence.write(ctx, "$prefix-$kind.png", "image/png") { dst ->
                         ctx.contentResolver.openInputStream(output)!!.use { it.copyTo(dst) }
                     }
                 } finally { ctx.contentResolver.delete(output,null,null) }
             }
         } finally {
             input.delete()
-            TestEvidence.write(ctx,"profile-photo.json","application/json") { it.write(report.toString(2).toByteArray()) }
+            TestEvidence.write(ctx,"$prefix-photo.json","application/json") { it.write(report.toString(2).toByteArray()) }
         }
         if (!baseline) for (kind in listOf("face", "person")) {
             val refs = report.getJSONArray(kind)

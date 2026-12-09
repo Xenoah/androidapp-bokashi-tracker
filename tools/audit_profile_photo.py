@@ -9,15 +9,17 @@ import subprocess
 parser = argparse.ArgumentParser()
 parser.add_argument('directory', type=Path)
 parser.add_argument('--baseline', action='store_true')
+parser.add_argument('--mirrored', action='store_true')
 args = parser.parse_args()
 base = args.directory
 source = Path(__file__).resolve().parents[1] / 'app/src/androidTest/assets/platform-holdout.jpg'
-rows = json.loads((base / 'profile-photo.json').read_text())
+prefix='mirror-profile' if args.mirrored else 'profile'
+rows = json.loads((base / (prefix+'-photo.json')).read_text())
 width, height = 1536, 1024
 
-def decode(path):
+def decode(path, flip=False):
     data = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(path), '-frames:v', '1',
-                                    '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-threads', '1', '-'])
+                                    *(['-vf','hflip'] if flip else []), '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-threads', '1', '-'])
     assert len(data) == width * height * 3
     return data
 
@@ -28,13 +30,17 @@ def pixels(image, roi):
 def difference(first, second):
     return round(statistics.fmean(abs(a-b) for p,q in zip(first,second) for a,b in zip(p,q)), 3)
 
-original = decode(source)
+original = decode(source,args.mirrored)
 results = {}
 for kind, region in [('face', (700, 223, 706, 249)), ('person', (939, 730, 960, 755))]:
+    if args.mirrored:
+        if kind=='person': region = (934,747,939,756)
+        x1,y1,x2,y2=region
+        region=(width-x2,y1,width-x1,y2)
     raw = pixels(original, region)
-    final = pixels(decode(base / f'profile-{kind}.png'), region)
+    final = pixels(decode(base / f'{prefix}-{kind}.png'), region)
     source_colors, output_colors = len(set(raw)), len(set(final))
-    assert source_colors > 25
+    assert source_colors > (5 if args.mirrored else 25)
     uncovered = []
     for row in rows[kind]:
         mask = [math.floor(row['mask'][0]*width), math.floor(row['mask'][1]*height),
@@ -42,7 +48,9 @@ for kind, region in [('face', (700, 223, 706, 249)), ('person', (939, 730, 960, 
         x,y,r,b = row['reference']
         covered = mask[0] <= x and mask[1] <= y and mask[2] >= r and mask[3] >= b
         if not covered: uncovered.append(row['subject'])
-    if args.baseline:
+    if args.baseline and args.mirrored:
+        pass  # Record the prior product behaviour without assuming success or failure.
+    elif args.baseline:
         assert uncovered and output_colors > 25, (kind, uncovered, output_colors)
     else:
         assert not uncovered and output_colors <= 4, (kind, uncovered, output_colors)
