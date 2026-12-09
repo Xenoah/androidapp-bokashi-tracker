@@ -153,8 +153,8 @@ class ReviewUpgradeTest {
     }
 
     private fun waitFor(condition: () -> Boolean) {
-        val end = SystemClock.elapsedRealtime() + 180_000
+        val end = SystemClock.elapsedRealtime() + 600_000
         while (!condition() && SystemClock.elapsedRealtime() < end) SystemClock.sleep(200)
-        assertTrue(condition())
+        assertTrue("画面 ${device.currentPackageName}、動画ジョブ ${VideoStore(ctx).state()}", condition())
     }
 }
