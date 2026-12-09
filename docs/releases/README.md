@@ -4,7 +4,7 @@
 
 動画版の旧APKは配布を保留しています。2人が写る生成動画で、小さな顔が初めて検出される前の3コマを要確認にせず保存できました。0.12.1候補の署名済みAPKで再現し、保存MP4の画素をFFmpegでも確認しました。 v0.8.0〜v0.12.0にも同じ判定があるため、以前用意した配布キットからの公開を停止しました。[再現試験](../tests/initial-face-baseline/README.md)
 
-11個のソースタグを古い順に公開しました。6版のReleaseは下書きです。GitHubの添付サーバーが認証エラー（HTTP 401）を返したため、公開済みのRelease・添付APKはいずれも0件です。署名済みの手元のAPKと、GitHubにあるコード・実画面・ローカル試験記録の対応は下表を参照してください。
+ソースタグは作成順に公開しています。6版のReleaseは下書きです。GitHubの添付サーバーが認証エラー（HTTP 401）を返したため、公開済みのRelease・添付APKはいずれも0件です。署名済みの手元のAPKと、GitHubにあるコード・実画面・ローカル試験記録の対応は下表を参照してください。
 
 | タグ | 主な変更 | APK |
 | --- | --- | --- |
@@ -19,6 +19,10 @@
 | [v0.11.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.11.0) | SDR色行列・フルレンジ・片方の顔の遮蔽を検証 | 冒頭の未検出による配布保留 |
 | [v0.12.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.12.0) | 連続プレビューと保存モザイクの画素を一致させる処理 | 冒頭の未検出による配布保留 |
 | [v0.12.1](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.12.1) | Android 11のAVC色信号と高速端末での中断試験 | 冒頭の未検出による配布保留 |
+| [v0.13.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.13.0) | 初回未検出の遡及確認 | 全編で小さい顔が未検出のため保留 |
+| [v0.14.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.14.0) | 最低人数・最初の自動検出コマの確認 | 似た物体の交差で輪郭が残るため保留 |
+| [v0.15.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.15.0) | 保存先の復旧 | 交差時の輪郭のため保留 |
+| [v0.16.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.16.0) | 交差時の追跡中断と再指定 | 横顔と広い姿勢の自動枠が一部不足するため保留 |
 
 配布用APKの署名証明書、ファイルのSHA-256、公開タグとビルド元の対応を記録しました。初期の半透明PNGでは元の模様が透ける場合があります。旧動画版にはプレビューと編集位置が一致しない入力があります。[署名とチェックサム](verified-apks.json)
 
@@ -61,3 +65,15 @@ Android 15で、削除件数0を返す試験用プロバイダーと、実際の
 任意の対象の追跡では、同じ外観のカメラが交差する生成動画で、2コマの輪郭がそれぞれ108画素ずつ枠外に残りました。レンズ付近にはモザイクがかかっています。この版はソースと試験記録を公開し、APKの配布を保留しました。[21コマの位置と保存後の画素](../tests/v0.15.0/crossing/decoded.json)
 
 タグ作成時のGitHub Actionsの状況はverify (30, arm64-v8a, arm64) failure、verify (35, x86_64, full) in_progress、verify (30, x86_64, full) in_progressです。[実行ログ](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48196100945)
+
+## v0.16.0
+
+同じ外観の物体が交差したとき、ViTTrackの位置と局所的な模様照合の位置が離れた場合や、追跡枠の縦横比が大きく変わった場合に追跡を止めます。要確認区間を全面モザイクにするか、対象が再び見えたコマで枠を描き直せます。0.15.0からの上書き更新では手で描いた修正点を保持し、以前のAI追跡結果を再解析しました。[更新時の端末試験](../tests/v0.16.0/upgrade-android10/result.json)
+
+生成した2台のカメラが交差する21コマを、AI、軽量、修正点ありの3通りで保存しました。Android 10と15の署名済み候補で、対象の見えている部分が枠から外れた画素は0でした。修正点を置くと9〜14コマ目が要確認になり、15コマ目から選び直したカメラを追跡しました。各MP4をFFmpegで復号し、全面モザイクの細部、表示時刻、AAC125パケットを調べました。生成した駅の手提げの試験では12コマ中3コマが全面モザイクとなりました。[Android 10の画素照合](../tests/v0.16.0/android10/crossing-audit.json)・[Android 15の画素照合](../tests/v0.16.0/crossing-emulator-5560/decoded-latest.json)・[手提げの保存結果](../tests/v0.16.0/android10/scene-audit.json)
+
+Android 10では追跡・修正画面を含む5件、最低人数2件、写真と動画を画面から保存する2件に成功。Android 15では顔・全身それぞれの最低人数、消灯中の処理、OSの時間制限、未完成出力の復旧など6件に成功しました。さらに処理中の強制終了から72コマを再保存し、音声283パケットの一致を確認しました。[Android 15の復旧](../tests/v0.16.0/android15/process-loss/frame-audit.json)
+
+生成した駅の写真では、顔だけを検出して保存すると横顔の耳の一部が、全身だけでは手前の人物の靴先の一部が元の画素のまま残りました。このためこの版はソースと試験のみ公開しました。[保存したPNGでの照合](../tests/v0.16.0/profile-baseline-verified/pixel-audit.json) 物理端末は未試験です。
+
+タグ作成時点のGitHub Actionsはverify (35, x86_64, full) success、verify (30, arm64-v8a, arm64) failure、verify (30, x86_64, full) successです。[実行ログ](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48197942684)

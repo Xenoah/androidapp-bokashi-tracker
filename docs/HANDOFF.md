@@ -264,3 +264,17 @@ Android 15で、削除件数0を返す試験用プロバイダーと、実際の
 タグ作成時のGitHub Actionsの状況はverify (30, arm64-v8a, arm64) failure、verify (35, x86_64, full) in_progress、verify (30, x86_64, full) in_progressです。[実行ログ](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48196100945)
 
 次版は似た物体が交差する部分の再解析、更新時の修正点保持、配布用署名APKの実通し試験を行う。
+
+## v0.16.0
+
+同じ外観の物体が交差したとき、ViTTrackの位置と局所的な模様照合の位置が離れた場合や、追跡枠の縦横比が大きく変わった場合に追跡を止めます。要確認区間を全面モザイクにするか、対象が再び見えたコマで枠を描き直せます。0.15.0からの上書き更新では手で描いた修正点を保持し、以前のAI追跡結果を再解析しました。[更新時の端末試験](../tests/v0.16.0/upgrade-android10/result.json)
+
+生成した2台のカメラが交差する21コマを、AI、軽量、修正点ありの3通りで保存しました。Android 10と15の署名済み候補で、対象の見えている部分が枠から外れた画素は0でした。修正点を置くと9〜14コマ目が要確認になり、15コマ目から選び直したカメラを追跡しました。各MP4をFFmpegで復号し、全面モザイクの細部、表示時刻、AAC125パケットを調べました。生成した駅の手提げの試験では12コマ中3コマが全面モザイクとなりました。[Android 10の画素照合](../tests/v0.16.0/android10/crossing-audit.json)・[Android 15の画素照合](../tests/v0.16.0/crossing-emulator-5560/decoded-latest.json)・[手提げの保存結果](../tests/v0.16.0/android10/scene-audit.json)
+
+Android 10では追跡・修正画面を含む5件、最低人数2件、写真と動画を画面から保存する2件に成功。Android 15では顔・全身それぞれの最低人数、消灯中の処理、OSの時間制限、未完成出力の復旧など6件に成功しました。さらに処理中の強制終了から72コマを再保存し、音声283パケットの一致を確認しました。[Android 15の復旧](../tests/v0.16.0/android15/process-loss/frame-audit.json)
+
+生成した駅の写真では、顔だけを検出して保存すると横顔の耳の一部が、全身だけでは手前の人物の靴先の一部が元の画素のまま残りました。このためこの版はソースと試験のみ公開しました。[保存したPNGでの照合](../tests/v0.16.0/profile-baseline-verified/pixel-audit.json) 物理端末は未試験です。
+
+タグ作成時点のGitHub Actionsはverify (35, x86_64, full) success、verify (30, arm64-v8a, arm64) failure、verify (30, x86_64, full) successです。[実行ログ](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48197942684)
+
+次の検証は横顔と広い姿勢の保存済みPNG、ARM64専用APKの推論、最終タグから生成した署名APKの全工程。

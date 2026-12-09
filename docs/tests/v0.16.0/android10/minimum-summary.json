@@ -1,0 +1,30 @@
+{
+  "runs": [
+    {
+      "file": "minimum.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "passed": 2
+      }
+    }
+  ],
+  "unique_cases": 2,
+  "latest_counts": {
+    "passed": 2
+  },
+  "attempts": {
+    "jp.local.bokashi.MinimumFacesTest#approvalFollowsTheReviewedSourceAndEditAndSkipsManualOnlyIntervals": [
+      {
+        "file": "minimum.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MinimumFacesTest#firstFrameReviewAndMinimumCountProtectASecondFaceMissedThroughout": [
+      {
+        "file": "minimum.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

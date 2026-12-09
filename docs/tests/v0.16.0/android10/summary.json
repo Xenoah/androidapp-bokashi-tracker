@@ -1,0 +1,72 @@
+{
+  "runs": [
+    {
+      "file": "editor.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "crossing.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "multiple.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "scene.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "passed": 2
+      }
+    }
+  ],
+  "unique_cases": 5,
+  "latest_counts": {
+    "passed": 5
+  },
+  "attempts": {
+    "jp.local.bokashi.CrossingEditorTest#reviewALostCameraThenDrawItsNewAnchorAndExport": [
+      {
+        "file": "editor.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.CrossingTracksTest#lookalikeCrossingAndManualReanchorKeepTheSelectedCameraCovered": [
+      {
+        "file": "crossing.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MultipleTracksTest#independentAiTemplatesKeepTheCameraWhenTheBookLeaves": [
+      {
+        "file": "multiple.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.SceneEvaluationTest#recordProfileSeatedOccludedAndRearSubjectsWithTheBundledModels": [
+      {
+        "file": "scene.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.SceneEvaluationTest#trackedHandbagIsReviewedDuringOcclusionAndResumesAtTheNextCorrection": [
+      {
+        "file": "scene.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

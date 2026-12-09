@@ -1,0 +1,675 @@
+{
+  "smart": {
+    "frames": [
+      {
+        "frame": 0,
+        "iou": 1,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.1,
+            0.34375,
+            0.3,
+            0.5833333
+          ]
+        ]
+      },
+      {
+        "frame": 1,
+        "iou": 0.8782352805137634,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.11664063,
+            0.3434896,
+            0.33648437,
+            0.59166664
+          ]
+        ]
+      },
+      {
+        "frame": 2,
+        "iou": 0.9088278412818909,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.14804688,
+            0.3485677,
+            0.36132812,
+            0.59166664
+          ]
+        ]
+      },
+      {
+        "frame": 3,
+        "iou": 0.9124385714530945,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.17617188,
+            0.35377604,
+            0.38945314,
+            0.59999996
+          ]
+        ]
+      },
+      {
+        "frame": 4,
+        "iou": 0.8874189853668213,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.20109375,
+            0.35885417,
+            0.41765624,
+            0.59999996
+          ]
+        ]
+      },
+      {
+        "frame": 5,
+        "iou": 0.9262816905975342,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.2325,
+            0.3640625,
+            0.4425,
+            0.6083333
+          ]
+        ]
+      },
+      {
+        "frame": 6,
+        "iou": 0.8999550342559814,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.26351565,
+            0.37447917,
+            0.48335937,
+            0.6166666
+          ]
+        ]
+      },
+      {
+        "frame": 7,
+        "iou": 0.6778054237365723,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.28703123,
+            0.37447917,
+            0.56921875,
+            0.62499994
+          ]
+        ]
+      },
+      {
+        "frame": 8,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 9,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 10,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 11,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 12,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 13,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 14,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 15,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 16,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 17,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 18,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 19,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 20,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      }
+    ],
+    "unsafe": []
+  },
+  "light": {
+    "frames": [
+      {
+        "frame": 0,
+        "iou": 1,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.1,
+            0.34375,
+            0.3,
+            0.5833333
+          ]
+        ]
+      },
+      {
+        "frame": 1,
+        "iou": 0.9563805460929871,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.13,
+            0.35208333,
+            0.33,
+            0.59166664
+          ]
+        ]
+      },
+      {
+        "frame": 2,
+        "iou": 0.9706545472145081,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.155,
+            0.35208333,
+            0.35500002,
+            0.59166664
+          ]
+        ]
+      },
+      {
+        "frame": 3,
+        "iou": 0.9851924180984497,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.18499999,
+            0.36041665,
+            0.385,
+            0.59999996
+          ]
+        ]
+      },
+      {
+        "frame": 4,
+        "iou": 0.9423620104789734,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.20999998,
+            0.36041665,
+            0.40999997,
+            0.59999996
+          ]
+        ]
+      },
+      {
+        "frame": 5,
+        "iou": 0.9851911664009094,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.23999995,
+            0.36874998,
+            0.43999994,
+            0.6083333
+          ]
+        ]
+      },
+      {
+        "frame": 6,
+        "iou": 0.9706555604934692,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.26999992,
+            0.3770833,
+            0.4699999,
+            0.6166666
+          ]
+        ]
+      },
+      {
+        "frame": 7,
+        "iou": 0.9400325417518616,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.2949999,
+            0.38541663,
+            0.4949999,
+            0.62499994
+          ]
+        ]
+      },
+      {
+        "frame": 8,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 9,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 10,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 11,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 12,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 13,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 14,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 15,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 16,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 17,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 18,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 19,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 20,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      }
+    ],
+    "unsafe": []
+  },
+  "corrected": {
+    "frames": [
+      {
+        "frame": 0,
+        "iou": 1,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.1,
+            0.34375,
+            0.3,
+            0.5833333
+          ]
+        ]
+      },
+      {
+        "frame": 1,
+        "iou": 0.8782352805137634,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.11664063,
+            0.3434896,
+            0.33648437,
+            0.59166664
+          ]
+        ]
+      },
+      {
+        "frame": 2,
+        "iou": 0.9088278412818909,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.14804688,
+            0.3485677,
+            0.36132812,
+            0.59166664
+          ]
+        ]
+      },
+      {
+        "frame": 3,
+        "iou": 0.9124385714530945,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.17617188,
+            0.35377604,
+            0.38945314,
+            0.59999996
+          ]
+        ]
+      },
+      {
+        "frame": 4,
+        "iou": 0.8874189853668213,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.20109375,
+            0.35885417,
+            0.41765624,
+            0.59999996
+          ]
+        ]
+      },
+      {
+        "frame": 5,
+        "iou": 0.9262816905975342,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.2325,
+            0.3640625,
+            0.4425,
+            0.6083333
+          ]
+        ]
+      },
+      {
+        "frame": 6,
+        "iou": 0.8999550342559814,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.26351565,
+            0.37447917,
+            0.48335937,
+            0.6166666
+          ]
+        ]
+      },
+      {
+        "frame": 7,
+        "iou": 0.6778054237365723,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.28703123,
+            0.37447917,
+            0.56921875,
+            0.62499994
+          ]
+        ]
+      },
+      {
+        "frame": 8,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 9,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 10,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 11,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 12,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 13,
+        "iou": 0,
+        "contains_target_center": false,
+        "review": true,
+        "boxes": []
+      },
+      {
+        "frame": 14,
+        "iou": 1,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.49375,
+            0.41666666,
+            0.69375,
+            0.65625
+          ]
+        ]
+      },
+      {
+        "frame": 15,
+        "iou": 0.8970610499382019,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.51039064,
+            0.4216146,
+            0.7302344,
+            0.6645833
+          ]
+        ]
+      },
+      {
+        "frame": 16,
+        "iou": 0.9281259775161743,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.541875,
+            0.42499998,
+            0.75374997,
+            0.6645833
+          ]
+        ]
+      },
+      {
+        "frame": 17,
+        "iou": 0.9462102055549622,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.57,
+            0.43177083,
+            0.78,
+            0.67291665
+          ]
+        ]
+      },
+      {
+        "frame": 18,
+        "iou": 0.9351015686988831,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.598125,
+            0.4372396,
+            0.808125,
+            0.68125
+          ]
+        ]
+      },
+      {
+        "frame": 19,
+        "iou": 0.9409241676330566,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.6294531,
+            0.43697917,
+            0.83617187,
+            0.68125
+          ]
+        ]
+      },
+      {
+        "frame": 20,
+        "iou": 0.9426473379135132,
+        "contains_target_center": true,
+        "review": false,
+        "boxes": [
+          [
+            0.654375,
+            0.44752604,
+            0.864375,
+            0.6895833
+          ]
+        ]
+      }
+    ],
+    "unsafe": []
+  }
+}

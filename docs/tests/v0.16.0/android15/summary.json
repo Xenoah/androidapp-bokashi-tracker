@@ -1,0 +1,78 @@
+{
+  "runs": [
+    {
+      "file": "independent.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "timeout.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "screen.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "pending.txt",
+      "declared": 3,
+      "ended": true,
+      "status_counts": {
+        "passed": 3
+      }
+    }
+  ],
+  "unique_cases": 6,
+  "latest_counts": {
+    "passed": 6
+  },
+  "attempts": {
+    "jp.local.bokashi.MovieTest#minimumCountsApplyOnlyToTheEnabledKindOnRealVideoFrames": [
+      {
+        "file": "independent.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PendingRecoveryTest#aFinishedOutputFromAnEarlierPhotoIsPreservedWithoutAttachingItToANewerEdit": [
+      {
+        "file": "pending.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PendingRecoveryTest#aPublishedPhotoFromAnOlderAppWithoutAnOwnerStaysInPictures": [
+      {
+        "file": "pending.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PendingRecoveryTest#anUnacknowledgedDeletionKeepsTheOldUriAndCanBeRetried": [
+      {
+        "file": "pending.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ScreenOffTest#fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock": [
+      {
+        "file": "screen.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.TimeoutFlowTest#systemMediaProcessingTimeoutPreservesTheProjectAndAllowsRetry": [
+      {
+        "file": "timeout.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
