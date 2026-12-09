@@ -47,7 +47,10 @@ jobs:
             "$signer" sign --ks "$ci_key" --ks-key-alias ci --ks-pass env:BOKASHI_CI_PASSWORD --out "$RUNNER_TEMP/arm64-driver.apk" app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             rm "$ci_key"
           )
-          python3 tools/check_release_payload.py "$RUNNER_TEMP/arm64-ci.apk" "$manifest" "$(git rev-parse "$RELEASE_TAG^{commit}")" > "$output/comparison.json"
+          if ! python3 tools/check_release_payload.py "$RUNNER_TEMP/arm64-ci.apk" "$manifest" "$(git rev-parse "$RELEASE_TAG^{commit}")" > "$output/comparison.json"; then
+            cat "$output/comparison.json"
+            exit 1
+          fi
           cat "$output/comparison.json"
       - name: Set up video verification and emulator acceleration
         run: |

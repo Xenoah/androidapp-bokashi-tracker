@@ -34,11 +34,11 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 
 後のコマで顔・全身の数が増えた場合は、前のコマを開いて確認できます。実際に途中から登場した対象は登場位置を指定できます。[登場前の要確認コマを表示した実画面](docs/screenshots/initial-review.png)
 
-小さい顔を含む2人の動画で顔の最低人数を2に指定した例です。全6コマで1人しか検出できず、要確認区間として表示されました。[最低人数が不足した実画面](docs/screenshots/minimum-review.png)・[保存後の画素・表示時刻・音声の照合](docs/tests/v0.17.0/review-android10/minimum-audit.json)
+小さい顔を含む2人の動画で顔の最低人数を2に指定した例です。全6コマで1人しか検出できず、要確認区間として表示されました。[最低人数が不足した実画面](docs/tests/v0.18.0/tagged/screenshots/minimum-review.png)・[保存後の画素・表示時刻・音声の照合](docs/tests/v0.17.0/review-android10/minimum-audit.json)
 
 | 似たカメラが交差して追跡を中断 | 通過後のカメラに修正点を置く |
 | --- | --- |
-| <img src="docs/screenshots/crossing-lost.png" alt="9コマ目で対象を見失った要確認表示" width="210"> | <img src="docs/screenshots/crossing-anchor.png" alt="15コマ目で対象を選び直した画面" width="210"> |
+| <img src="docs/tests/v0.18.0/tagged/screenshots/crossing-lost.png" alt="9コマ目で対象を見失った要確認表示" width="210"> | <img src="docs/tests/v0.18.0/tagged/screenshots/crossing-anchor.png" alt="15コマ目で対象を選び直した画面" width="210"> |
 
 ## 使い方
 
