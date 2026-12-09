@@ -30,8 +30,11 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis_ps16k
+          ram-size: 4096M
+          heap-size: 512M
           disable-animations: true
           script: |
+            adb -s emulator-5554 shell cat /proc/meminfo | head -3
             test "$(adb -s emulator-5554 shell getconf PAGE_SIZE | tr -d '\r')" = 16384
             ANDROID_SERIAL=emulator-5554 bash tools/test_arm_bridge.sh build/arm64-16k
       - uses: actions/upload-artifact@v4
