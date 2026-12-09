@@ -27,7 +27,7 @@ first=$(installation)
 "${device[@]}" shell input keyevent KEYCODE_WAKEUP
 "${device[@]}" shell wm dismiss-keyguard
 scenario=${BOKASHI_UPGRADE_SCENARIO:-initial}
-[[ "$scenario" == initial || "$scenario" == tracking ]]
+[[ "$scenario" == initial || "$scenario" == tracking || "$scenario" == wide-pose ]]
 stage() {
   "${device[@]}" shell am instrument -w -r -e exerciseReviewUpgrade "$1" \
     -e upgradeScenario "$scenario" -e class jp.local.bokashi.ReviewUpgradeTest#reopenAProjectAcrossAnInstalledUpdate \
@@ -42,9 +42,9 @@ stage recover
 python3 - "$old_sha" "$new_sha" "$scenario" > "$out/result.json" <<'PY'
 import json, sys
 details = (dict(old_auto_plan_invalidated=True, first_three_frames_reviewed_after_analysis=True)
-           if sys.argv[3] == "initial" else dict(old_smart_tracking_plan_invalidated=True,
+           if sys.argv[3] != "tracking" else dict(old_smart_tracking_plan_invalidated=True,
                                                   crossing_frames_12_and_13_reviewed_after_analysis=True))
 print(json.dumps(dict(prior_apk_sha256=sys.argv[1], updated_apk_sha256=sys.argv[2],
-                      first_install_time_unchanged=True, saved_project_id_preserved=True,
+                      scenario=sys.argv[3], first_install_time_unchanged=True, saved_project_id_preserved=True,
                       manual_anchor_preserved=True, **details), indent=2))
 PY

@@ -60,7 +60,8 @@ class ReviewUpgradeTest {
         val mode = InstrumentationRegistry.getArguments().getString("exerciseReviewUpgrade")
         org.junit.Assume.assumeTrue(mode == "prepare" || mode == "recover")
         val store = VideoStore(ctx)
-        if (InstrumentationRegistry.getArguments().getString("upgradeScenario") == "tracking") {
+        val scenario = InstrumentationRegistry.getArguments().getString("upgradeScenario")
+        if (scenario == "tracking") {
             checkTrackedUpdate(store, mode == "prepare")
             return
         }
@@ -76,7 +77,12 @@ class ReviewUpgradeTest {
         }
         inst.startActivitySync(intent)
         device.findEditorLabel("追跡する場所を選ぶ")
+        if (mode == "prepare" && scenario == "wide-pose" && store.project()?.people == false) {
+            device.pressEditorLabel(inst, "全身を検出")
+            waitFor { store.project()?.people == true }
+        }
         val initial = requireNotNull(store.project())
+        if (scenario == "wide-pose") assertTrue(initial.people)
         assertEquals(Uri.fromFile(source), initial.uri)
         assertTrue(initial.faces)
         if (mode == "prepare") {
