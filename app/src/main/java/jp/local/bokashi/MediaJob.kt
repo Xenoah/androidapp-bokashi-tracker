@@ -132,7 +132,7 @@ class MediaJob : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         return Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_app)
+            .setSmallIcon(R.drawable.ic_notification_mosaic)
             .setContentTitle("ぼかし手帖")
             .setContentIntent(open)
             .setContentText(s.message)

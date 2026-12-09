@@ -1,0 +1,4 @@
+<resources>
+    <color name="launcher_navy">#152740</color>
+    <item name="ic_launcher" type="mipmap">@drawable/ic_app</item>
+</resources>
