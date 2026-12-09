@@ -438,10 +438,18 @@ class EditorFlowTest {
     @Test
     fun pickedPhotoAutomaticallyMosaicsBothFacesInTheSavedPng() {
         grantNotification()
+        val store = PhotoStore(ctx)
+        val previousId = store.request()?.id
         withPickedSample(false, automaticFaces = true) {
-            val store = PhotoStore(ctx)
+            await(10 * 60_000L) {
+                val id = store.request()?.id
+                id != null && id != previousId && store.state().phase in listOf("detected", "error")
+            }
+            assertEquals("detected", store.state().phase)
             device.findEditorLabel("顔 2件・全身 0件", contains = true)
             assertImportedWindowIsPrivate()
+            showPhotoCanvas()
+            TestEvidence.recordGeneratedEditor("auto-face-editor.png")
             assertEquals(listOf("face", "face"), requireNotNull(store.request()).kinds)
             assertEquals("", store.state().output)
             click("加工した写真を保存")
@@ -669,6 +677,7 @@ class EditorFlowTest {
             await { store.project()?.id != previousId && store.state().phase in listOf("ready", "error") }
             find("追跡結果を確認")
             assertImportedWindowIsPrivate()
+            TestEvidence.recordGeneratedEditor("auto-face-video.png")
             assertEquals("", store.state().output)
             val plan = requireNotNull(store.plan(requireNotNull(store.project())))
             assertEquals(listOf(0, 1, 2), plan.gaps)
@@ -693,6 +702,9 @@ class EditorFlowTest {
             assertEquals("done", store.state().phase)
             val result = android.net.Uri.parse(store.state().output)
             try {
+                TestEvidence.write(ctx, "picked-auto-faces.mp4", "video/mp4") { out ->
+                    requireNotNull(ctx.contentResolver.openInputStream(result)).use { it.copyTo(out) }
+                }
                 assertEquals(6, Clips.inspect(ctx, result).times.size)
                 click("保存した動画を再生")
                 find("保存した動画")

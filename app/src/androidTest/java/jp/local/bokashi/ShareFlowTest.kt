@@ -2,10 +2,8 @@ package jp.local.bokashi
 
 import android.app.Activity
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
-import android.view.WindowManager
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
@@ -127,29 +125,6 @@ class ShareFlowTest {
         }
     }
 
-    // Read the live decor in the signed test process. FLAG_SECURE stays on for real imports.
-    private fun recordGeneratedEditor(name: String) {
-        var image: Bitmap? = null
-        visible { activity ->
-            assertTrue(
-                activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
-            )
-            val view = activity.window.decorView
-            image =
-                Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also {
-                    view.draw(Canvas(it))
-                }
-        }
-        val rendered = requireNotNull(image)
-        try {
-            TestEvidence.write(ctx, name, "image/png") { output ->
-                assertTrue(rendered.compress(Bitmap.CompressFormat.PNG, 100, output))
-            }
-        } finally {
-            rendered.recycle()
-        }
-    }
-
     @Test
     fun sharingAPhotoStartsBothDetectorsAndRestoresTheSameEdit() {
         val store = PhotoStore(ctx)
@@ -205,7 +180,7 @@ class ShareFlowTest {
         assertEquals("", store.state().output)
         assertEquals(published, outputRows())
         assertTrue(device.wait(Until.hasObject(By.text("隠す場所を選ぶ")), 60_000))
-        recordGeneratedEditor("shared-photo-editor.png")
+        TestEvidence.recordGeneratedEditor("shared-photo-editor.png")
         visible { it.recreate() }
         await("photo editor after recreation") {
             device.hasObject(By.text("隠す場所を選ぶ")) && store.state().phase == "detected"
@@ -251,7 +226,7 @@ class ShareFlowTest {
         assertEquals("", store.state().output)
         assertEquals(published, outputRows())
         assertTrue(device.wait(Until.hasObject(By.text("追跡結果を確認")), 60_000))
-        recordGeneratedEditor("shared-video-review.png")
+        TestEvidence.recordGeneratedEditor("shared-video-review.png")
         device.pressEditorLabel(inst, "区間の一覧")
         assertTrue(device.wait(Until.hasObject(By.text("確認する区間を選ぶ")), 10_000))
         val first = requireNotNull(device.wait(Until.findObject(By.textContains("1〜3コマ")), 10_000))

@@ -194,3 +194,8 @@ for file in reentry.json reentry-ai.mp4 reentry-classic.mp4; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/reentry/$file"
 done
 python3 tools/audit_edge_reentry.py "$test_dir/reentry" | tee "$test_dir/reentry-audit.json"
+
+for file in auto-face-home.png auto-face-editor.png auto-face-video.png auto-face-output.png auto-face-pixels.json picked-auto-faces.mp4; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/$file"
+done
+python3 tools/audit_initial_faces.py --saved-file "$test_dir/picked-auto-faces.mp4" | tee "$test_dir/picked-auto-faces-audit.json"
