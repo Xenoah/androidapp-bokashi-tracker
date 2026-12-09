@@ -1,0 +1,50 @@
+{
+  "runs": [
+    {
+      "file": "instrumentation.txt",
+      "declared": 5,
+      "ended": true,
+      "status_counts": {
+        "passed": 4,
+        "failed": 1
+      }
+    }
+  ],
+  "unique_cases": 5,
+  "latest_counts": {
+    "passed": 4,
+    "failed": 1
+  },
+  "attempts": {
+    "jp.local.bokashi.DetectionTest#bundledNetworksFindKnownFaceAndPersonOffline": [
+      {
+        "file": "instrumentation.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.DetectionTest#flatImageHasNoCandidates": [
+      {
+        "file": "instrumentation.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.DetectionTest#twoGeneratedSubjectsHaveSeparateHeadsAndFullBodies": [
+      {
+        "file": "instrumentation.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.InitialFacesTest#aFaceFirstRecognizedLateRequiresReviewOfEarlierFrames": [
+      {
+        "file": "instrumentation.txt",
+        "status": "failed"
+      }
+    ],
+    "jp.local.bokashi.MultipleTracksTest#independentAiTemplatesKeepTheCameraWhenTheBookLeaves": [
+      {
+        "file": "instrumentation.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

@@ -21,3 +21,9 @@ Android 10の署名済み汎用APKで重点11件を実行しました。1080pの
 GitHub Actionsで公開タグからARM64のreleaseビルドを独立に作成し、CI専用の一時鍵で署名しました。APKを展開した28エントリは、配布用APKとすべてSHA-256が一致しました。この再ビルドを16 KiBページのAndroid 15にオフラインでインストールし、検出、複数対象の追跡、遅れて現れた顔の保護を含む5件が合格しました。[比較結果とジョブ](github-actions-production.json)・[再ビルドのCI](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48209581621)
 
 同じタグの独立ビルドで、Android 15が実際に通知するメディア処理時間の上限を発生させ、編集の保持と再実行を確かめました。消灯中の書き出しと処理途中の強制終了後の保存も、各72コマとAAC283パケットを照合しました。[Android 15の7件と強制終了後の検査](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48209884124)
+
+Android 10で配布鍵のv0.17.0からv0.18.0に上書き更新しました。初回インストール日時・編集ID・手動修正点を保持し、古い全身解析を破棄して再解析しました。冒頭3コマは再解析後に要確認になりました。[端末の更新結果](signed-upgrade/result.json)
+
+配布用の署名済み汎用APKを新規インストールしたAndroid 10で、通し試験65件がすべて合格しました。端末の試験時間は71分5秒でした。実行中の収集スクリプトに変更が入ったため最初の集計に失敗しました。保存済みの完全な端末出力を使って65件を再集計しました。[65件の実行ログ](full/android-test.txt)・[個別の結果](full/test-summary.json)
+
+ARM64専用APKはGitHub上で独立に署名したreleaseビルドの28ファイルが配布用APKとすべて一致しました。Android 15・16 KiBの命令変換環境で、写真・動画の選択から再生までの66件と、実際の強制終了からの再保存を検査しました。クラウドの配布鍵APKでは別に4件が合格し、共有ストレージをマウントできないゲストで1件の保存に失敗しました。[ARM64の通し試験](github-actions-full-production.json)・[配布鍵APKの初回記録](arm64-first-attempt.json)

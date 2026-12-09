@@ -4,7 +4,7 @@
 
 動画版の旧APKは配布を保留しています。2人が写る生成動画で、小さな顔が初めて検出される前の3コマを要確認にせず保存できました。0.12.1候補の署名済みAPKで再現し、保存MP4の画素をFFmpegでも確認しました。 v0.8.0〜v0.12.0にも同じ判定があるため、以前用意した配布キットからの公開を停止しました。[再現試験](../tests/initial-face-baseline/README.md)
 
-ソースは17個のタグを作成順に公開しました。v0.18.0は最新版として公開し、通常の認証で添付先がHTTP 401を返したためGitHubの添付は0件です。依頼者用の署名済み汎用APK、チェックサムと試験記録は個別に納品し、保存先から再取得してSHA-256を照合しました。旧版6件のReleaseは下書きで、APKの添付はありません。[v0.18.0 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.18.0)・[公開APIの確認](../tests/v0.18.0/tagged/github-release.json)
+ソースは17個のタグを作成順に公開しました。v0.18.0は最新版として公開し、通常の認証で添付先がHTTP 401を返したためGitHubの添付は0件です。依頼者用の署名済みARM64専用APKと汎用APK、チェックサムと試験記録は個別に納品し、保存先から再取得してSHA-256を照合しました。旧版6件のReleaseは下書きで、APKの添付はありません。[v0.18.0 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.18.0)・[公開APIの確認](../tests/v0.18.0/tagged/github-release.json)
 
 | タグ | 主な変更 | APK |
 | --- | --- | --- |

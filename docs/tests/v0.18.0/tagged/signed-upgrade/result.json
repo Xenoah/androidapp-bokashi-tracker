@@ -1,0 +1,10 @@
+{
+  "prior_apk_sha256": "fe7e3130664572d52a094964ca7c80872eac1965a10d8faee535d6dbcb385147",
+  "updated_apk_sha256": "cd5c6ed6365b0d2225b12803ac3d35a0a3c037d8b87cf1d0e1f2bd695083e0f0",
+  "scenario": "wide-pose",
+  "first_install_time_unchanged": true,
+  "saved_project_id_preserved": true,
+  "manual_anchor_preserved": true,
+  "old_auto_plan_invalidated": true,
+  "first_three_frames_reviewed_after_analysis": true
+}

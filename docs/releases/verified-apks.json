@@ -89,7 +89,8 @@
     "public_git_commit": "dc8facc3fd030d038344d9997fcf0bc61246d107",
     "signing_certificate_sha256": "0fef58033a9a042c89e5437082273a5648b76455936630fba5f463fee54aab79",
     "apk_sha256": {
-      "bokashi-0.18.0.apk": "cd5c6ed6365b0d2225b12803ac3d35a0a3c037d8b87cf1d0e1f2bd695083e0f0"
+      "bokashi-0.18.0.apk": "cd5c6ed6365b0d2225b12803ac3d35a0a3c037d8b87cf1d0e1f2bd695083e0f0",
+      "bokashi-0.18.0-arm64.apk": "c54ef80efde272602ecf67fa643190c3a70fa6bc379e40d1d9eeb10b24331d1a"
     },
     "distribution_status": "owner_delivery_verified",
     "github_release_url": "https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.18.0",

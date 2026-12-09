@@ -1,0 +1,452 @@
+{
+  "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48212746040",
+  "job_url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48212746040/job/147992826794",
+  "conclusion": "success",
+  "tag_source": "dc8facc3fd030d038344d9997fcf0bc61246d107",
+  "workflow_commit": "1f3290d5ee89a80db5385542ab0cd0034f5f904f",
+  "apk_entries": {
+    "tag": "v0.18.0",
+    "source": "dc8facc3fd030d038344d9997fcf0bc61246d107",
+    "distribution_apk_sha256": "c54ef80efde272602ecf67fa643190c3a70fa6bc379e40d1d9eeb10b24331d1a",
+    "rebuilt_apk_sha256": "10df49de42a9e3578fb416147e32770a092945edd39b96beab3a78649eaae404",
+    "compared_entries": 28,
+    "different_entries": []
+  },
+  "uses_ephemeral_ci_signer": true,
+  "device": "Android 15, x86_64 emulator with ARM native bridge, 16 KiB pages",
+  "counts": {
+    "passed": 66
+  },
+  "unique_cases": 66,
+  "tests": {
+    "runs": [
+      {
+        "file": "arm64-rebuild-full-48212746040.txt",
+        "declared": 66,
+        "ended": true,
+        "status_counts": {
+          "passed": 66
+        }
+      }
+    ],
+    "unique_cases": 66,
+    "latest_counts": {
+      "passed": 66
+    },
+    "attempts": {
+      "jp.local.bokashi.BakedReviewTest#reviewedMosaicBlocksMatchTheFileSavedFromTheSamePlan": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.CrossingEditorTest#reviewALostCameraThenDrawItsNewAnchorAndExport": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.CrossingTracksTest#lookalikeCrossingAndManualReanchorKeepTheSelectedCameraCovered": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.DetectionTest#bundledNetworksFindKnownFaceAndPersonOffline": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.DetectionTest#flatImageHasNoCandidates": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.DetectionTest#twoGeneratedSubjectsHaveSeparateHeadsAndFullBodies": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.EditorFlowTest#pickAVideoAddTwoAnchorsCancelAndRetry": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.EditorFlowTest#pickAnImageFromSystemFilesAndEdit": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.EditorFlowTest#pickLargeRotatedPhotoAndApproveTheDisplayedExportSize": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.EditorFlowTest#pickSmallFacesEnableDetailAndReopenTheDetectedPhoto": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.EditorFlowTest#pickTwoFaceClipAndCoverTheFramesBeforeTheSecondDetection": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.EditorFlowTest#pickedClipWithAConsistentlyMissedFaceRequiresAnExplicitFirstFrameReview": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.EditorFlowTest#sampleVideoContinuesBehindHomeAndProducesPlayableExport": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.FaceDropoutTest#aSecondVisibleFaceDoesNotClearTheReviewForAnOccludedFace": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.FaceEntranceTest#confirmAnActualEntranceAndUndoItFromTheEditor": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.InitialFacesTest#aFaceFirstRecognizedLateRequiresReviewOfEarlierFrames": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.LargePhotoTest#oversizedFileNeedsAnApprovedSizeAndProducesASeparateRotatedMaskedPng": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.LongMovieTest#followAReversingSubjectThroughOneMinuteOfVariableRateVideo": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.MinimumFacesTest#approvalFollowsTheReviewedSourceAndEditAndSkipsManualOnlyIntervals": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.MinimumFacesTest#firstFrameReviewAndMinimumCountProtectASecondFaceMissedThroughout": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.MovieTest#aiTrackingPausesAtOcclusionAndCanRestartAtAnotherAnchor": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.MovieTest#cancellationRemovesPendingMovie": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.MovieTest#exportRefusesUnreviewedGapBeforePublication": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.MovieTest#minimumCountsApplyOnlyToTheEnabledKindOnRealVideoFrames": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.MovieTest#rotatedVariableRateClipKeepsTimesAndBakesAtDisplayCoordinates": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.MovieTest#tracksMovingCameraAndBurnsPixelsIntoMp4WithAudio": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.MovieTest#videoDetectsTwoFacesAndBodiesOnBothFrames": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.MultipleTracksTest#independentAiTemplatesKeepTheCameraWhenTheBookLeaves": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.OverlappingRegionsTest#selectMoveAndRemoveOnlyTheFaceInsideAFullBody": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.PendingRecoveryTest#aFinishedOutputFromAnEarlierPhotoIsPreservedWithoutAttachingItToANewerEdit": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.PendingRecoveryTest#aPublishedPhotoFromAnOlderAppWithoutAnOwnerStaysInPictures": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.PendingRecoveryTest#anUnacknowledgedDeletionKeepsTheOldUriAndCanBeRetried": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.PictureTest#aReplacedImageCannotBeExportedUsingPreviouslySelectedBoxes": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.PictureTest#everyExifRotationAndReflectionIsBakedIntoTheSavedPng": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.PictureTest#orientationIsAppliedAndLocationIsRemoved": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.PictureTest#originalExifThumbnailIsAbsentFromPublishedPng": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.PictureTest#publishedPngContainsBakedBlocksAndPreservesOutside": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.PictureTest#semitransparentSourcePatternIsReplacedInsideEachSavedBlock": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.PrivatePreviewTest#importedMarkerStaysOutOfScreenshotsAndTheTaskOverview": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.ProfilePhotoTest#exifMirroredPortraitCoversTheOppositeSideOfTheProfileAndWidePose": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.ProfilePhotoTest#renderedFaceAndPersonCoverThePredeclaredProfileAndWidePose": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.ProfilePhotoTest#restoredPhotoKeepsManualEditsAndDoesNotExpandItsAutomaticBoxesTwice": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.RecoveryTest#aPublishedPhotoIsRecoveredWithoutDuplicatingOrDeletingIt": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.RecoveryTest#installedAppHasNoNetworkOrBroadMediaPermissionsAndAllModelsAreBundled": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.RecoveryTest#interruptedPendingPhotoIsDiscardedAndBoxesAreRetainedForRetry": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.ReviewTimelineTest#displayedContinuousReviewUsesTheVisibleFrameOfATrimmedMovie": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.ReviewTimelineTest#fullHdMovieOpensInTheEditorWhenAndroidCannotMakeAThumbnail": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.ReviewUpgradeTest#olderPlansOnlyExpireWhenTheirDetectionOrTrackingRulesChanged": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.SceneEvaluationTest#recordProfileSeatedOccludedAndRearSubjectsWithTheBundledModels": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.SceneEvaluationTest#trackedHandbagIsReviewedDuringOcclusionAndResumesAtTheNextCorrection": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.ScreenOffTest#fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.SdrColorTest#exactDecoderAndSavedVideoMatchAnIndependentSdrChart": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.SdrReviewTest#mirroredFullRangePatchesMatchTheDisplayedReviewFromTheEditor": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.SmallSubjectTest#tiledScanFindsSmallFacesAndMapsThemBackToBothCorners": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.TimeoutFlowTest#systemMediaProcessingTimeoutPreservesTheProjectAndAllowsRetry": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.VideoFormatTest#changedPicturesWithIdenticalTimesCannotPublishOldMasks": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.VideoFormatTest#editedVideoPreviewsAndExportsOnlyTheTwelveMiddleFrames": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.VideoFormatTest#hdHevcImportsAndExportsFullResolutionAvc": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.VideoFormatTest#originalEmbeddedCoverIsAbsentFromTheSavedMovie": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.VideoFormatTest#originalMovieLocationTitleAndArtistAreAbsentFromExport": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.VideoFormatTest#trimmedAudioDropsHiddenPacketsOutsideTheAudibleSecond": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.VideoFormatTest#twoAacTracksIncludeTheirFirstPacketsAndKeepThePresentationDuration": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.VideoOrientationTest#changedOrientationInvalidatesReviewedMasksAndUnsupportedTransformsAreExplained": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.VideoOrientationTest#continuousReviewShowsTheMirroredChartWithItsMaskAtDisplayCoordinates": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ],
+      "jp.local.bokashi.VideoOrientationTest#previewAndBakedMovieCoverTheSelectedDisplayRegionInAllEightOrientations": [
+        {
+          "file": "arm64-rebuild-full-48212746040.txt",
+          "status": "passed"
+        }
+      ]
+    }
+  },
+  "forced_stop_recovered_output": {
+    "visible_frames": 72,
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "min_mask_luma_mae": 41.203,
+    "max_outside_luma_mae": 0.287,
+    "min_mask_grid_edge_fraction": 0.7962,
+    "audio": {
+      "identical_audio_packets_by_track": [
+        283
+      ],
+      "max_audio_pts_drift_seconds": 0.0,
+      "presentation_duration_seconds": 6.0
+    }
+  }
+}
