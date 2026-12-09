@@ -1,0 +1,9 @@
+{
+  "installed_apk_sha256": "ecea82ead1903028a61d6de0e8db40a7b1129aff0f7fedcbb03219d169269853",
+  "service_received_share_before_force_stop": true,
+  "process_absent_after_force_stop": true,
+  "interrupted_share_explained_on_launcher": true,
+  "output_rows_unchanged": true,
+  "returned_to_picker_entry": true,
+  "offline": true
+}

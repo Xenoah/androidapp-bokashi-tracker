@@ -44,3 +44,13 @@ Android 10に配布用汎用APKをオフラインで新規インストールし�
 Android 11の配布用ARM64 APKで「写真・動画を選ぶ」から端末ストレージの生成動画を開き、2コマに手動枠を描きました。解析をキャンセルして再実行し、ホームに移動してから編集を開き直し、書き出して最後まで再生しました。初回は「最近使ったファイル」の選択後に編集画面へ到達できず、端末内の「Movies」フォルダから選ぶと成功しました。このエミュレータでは軽量追跡を使用します。保存MP4の全36コマでモザイクを検査し、AAC142パケットは内容・時刻とも元動画と一致しました。[2回の操作試験](arm64-android11/picked/attempts.json)・[配布用ARM64 APKの照合](arm64-android11/picked/environment.json)・[保存したMP4](arm64-android11/picked/picked-camera-export.mp4)・[画素と音声](arm64-android11/picked/picked-frame-audit.json)
 
 同じ配布用ARM64 APK・試験用APKのまま、エミュレータの画面遷移アニメーションを一時的に無効にして、遅い取り込みをキャンセルする試験を再実行しました。以前の編集を保持し、一時ファイルを削除して合格しました。試験後にアニメーション設定を元に戻しました。4つの共有試験の最終試行はすべて合格です。[初回の失敗と再試行を含む全結果](arm64-android11/sharing/summary.json)
+
+Android 11で共有元の一時許可をフォアグラウンドサービスが受け取った後、読み込み中にアプリのプロセスを強制停止しました。ランチャーから開き直すと「取り込みが中断されました。元のアプリからもう一度共有してください。」と表示され、「閉じる」で素材選択に戻りました。試験前後で共有ストレージの保存結果は増えていません。[強制停止後の確認](arm64-android11/interrupted-share.json)
+
+小さい顔が途中で初めて検出される6コマの動画では、冒頭3コマを要確認にし、未確認のままの保存を止めました。別の6コマの動画では2人のうち1人が見えなくなる中央2コマに要確認を表示しました。Android 10の配布用汎用APKで全面モザイクを選んで保存し、出力の画素と元のAAC各72パケットを確認しました。[冒頭の見落とし](android10/full/initial-faces-audit.json)・[遮蔽された顔](android10/full/face-dropout-audit.json)・[先頭の要確認コマの実画面](android10/full/screenshots/initial-review.png)
+
+## Android標準「ファイル」からの共有
+
+Android 11の標準「ファイル」で生成した写真を1枚選び、共有アイコンから「ぼかし手帖」を選択しました。停止していた配布用ARM64アプリが起動し、顔2件・全身2件を検出しました。続いて標準「ファイル」で動画を1本共有すると、同じプロセスで解析が始まり、要確認区間の一覧が表示されました。どちらも追加の素材選択や開始操作は0回でした。送信側は `com.google.android.documentsui` です。[写真を選択した実画面](arm64-android11/files-app/files-photo.png)・[動画の共有先一覧](arm64-android11/files-app/external-sharesheet-video.png)・[コールド起動と起動中の記録](arm64-android11/files-app/external-share.json)
+
+専用のオフラインエミュレータに配布APKをインストールし、リポジトリのルートで `ANDROID_SERIAL=<端末ID> python3 tools/test_shared_start.py --files-app build/files-share` と実行すると再試験できます。このモードは公開可能な生成素材を2つの一時フォルダに置き、Android標準「ファイル」の選択・共有を操作します。
