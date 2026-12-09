@@ -1,0 +1,31 @@
+{
+  "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48252053207",
+  "headSha": "44e7cd487cac3890ac80cddf300611c8f3fea8dd",
+  "headBranch": "main",
+  "conclusion": "success",
+  "createdAt": "2026-12-09T07:26:43Z",
+  "updatedAt": "2026-12-09T07:42:26Z",
+  "uses_distribution_signer": false,
+  "suite": "full",
+  "jobs": [
+    {
+      "name": "offline",
+      "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48252053207/job/148124588263",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_junit_suites": [
+        72
+      ],
+      "failed_steps": []
+    }
+  ],
+  "arm64_rebuild_comparison": {
+    "tag": "v0.19.1",
+    "source": "bc5beb9d6c33acd8a2538694f71f217c00df5689",
+    "distribution_apk_sha256": "ecea82ead1903028a61d6de0e8db40a7b1129aff0f7fedcbb03219d169269853",
+    "rebuilt_apk_sha256": "dad3cd2f0e332b6d7fd87eff26955c5d1495ef6039e5fac81508d4943c9823f1",
+    "compared_entries": 28,
+    "different_entries": []
+  },
+  "recovered_export_audit_completed": true
+}

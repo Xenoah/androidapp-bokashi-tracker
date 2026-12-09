@@ -1,0 +1,13 @@
+{
+  "retrieved_from_owner_storage": true,
+  "files": {
+    "bokashi-0.19.1-arm64.apk": {
+      "size_bytes": 35541406,
+      "readback_sha256": "ecea82ead1903028a61d6de0e8db40a7b1129aff0f7fedcbb03219d169269853"
+    },
+    "bokashi-0.19.1.apk": {
+      "size_bytes": 157647974,
+      "readback_sha256": "c0ccc890f199043a07b297e08f8d0f4ee675eae0b7933629fe6d62f48e8b3c94"
+    }
+  }
+}

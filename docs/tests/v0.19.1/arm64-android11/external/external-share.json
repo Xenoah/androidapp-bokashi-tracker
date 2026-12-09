@@ -1,0 +1,17 @@
+{
+  "installed_apk_sha256": "ecea82ead1903028a61d6de0e8db40a7b1129aff0f7fedcbb03219d169269853",
+  "api": 30,
+  "offline": true,
+  "cold_photo": {
+    "target_process_absent_before_share": true,
+    "chooser_package": "android",
+    "faces": 2,
+    "people": 2
+  },
+  "warm_video": {
+    "same_target_process": true,
+    "chooser_package": "android",
+    "review_range_list_visible": true
+  },
+  "extra_file_pick_or_start_taps": 0
+}

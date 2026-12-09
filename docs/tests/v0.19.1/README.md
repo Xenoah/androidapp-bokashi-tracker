@@ -20,3 +20,23 @@
 ## Android 11の配布用ARM64 APK
 
 既存のファイル選択画面を開いた状態から写真を共有し、取り込み中にホームへ移動しました。顔2件・全身2件の検出後、ランチャーから共有した写真の編集に戻り、画面の再生成後も同じ編集を保持しました。Android 11（4 KiBページ）のx86_64エミュレータで、配布鍵によるARM64 APKを命令変換で実行した結果です。[APK照合](arm64-android11/sharing/launcher-return.json)・[検出結果](arm64-android11/sharing/shared-photo.json)・[実画面](arm64-android11/sharing/shared-photo-editor.png)
+
+## 検出結果と処理時間
+
+Android 10 のソフトウェアエミュレータ（1 vCPU）で、900 × 600 の生成写真から2人の顔と全身を検出しました。全身の参照枠とのIoUは0.778と0.848で、この1回の検出には62.46秒かかりました。512ピクセルの別の写真では顔1件・全身候補4件で、人物以外にも候補が生じました。物理端末での速度と一般的な検出率は未測定です。[測定値](android10/model-observations.json)
+
+## GitHub Actionsでの再ビルド
+
+タグのCIでは、Android 11 x86_64で71件、Android 15 x86_64で72件、Android 15のARM64命令変換環境で5件の端末試験が通りました。[タグの実行結果](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48252053172)
+
+配布用と同じタグからARM64のリリース構成を一時鍵で再ビルドしました。DEX・モデル・ネイティブライブラリなどの28項目のハッシュが配布用ARM64 APKと一致しました。Android 15の16 KiBページ環境で72件を実行し、ファイル選択から保存までの36コマとAAC全142パケットを確認しました。処理中にプロセスを停止した追加試験では、編集を開き直して保存した1080p動画の72コマ・AAC283パケットを照合しました。[72件の実行結果](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48252053207)・[別に実行した消灯・中断からの復旧](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48252059664)・[復号した映像と音声の数値](ci/recovered-full-48252053207.json)
+
+生成した37コマの動画で、一度画面外に出た対象が似た物体の近くに戻る場面を検査しました。AI追跡と軽量追跡のそれぞれで保存したMP4を復号し、見えている対象の画素が各コマのモザイク範囲に入ったことを確認しました。[各コマの測定値](ci/reentry-full-48252053207.json)
+
+Android 11の配布用ARM64 APKでは、アプリのプロセスを停止した状態から別アプリで写真を共有し、顔2件・全身2件が検出されるまでを画面から確認しました。同じプロセスが動いている状態で今度は動画を共有し、要確認区間の一覧に到達しました。Androidの共有先を選んだ後、ファイル選択や解析開始の操作は0回です。[起動状態とAPKの照合](arm64-android11/external/external-share.json)・[写真の共有先](arm64-android11/external/external-sharesheet-photo.png)・[動画の共有先](arm64-android11/external/external-sharesheet-video.png)
+
+Android 11の最初の共有操作試験は4件中3件が合格。低速読み込みのキャンセル試験では、進捗画面のボタンを操作する前に取り込み画面が切り替わりました。Android 10では同じ共有試験4件が合格しました。[Android 11の初回結果](arm64-android11/sharing/first-run.json)
+
+Android 10に配布用汎用APKをオフラインで新規インストールし、生成動画を保存して再生しました。3秒・36コマの出力にモザイクが焼き付いており、元動画のAAC142パケットと表示時刻が一致しました。2つの対象が交差する21コマと、画面外に出て戻る37コマも、保存したMP4を復号して確認しました。[保存・再生の実画面](android10/full/screenshots/)・[保存動画](android10/full/camera-export.mp4)・[交差時の画素と音声](android10/full/crossing-audit.json)・[再登場時の2種類の追跡](android10/full/reentry-audit.json)
+
+配布用の2つのAPKは、依頼者向け保存先から再取得して元のバイト列と照合しました。[サイズとSHA-256](packaging/distribution-readback.json)

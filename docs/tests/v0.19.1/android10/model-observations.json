@@ -1,0 +1,20 @@
+{
+  "source_commit": "bc5beb9d6c33acd8a2538694f71f217c00df5689",
+  "target": "signed universal APK, Android 10 x86_64 software-emulated guest, one vCPU, offline",
+  "one_image_per_case": true,
+  "physical_phone_benchmark": false,
+  "approved_512px_photo": {
+    "elapsed_detect_ms": 62731,
+    "face_candidates": 1,
+    "person_candidates": 4
+  },
+  "generated_900x600_two_subjects": {
+    "elapsed_detect_ms": 62460,
+    "face_candidates": 2,
+    "person_candidates": 2,
+    "best_body_box_iou_by_reference": [
+      0.7783444,
+      0.8475349
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "SEND image/jpeg": true,
+  "SEND image/png": true,
+  "SEND video/mp4": true,
+  "SEND text/plain": false,
+  "SEND_MULTIPLE image/jpeg": false
+}

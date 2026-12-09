@@ -1,0 +1,44 @@
+{
+  "runs": [
+    {
+      "file": "runner.txt",
+      "declared": 4,
+      "ended": true,
+      "status_counts": {
+        "passed": 3,
+        "failed": 1
+      }
+    }
+  ],
+  "unique_cases": 4,
+  "latest_counts": {
+    "passed": 3,
+    "failed": 1
+  },
+  "attempts": {
+    "jp.local.bokashi.ShareFlowTest#cancellingSlowShareKeepsThePrecedingEdits": [
+      {
+        "file": "runner.txt",
+        "status": "failed"
+      }
+    ],
+    "jp.local.bokashi.ShareFlowTest#invalidMultipleAndUngrantedSharesPreserveBothEdits": [
+      {
+        "file": "runner.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ShareFlowTest#sharingAPhotoStartsBothDetectorsAndRestoresTheSameEdit": [
+      {
+        "file": "runner.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ShareFlowTest#sharingAVideoStartsAnalysisAndLeavesItsGapsForReview": [
+      {
+        "file": "runner.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

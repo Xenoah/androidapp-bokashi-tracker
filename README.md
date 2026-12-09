@@ -28,23 +28,23 @@ Android 11 の Google x86_64 エミュレータで ARM64 版を実行した場�
 
 ## 実際の画面
 
-下の6枚は、Android 10でv0.18.0の署名済み配布APKを操作し、同梱の生成素材を使って撮影しました。保存した3秒の動画も再生できます。[撮影時の試験と保存MP4](docs/tests/v0.18.0/tagged/)
+下の6枚は、Android 10でv0.19.1の署名済み配布APKを操作し、同梱の生成素材を使って撮影しました。保存した3秒の動画も再生できます。[保存したMP4](docs/tests/v0.19.1/android10/full/camera-export.mp4)・[36コマの画素と音声の照合](docs/tests/v0.19.1/android10/full/frame-audit.json)
 
 | 素材を選ぶ | 写真の顔・全身を確認 | 動画で追跡する範囲 |
 | --- | --- | --- |
-| <img src="docs/tests/v0.18.0/tagged/screenshots/home.png" alt="写真と動画の素材選択" width="210"> | <img src="docs/tests/v0.18.0/tagged/screenshots/photo.png" alt="生成した人物写真のモザイク編集" width="210"> | <img src="docs/tests/v0.18.0/tagged/screenshots/track.png" alt="動くカメラを囲んだ追跡の修正点" width="210"> |
+| <img src="docs/tests/v0.19.1/android10/full/screenshots/home.png" alt="写真と動画の素材選択" width="210"> | <img src="docs/tests/v0.19.1/android10/full/screenshots/photo.png" alt="生成した人物写真のモザイク編集" width="210"> | <img src="docs/tests/v0.19.1/android10/full/screenshots/track.png" alt="動くカメラを囲んだ追跡の修正点" width="210"> |
 
 | 追跡結果を確認 | 書き出し中 | 保存した動画を再生 |
 | --- | --- | --- |
-| <img src="docs/tests/v0.18.0/tagged/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/tests/v0.18.0/tagged/screenshots/export.png" alt="動画を書き出している実画面とキャンセルボタン" width="210"> | <img src="docs/tests/v0.18.0/tagged/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
+| <img src="docs/tests/v0.19.1/android10/full/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/tests/v0.19.1/android10/full/screenshots/export.png" alt="動画を書き出している実画面とキャンセルボタン" width="210"> | <img src="docs/tests/v0.19.1/android10/full/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
 
 書き出しが完了すると、通知パネルに動画の保存先が表示されます。[v0.18.0で撮影した保存完了通知](docs/tests/v0.18.0/tagged/screenshots/saved-notification.png)
 
 顔と全身の枠が重なる位置でタップを繰り返すと、移動する枠を選べます。[顔だけを動かした実画面](docs/screenshots/overlap-edit.png)
 
-保存した写真は結果画面で実際のピクセル寸法を確認できます。[900 × 600の写真を保存した画面](docs/tests/v0.18.0/tagged/screenshots/photo-result.png)
+保存した写真は結果画面で実際のピクセル寸法を確認できます。[900 × 600の写真を保存した画面](docs/tests/v0.19.1/android10/full/screenshots/photo-result.png)
 
-書き出し前に連続プレビューを再生し、途中のコマから修正できます。[連続プレビューの実画面](docs/tests/v0.18.0/tagged/screenshots/playback.png)・[反転・回転した動画の連続プレビュー](docs/screenshots/review-mirror.png)
+書き出し前に連続プレビューを再生し、途中のコマから修正できます。[連続プレビューの実画面](docs/tests/v0.19.1/android10/full/screenshots/playback.png)・[反転・回転した動画の連続プレビュー](docs/screenshots/review-mirror.png)
 
 鏡像のBT.709フルレンジ動画で、確認画面に表示された8色を元映像と照合しました。[色票を表示した実画面](docs/screenshots/review-sdr.png)
 
@@ -54,7 +54,7 @@ Android 11 の Google x86_64 エミュレータで ARM64 版を実行した場�
 
 | 似たカメラが交差して追跡を中断 | 通過後のカメラに修正点を置く |
 | --- | --- |
-| <img src="docs/tests/v0.18.0/tagged/screenshots/crossing-lost.png" alt="9コマ目で対象を見失った要確認表示" width="210"> | <img src="docs/tests/v0.18.0/tagged/screenshots/crossing-anchor.png" alt="15コマ目で対象を選び直した画面" width="210"> |
+| <img src="docs/tests/v0.19.1/android10/full/screenshots/crossing-lost.png" alt="9コマ目で対象を見失った要確認表示" width="210"> | <img src="docs/tests/v0.19.1/android10/full/screenshots/crossing-anchor.png" alt="15コマ目で対象を選び直した画面" width="210"> |
 
 ## 使い方
 
