@@ -1,0 +1,17 @@
+{
+  "region_in_mirrored_output": [
+    598,
+    747,
+    602,
+    756
+  ],
+  "pixel_count": 36,
+  "v0.17.0": {
+    "pixels_equal_to_original": 36,
+    "exported_colors": 34
+  },
+  "v0.18.0": {
+    "pixels_equal_to_original": 0,
+    "exported_colors": 1
+  }
+}

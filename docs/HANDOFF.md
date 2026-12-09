@@ -288,3 +288,13 @@ Android 10では追跡・修正画面を含む5件、最低人数2件、写真�
 GitHub ActionsのAndroid 15でARM64専用デバッグAPKの端末内検出・追跡・動画出力を5件試験しました。x86_64エミュレータのARM命令変換を使用しています。Android 11の変換器は前版の補助試験でSIMD命令の解釈中にSIGILLを返しました。物理端末は未試験です。[Android 15のARM64ジョブ](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48199783007/job/147948839612)・[Android 11の命令変換エラー](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48197693440/job/147941676003)
 
 配布用タグから `BOKASHI_RELEASE_REF=$(git rev-parse v0.17.0^{commit}) bash tools/package_release.sh <出力先>` で再ビルドし、`BOKASHI_TEST_RELEASE_APK=<汎用APK> ANDROID_SERIAL=<専用端末> bash tools/test_emulator.sh <試験先>` で端末試験とFFmpeg照合を行う。署名情報は外部の私有環境から渡す。
+
+## v0.18.0
+
+JPEGのEXIFで左右が反転する写真を、端末の「顔のみ」「全身のみ」の設定でそれぞれPNGに保存しました。v0.17.0では、幅広い姿勢の人物で靴の先端が枠を越えました。靴先の5×9画素は元画像40色、旧版の保存後35色、v0.18.0候補では1色でした。横顔の耳は保存後2色です。この生成素材の顔3枠と全身4枠すべてが出力の処理範囲内に入りました。[同じ座標で復号したPNGと集計](../tests/v0.18.0/mirror/)
+
+広い姿勢ほど左右に余白を追加します。過去の写真編集を再び開くと旧版の自動全身枠が広がります。動画は以前の全身検出結果を再解析し、保存した手動の修正点を引き継ぎます。v0.17.0の顔だけで解析した動画は継続して利用できます。
+
+実測に使った端末はAndroid 10のx86_64エミュレータです。物理端末での動作、未収録の実写や高速に移動する対象の精度は未測定です。
+
+配布用の公開タグに埋め込むリビジョンと同一のコミットからビルドする。署名済みAPKと端末のインストール済みAPKのSHA-256を照合する。次に、ネットワークを切った専用端末で `BOKASHI_TEST_RELEASE_APK=<汎用APK> ANDROID_SERIAL=<端末> bash tools/test_emulator.sh <記録先>` を実行する。ARM64専用は `tools/test_arm_bridge.sh`、実際のプロセス終了と再開は `tools/test_process_loss.sh` で再現できる。

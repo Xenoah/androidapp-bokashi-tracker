@@ -1,0 +1,11 @@
+{
+  "headSha": "3188f2a9411b3fb4b533efc9a5a1e7b8a69eba87",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48203496155",
+  "guest": "Android 15 x86_64 with ARM64 instruction translation",
+  "page_size": 16384,
+  "ram_mib": 4096,
+  "build": "debug arm64-v8a",
+  "cases": 5
+}

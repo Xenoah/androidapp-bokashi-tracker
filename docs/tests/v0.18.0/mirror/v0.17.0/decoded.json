@@ -1,0 +1,30 @@
+{
+  "face": {
+    "subjects": 3,
+    "uncovered_reference_boxes": [],
+    "patch_source_pixels": [
+      830,
+      223,
+      836,
+      249
+    ],
+    "original_distinct_colors": 139,
+    "saved_distinct_colors": 2,
+    "source_vs_saved_rgb_mae": 31.329
+  },
+  "person": {
+    "subjects": 4,
+    "uncovered_reference_boxes": [
+      "hand_over_face"
+    ],
+    "patch_source_pixels": [
+      597,
+      747,
+      602,
+      756
+    ],
+    "original_distinct_colors": 40,
+    "saved_distinct_colors": 35,
+    "source_vs_saved_rgb_mae": 10.281
+  }
+}

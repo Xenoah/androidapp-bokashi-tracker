@@ -1,0 +1,24 @@
+{
+  "runs": [
+    {
+      "file": "runner.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 1,
+  "latest_counts": {
+    "passed": 1
+  },
+  "attempts": {
+    "jp.local.bokashi.ProfilePhotoTest#exifMirroredPortraitCoversTheOppositeSideOfTheProfileAndWidePose": [
+      {
+        "file": "runner.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
