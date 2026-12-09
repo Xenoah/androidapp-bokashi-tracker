@@ -91,12 +91,6 @@ class MainActivity : StudioActivity() {
         if (uri != null || sample) load()
     }
 
-    override fun onNewIntent(next: Intent) {
-        super.onNewIntent(next)
-        setIntent(next)
-        openSharedProgress(next)
-    }
-
     private fun openSharedProgress(next: Intent): Boolean {
         if (next.action != Intent.ACTION_MAIN) return false
         val transfer = SharedTransfer(this)
@@ -128,6 +122,8 @@ class MainActivity : StudioActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
+        if (openSharedProgress(intent)) return
         if (intent.getBooleanExtra("restore_photo", false) && !busy) {
             restoreRequest()
             load()
