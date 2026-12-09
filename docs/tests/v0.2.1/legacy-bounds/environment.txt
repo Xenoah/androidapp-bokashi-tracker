@@ -1,0 +1,3 @@
+be8ddb12c61f2ce3aa799f5d8e3882a0ef4663655f9ebbfbd84b516ea9bf797a
+Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys
+Active default network: none

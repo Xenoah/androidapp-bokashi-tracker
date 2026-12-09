@@ -298,3 +298,11 @@ JPEGのEXIFで左右が反転する写真を、端末の「顔のみ」「全身
 実測に使った端末はAndroid 10のx86_64エミュレータです。物理端末での動作、未収録の実写や高速に移動する対象の精度は未測定です。
 
 配布用の公開タグに埋め込むリビジョンと同一のコミットからビルドする。署名済みAPKと端末のインストール済みAPKのSHA-256を照合する。次に、ネットワークを切った専用端末で `BOKASHI_TEST_RELEASE_APK=<汎用APK> ANDROID_SERIAL=<端末> bash tools/test_emulator.sh <記録先>` を実行する。ARM64専用は `tools/test_arm_bridge.sh`、実際のプロセス終了と再開は `tools/test_process_loss.sh` で再現できる。
+
+## 2026年12月9日 11:15 JSTの配布確認
+
+v0.18.0をGitHubの最新版として公開し、認証なしのAPIでもタグ・URL・添付0件を確認した。添付要求はHTTP 401。17個のタグを作成順のまま公開している。署名済み汎用APKをAndroid 10にオフラインで入れ、画面操作を含む11件と別の強制終了・再実行を確認した。消灯中の1080p書き出し、復旧後の書き出しはそれぞれ72コマ・AAC283パケットが一致した。汎用APK、チェックサム、試験ZIPは依頼者の保存先で再取得照合済み。[Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.18.0)・[署名済み端末試験](tests/v0.18.0/tagged/)
+
+旧v0.2.1は署名済み写真版で横顔の耳と靴先の漏れを確認。旧APKの提供を取り下げ、既存の配布キットは試験記録に差し替えた。[旧写真版の検査](tests/v0.2.1/legacy-bounds/)
+
+ARM64はCIで展開内容28件がすべて一致する一時鍵の再ビルドを検査した。Android 15・16 KiBページで検出・追跡5件、消灯とOS時間上限の2件、および実際の強制終了からの回復を確認した。クラウドの別のAndroid 15に配布鍵のARM64専用APKを入れた初回検査は4件合格、動画保存時にOSの共有ボリュームがunmountableで1件失敗。物理端末は未試験。署名済みAPKの再試験には `BOKASHI_TEST_ARM64_APK=<ARM64専用APK> BOKASHI_SIGNED_TEST_APK=<同じ鍵の試験APK> ANDROID_SERIAL=<専用端末> bash tools/test_arm_bridge.sh <記録先>` を使う。

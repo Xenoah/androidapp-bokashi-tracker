@@ -1,15 +1,15 @@
 {
-  "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48209581621",
-  "job_url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48209581621/job/147982080216",
+  "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48209884124",
+  "job_url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48209884124/job/147983100508",
   "conclusion": "success",
-  "workflow_commit": "6ec20cf60e46c7e0c9875dba074df620869f0a28",
+  "workflow_commit": "f0d78439281d843ac63312753ef0af7fe5e75f00",
   "packaged_tag": "v0.18.0",
   "source_commit": "dc8facc3fd030d038344d9997fcf0bc61246d107",
   "apk_entries": {
     "tag": "v0.18.0",
     "source": "dc8facc3fd030d038344d9997fcf0bc61246d107",
     "distribution_apk_sha256": "c54ef80efde272602ecf67fa643190c3a70fa6bc379e40d1d9eeb10b24331d1a",
-    "rebuilt_apk_sha256": "1034580bf7e64c5e0d7f4f91ff495dd5bc04bb1d91abd30a9ef93ace9e8b929a",
+    "rebuilt_apk_sha256": "8a15aa535c50cf2a61b8ce5dfb3ebe4869beeecc48ea552f934bb9a284b4eba0",
     "compared_entries": 28,
     "different_entries": []
   },
@@ -20,11 +20,53 @@
       "arm64-v8a"
     ],
     "page_size": 16384,
-    "installed_arm64_only_apk_sha256": "1034580bf7e64c5e0d7f4f91ff495dd5bc04bb1d91abd30a9ef93ace9e8b929a",
+    "installed_arm64_only_apk_sha256": "8a15aa535c50cf2a61b8ce5dfb3ebe4869beeecc48ea552f934bb9a284b4eba0",
     "build_type": "release",
     "cases": 5,
     "offline": true,
     "independent_frame_and_audio_check": true
   },
-  "uses_ephemeral_ci_signer": true
+  "uses_ephemeral_ci_signer": true,
+  "background": {
+    "passed": 2,
+    "display_off": true,
+    "os_media_processing_timeout_and_retry": true,
+    "separate_forced_stop_reopen_and_retry": true,
+    "decoded_screen_and_recovered_exports": [
+      {
+        "visible_frames": 72,
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "min_mask_luma_mae": 41.203,
+        "max_outside_luma_mae": 0.287,
+        "min_mask_grid_edge_fraction": 0.7962,
+        "audio": {
+          "identical_audio_packets_by_track": [
+            283
+          ],
+          "max_audio_pts_drift_seconds": 0.0,
+          "presentation_duration_seconds": 6.0
+        }
+      },
+      {
+        "visible_frames": 72,
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "min_mask_luma_mae": 41.203,
+        "max_outside_luma_mae": 0.287,
+        "min_mask_grid_edge_fraction": 0.7962,
+        "audio": {
+          "identical_audio_packets_by_track": [
+            283
+          ],
+          "max_audio_pts_drift_seconds": 0.0,
+          "presentation_duration_seconds": 6.0
+        }
+      }
+    ]
+  }
 }

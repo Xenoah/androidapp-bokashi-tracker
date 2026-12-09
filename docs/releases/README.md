@@ -4,13 +4,13 @@
 
 動画版の旧APKは配布を保留しています。2人が写る生成動画で、小さな顔が初めて検出される前の3コマを要確認にせず保存できました。0.12.1候補の署名済みAPKで再現し、保存MP4の画素をFFmpegでも確認しました。 v0.8.0〜v0.12.0にも同じ判定があるため、以前用意した配布キットからの公開を停止しました。[再現試験](../tests/initial-face-baseline/README.md)
 
-ソースタグは作成順に公開しています。6版のReleaseは下書きです。GitHubの添付サーバーが認証エラー（HTTP 401）を返したため、公開済みのRelease・添付APKはいずれも0件です。署名済みの手元のAPKと、GitHubにあるコード・実画面・ローカル試験記録の対応は下表を参照してください。
+ソースは17個のタグを作成順に公開しました。v0.18.0は最新版として公開し、通常の認証で添付先がHTTP 401を返したためGitHubの添付は0件です。依頼者用の署名済み汎用APK、チェックサムと試験記録は個別に納品し、保存先から再取得してSHA-256を照合しました。旧版6件のReleaseは下書きで、APKの添付はありません。[v0.18.0 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.18.0)・[公開APIの確認](../tests/v0.18.0/tagged/github-release.json)
 
 | タグ | 主な変更 | APK |
 | --- | --- | --- |
 | [v0.1.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.1.0) | 手動の写真編集 | 透明画素の問題があるため履歴のみ |
 | [v0.2.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.2.0) | 顔・全身の写真検出 | 透明画素の問題があるため履歴のみ |
-| [v0.2.1](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.2.1) | 半透明PNGの修正 | 署名済み写真版 |
+| [v0.2.1](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.2.1) | 半透明PNGの修正 | [横顔と広い姿勢で輪郭が残ったため保留](../tests/v0.2.1/legacy-bounds/) |
 | [v0.6.2](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.6.2) | 動画の追跡・焼き付け・複数音声 | 鏡像・編集済み入力での表示の問題があるため履歴のみ |
 | [v0.7.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.7.0) | 小さい顔・消灯中の保存 | 編集済み入力の連続表示の問題があるため履歴のみ |
 | [v0.8.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.8.0) | 鏡像・編集済み動画の連続確認 | 冒頭の未検出による配布保留 |

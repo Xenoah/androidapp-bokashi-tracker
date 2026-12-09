@@ -19,3 +19,5 @@ Android 10の署名済み汎用APKで重点11件を実行しました。1080pの
 書き出しが4%まで進み、未公開の出力行ができたところで、ホストから実際にアプリを強制終了しました。アプリを開き直すと途中の出力は消え、レビュー済み72コマの編集が残っていました。同じ編集から新しいMP4に保存し直し、1080p全72コマとAAC283パケットを検査しました。[中断時の記録](focused/process-loss/before-stop.txt)・[復旧結果](focused/process-loss/process-loss.json)・[保存した動画の照合](focused/process-loss/frame-audit.json)
 
 GitHub Actionsで公開タグからARM64のreleaseビルドを独立に作成し、CI専用の一時鍵で署名しました。APKを展開した28エントリは、配布用APKとすべてSHA-256が一致しました。この再ビルドを16 KiBページのAndroid 15にオフラインでインストールし、検出、複数対象の追跡、遅れて現れた顔の保護を含む5件が合格しました。[比較結果とジョブ](github-actions-production.json)・[再ビルドのCI](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48209581621)
+
+同じタグの独立ビルドで、Android 15が実際に通知するメディア処理時間の上限を発生させ、編集の保持と再実行を確かめました。消灯中の書き出しと処理途中の強制終了後の保存も、各72コマとAAC283パケットを照合しました。[Android 15の7件と強制終了後の検査](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48209884124)
