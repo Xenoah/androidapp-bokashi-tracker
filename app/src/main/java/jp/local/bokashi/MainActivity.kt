@@ -10,6 +10,13 @@ import android.widget.*
 import java.util.concurrent.Executors
 
 class MainActivity : StudioActivity() {
+    private companion object {
+        const val PICK_MANUAL = 10
+        const val PICK_FACES = 11
+    }
+
+    private var detectPickedPhoto = false
+    private var resumed = false
     private val work = Executors.newSingleThreadExecutor()
     private var canvas: MaskCanvas? = null
     private var subtitle: TextView? = null
@@ -67,6 +74,7 @@ class MainActivity : StudioActivity() {
         jobs.recover()
         if (state != null) {
             photoJobId = state.getString("photoJobId")
+            detectPickedPhoto = state.getBoolean("detectPickedPhoto")
             pendingPhotoAction =
                 state.getString("pendingPhotoAction")
                     ?: if (state.getBoolean("permissionExport")) "photo" else null
@@ -135,6 +143,7 @@ class MainActivity : StudioActivity() {
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
         out.putString("photoJobId", photoJobId)
+        out.putBoolean("detectPickedPhoto", detectPickedPhoto)
         out.putString("pendingPhotoAction", pendingPhotoAction)
         out.putString("uri", uri?.toString())
         out.putBoolean("sample", sample)
@@ -165,7 +174,7 @@ class MainActivity : StudioActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         base("素材選択")
         add(text("写真と動画にモザイクを", 30, ink, true), top = 26)
-        add(text("顔・全身を検出したり、隠したいものを指で囲んだりできます。", 15, muted), top = 8)
+        add(text("写真・動画を選ぶと、端末内のAIが顔を探してモザイクをかけます。", 15, muted), top = 8)
         val artwork =
             ImageView(this).apply {
                 setImageBitmap(Pictures.sample())
@@ -176,7 +185,8 @@ class MainActivity : StudioActivity() {
                 setOnClickListener { if (!busy) openSample() }
             }
         add(artwork, 208, 22)
-        add(button("写真・動画を選ぶ", true) { pick() }, 52, 22)
+        add(button("写真・動画を選ぶ", true) { pick(PICK_FACES) }, 52, 22)
+        add(button("手動で範囲を指定") { pick(PICK_MANUAL) }, 48, 8)
         val examples = row()
         examples.addView(
             button("写真サンプル") { openSample() },
@@ -204,7 +214,7 @@ class MainActivity : StudioActivity() {
         add(subtitle!!, top = 20)
     }
 
-    private fun pick() {
+    private fun pick(request: Int) {
         if (busy) return
         val i =
             Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -213,26 +223,30 @@ class MainActivity : StudioActivity() {
                 putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*"))
                 putExtra(Intent.EXTRA_LOCAL_ONLY, true)
             }
-        startActivityForResult(i, 10)
+        startActivityForResult(i, request)
     }
 
-    private fun openVideo(input: Uri?, demo: Boolean) {
+    private fun openVideo(input: Uri?, demo: Boolean, detectFaces: Boolean = false) {
         if (busy) return
         startActivity(
             Intent(this, VideoActivity::class.java).apply {
                 data = input
                 putExtra("demo", demo)
+                putExtra(VideoActivity.AUTO_FACES, detectFaces)
             }
         )
     }
 
     override fun onResume() {
         super.onResume()
+        resumed = true
         if (photo == null && !busy) home()
+        detectNewPhotoIfReady()
         handler.post(observeJob)
     }
 
     override fun onPause() {
+        resumed = false
         handler.removeCallbacks(observeJob)
         super.onPause()
     }
@@ -253,7 +267,12 @@ class MainActivity : StudioActivity() {
     @Deprecated("Platform document picker")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != 10 || resultCode != RESULT_OK) return
+        if (requestCode !in setOf(PICK_FACES, PICK_MANUAL) || resultCode != RESULT_OK) return
+        if (MediaJob.active) {
+            report(IllegalStateException("ほかの素材を処理しています。完了後にもう一度選んでください。"))
+            return
+        }
+        val automatic = requestCode == PICK_FACES
         val next = data?.data ?: return
         runCatching {
             contentResolver.takePersistableUriPermission(
@@ -262,8 +281,13 @@ class MainActivity : StudioActivity() {
             )
         }
         if (contentResolver.getType(next)?.startsWith("video/") == true) {
-            openVideo(next, false)
+            openVideo(next, false, automatic)
             return
+        }
+        detectPickedPhoto = automatic
+        if (automatic) {
+            wantFaces = true
+            wantPeople = false
         }
         uri = next
         sourceSignature = null
@@ -307,6 +331,7 @@ class MainActivity : StudioActivity() {
                         sourceSignature = it.second
                         busy = photoJobId != null && jobs.state().running
                         editor()
+                        detectNewPhotoIfReady()
                     }
                     .onFailure {
                         clear()
@@ -314,6 +339,12 @@ class MainActivity : StudioActivity() {
                     }
             }
         }
+    }
+
+    private fun detectNewPhotoIfReady() {
+        if (!detectPickedPhoto || !resumed || busy || photo == null) return
+        detectPickedPhoto = false
+        startPhoto("photo_detect", askForNotifications = false)
     }
 
     private fun editor() {
@@ -442,7 +473,7 @@ class MainActivity : StudioActivity() {
             }
     }
 
-    private fun startPhoto(mode: String) {
+    private fun startPhoto(mode: String, askForNotifications: Boolean = true) {
         val resized = mode == "photo_reduced"
         val action = if (resized) "photo" else mode
         if (busy || photo == null || (action == "photo" && boxes.isEmpty())) return
@@ -470,7 +501,7 @@ class MainActivity : StudioActivity() {
             return
         }
         if (
-            android.os.Build.VERSION.SDK_INT >= 33 &&
+            askForNotifications && android.os.Build.VERSION.SDK_INT >= 33 &&
                 checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
                     android.content.pm.PackageManager.PERMISSION_GRANTED &&
                 !getPreferences(MODE_PRIVATE).getBoolean("asked", false)
@@ -528,6 +559,7 @@ class MainActivity : StudioActivity() {
     }
 
     private fun clear() {
+        detectPickedPhoto = false
         uri?.let {
             runCatching {
                 contentResolver.releasePersistableUriPermission(

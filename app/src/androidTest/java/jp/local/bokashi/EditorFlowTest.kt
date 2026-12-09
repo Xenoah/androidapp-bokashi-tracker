@@ -343,6 +343,7 @@ class EditorFlowTest {
         isVideo: Boolean,
         image: Bitmap? = null,
         testAsset: String? = null,
+        automaticFaces: Boolean = false,
         edit: () -> Unit,
     ) {
         val type =
@@ -381,15 +382,17 @@ class EditorFlowTest {
                 vals.clear()
                 vals.put(MediaStore.MediaColumns.IS_PENDING, 0)
                 ctx.contentResolver.update(input, vals, null, null)
+                val pickButton = if (automaticFaces) "写真・動画を選ぶ" else "手動で範囲を指定"
                 launch()
-                click("写真・動画を選ぶ")
+                if (automaticFaces && !isVideo) screenshot("auto-face-home")
+                click(pickButton)
                 val picker = By.pkg(java.util.regex.Pattern.compile(".*documentsui"))
                 if (!device.wait(Until.hasObject(picker), 8_000) &&
                     device.currentPackageName == ctx.packageName &&
                     device.hasObject(By.text("写真・動画を選ぶ"))
                 ) {
                     // A restored job can redraw the launcher while the first tap is in flight.
-                    click("写真・動画を選ぶ")
+                    click(pickButton)
                 }
                 assertTrue("Androidのファイル選択画面を開けませんでした", device.wait(Until.hasObject(picker), timeout))
                 val file = By.text(display)
@@ -431,6 +434,47 @@ class EditorFlowTest {
             device.click(rect.centerX(), rect.centerY())
             find("モザイク 1か所")
         }
+
+    @Test
+    fun pickedPhotoAutomaticallyMosaicsBothFacesInTheSavedPng() {
+        grantNotification()
+        withPickedSample(false, automaticFaces = true) {
+            val store = PhotoStore(ctx)
+            device.findEditorLabel("顔 2件・全身 0件", contains = true)
+            assertImportedWindowIsPrivate()
+            assertEquals(listOf("face", "face"), requireNotNull(store.request()).kinds)
+            assertEquals("", store.state().output)
+            click("加工した写真を保存")
+            await { store.state().phase in listOf("done", "error") }
+            assertEquals("done", store.state().phase)
+            val uri = android.net.Uri.parse(store.state().output)
+            try {
+                val saved = ctx.contentResolver.openInputStream(uri)!!.use { requireNotNull(BitmapFactory.decodeStream(it)) }
+                val original = ctx.assets.open("sample/studio.jpg").use { requireNotNull(BitmapFactory.decodeStream(it)) }
+                try {
+                    assertEquals(original.width, saved.width)
+                    assertEquals(original.height, saved.height)
+                    val changed = listOf(.253f to .175f, .74f to .15f).map { (cx, cy) ->
+                        val x = (cx * saved.width).toInt()
+                        val y = (cy * saved.height).toInt()
+                        (-5..5).sumOf { dy -> (-5..5).count { dx ->
+                            original.getPixel(x + dx, y + dy) != saved.getPixel(x + dx, y + dy)
+                        } }
+                    }
+                    assertTrue("faces: $changed", changed.all { it > 60 })
+                    assertEquals(original.getPixel(10, 10), saved.getPixel(10, 10))
+                    TestEvidence.write(ctx, "auto-face-output.png", "image/png") { out ->
+                        requireNotNull(ctx.contentResolver.openInputStream(uri)).use { it.copyTo(out) }
+                    }
+                    TestEvidence.write(ctx, "auto-face-pixels.json", "application/json") { out ->
+                        out.write(JSONObject().put("face_pixels_changed_out_of_121", JSONArray(changed))
+                            .put("background_reference_unchanged", true).put("output_before_save", false)
+                            .toString().toByteArray())
+                    }
+                } finally { original.recycle(); saved.recycle() }
+            } finally { ctx.contentResolver.delete(uri, null, null) }
+        }
+    }
 
     private fun noteLargePhotoStage(stage: String) {
         inst.sendStatus(2, android.os.Bundle().apply { putString("largePhotoStage", stage) })
@@ -619,12 +663,13 @@ class EditorFlowTest {
     @Test
     fun pickTwoFaceClipAndCoverTheFramesBeforeTheSecondDetection() {
         grantNotification()
-        withPickedSample(true, testAsset = "initial-faces.mp4") {
+        val previousId = VideoStore(ctx).project()?.id
+        withPickedSample(true, testAsset = "initial-faces.mp4", automaticFaces = true) {
             val store = VideoStore(ctx)
-            find("追跡する場所を選ぶ")
+            await { store.project()?.id != previousId && store.state().phase in listOf("ready", "error") }
+            find("追跡結果を確認")
             assertImportedWindowIsPrivate()
-            click("動画を解析する")
-            await { store.state().phase in listOf("ready", "error") }
+            assertEquals("", store.state().output)
             val plan = requireNotNull(store.plan(requireNotNull(store.project())))
             assertEquals(listOf(0, 1, 2), plan.gaps)
             assertFalse(find("動画を書き出す").isEnabled)

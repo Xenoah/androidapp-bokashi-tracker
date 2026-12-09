@@ -13,6 +13,10 @@ import java.util.concurrent.Executors
 import kotlin.math.*
 
 class VideoActivity : StudioActivity() {
+    companion object {
+        const val AUTO_FACES = "auto_detect_picked_faces"
+    }
+
     private val store by lazy { VideoStore(this) }
     private val io = Executors.newSingleThreadExecutor()
     private val handler = Handler(Looper.getMainLooper())
@@ -85,7 +89,12 @@ class VideoActivity : StudioActivity() {
                         store.save(p)
                         p
                     }
-                    next != null -> store.create(next, false).copy(faces = true).also(store::save)
+                    next != null -> {
+                        val imported = store.create(next, false).copy(faces = true)
+                        store.save(imported)
+                        if (intent.getBooleanExtra(AUTO_FACES, false)) MediaJob.start(this, "analysis")
+                        imported
+                    }
                     else -> error("動画を選んでください。")
                 }
             if (project.sample) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
