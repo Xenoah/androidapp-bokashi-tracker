@@ -195,6 +195,56 @@ class EditorFlowTest {
     }
 
     @Test
+    fun cancelBackgroundAnalysisUsingItsOngoingNotification() {
+        grantNotification()
+        val store = VideoStore(ctx)
+        val clip = java.io.File(ctx.cacheDir, "notification-camera.mp4")
+        inst.context.assets.open("long-camera.mp4").use { input ->
+            clip.outputStream().use(input::copyTo)
+        }
+        try {
+            val project = store.create(android.net.Uri.fromFile(clip), false).copy(
+                smart = false,
+                anchors = mapOf(0 to Anchor(listOf(Box(.09f, .33f, .35f, .61f)), false)),
+            )
+            store.save(project)
+            inst.startActivitySync(
+                Intent(ctx, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            )
+            val manager = ctx.getSystemService(android.app.NotificationManager::class.java)
+            manager.cancelAll()
+            MediaJob.start(ctx, "analysis")
+            fun ongoing() = manager.activeNotifications.firstOrNull {
+                it.notification.flags and android.app.Notification.FLAG_FOREGROUND_SERVICE != 0 &&
+                    it.notification.extras.getCharSequence(android.app.Notification.EXTRA_TEXT)
+                        ?.contains("動画を解析中") == true
+            }
+            await { ongoing() != null }
+            device.pressHome()
+            val notification = requireNotNull(ongoing()).notification
+            val progress = notification.extras.getCharSequence(android.app.Notification.EXTRA_TEXT)
+            val cancelAction = notification.actions.single { it.title.toString() == "キャンセル" }
+            cancelAction.actionIntent.send()
+            await { store.state().phase == "cancelled" }
+            assertEquals(project.id, store.project()?.id)
+            assertEquals("", store.state().output)
+            TestEvidence.write(ctx, "notification-result.json", "application/json") {
+                it.write(JSONObject().put("home_pressed", true).put("notification_text", progress.toString())
+                    .put("notification_cancel_action_sent", true).put("edit_retained", true)
+                    .put("published_output", false).toString(2).toByteArray())
+            }
+        } finally {
+            if (MediaJob.active) {
+                MediaJob.interrupt()
+                await { !MediaJob.active }
+            }
+            device.pressBack()
+            clip.delete()
+        }
+    }
+
+    @Test
     fun sampleVideoContinuesBehindHomeAndProducesPlayableExport() {
         grantNotification()
         launch()
