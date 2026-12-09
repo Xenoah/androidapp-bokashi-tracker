@@ -26,9 +26,11 @@ first=$(installation)
 "${device[@]}" install --no-streaming -r "$driver" > "$out/install-test.txt"
 "${device[@]}" shell input keyevent KEYCODE_WAKEUP
 "${device[@]}" shell wm dismiss-keyguard
+scenario=${BOKASHI_UPGRADE_SCENARIO:-initial}
+[[ "$scenario" == initial || "$scenario" == tracking ]]
 stage() {
   "${device[@]}" shell am instrument -w -r -e exerciseReviewUpgrade "$1" \
-    -e class jp.local.bokashi.ReviewUpgradeTest#reopenAProjectAcrossAnInstalledUpdate \
+    -e upgradeScenario "$scenario" -e class jp.local.bokashi.ReviewUpgradeTest#reopenAProjectAcrossAnInstalledUpdate \
     jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner > "$out/$1.txt"
   grep -Eq '^OK \(1 test\)' "$out/$1.txt"
 }
@@ -37,10 +39,12 @@ stage prepare
 new_sha=$(sha256sum "$new" | cut -d' ' -f1)
 [[ "$(installed_hash)" == "$new_sha" && "$(installation)" == "$first" ]]
 stage recover
-python3 - "$old_sha" "$new_sha" > "$out/result.json" <<'PY'
+python3 - "$old_sha" "$new_sha" "$scenario" > "$out/result.json" <<'PY'
 import json, sys
+details = (dict(old_auto_plan_invalidated=True, first_three_frames_reviewed_after_analysis=True)
+           if sys.argv[3] == "initial" else dict(old_smart_tracking_plan_invalidated=True,
+                                                  crossing_frames_12_and_13_reviewed_after_analysis=True))
 print(json.dumps(dict(prior_apk_sha256=sys.argv[1], updated_apk_sha256=sys.argv[2],
                       first_install_time_unchanged=True, saved_project_id_preserved=True,
-                      manual_anchor_preserved=True, old_auto_plan_invalidated=True,
-                      first_three_frames_reviewed_after_analysis=True), indent=2))
+                      manual_anchor_preserved=True, **details), indent=2))
 PY

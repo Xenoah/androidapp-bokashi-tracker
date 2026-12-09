@@ -18,7 +18,7 @@ class ReviewUpgradeTest {
     private val device = UiDevice.getInstance(inst)
 
     @Test
-    fun oldAutomaticPlansRequireAnalysisAndOldManualPlansKeepTheirFrames() {
+    fun olderPlansOnlyExpireWhenTheirDetectionOrTrackingRulesChanged() {
         val store = VideoStore(ctx)
         val p =
             store
@@ -36,7 +36,13 @@ class ReviewUpgradeTest {
         }
         assertNull(store.plan(p))
         assertEquals(p, store.project())
-        assertEquals(plan, store.plan(p.copy(faces = false)))
+        assertNull(store.plan(p.copy(faces = false)))
+        assertEquals(plan, store.plan(p.copy(faces = false, smart = false)))
+        val file = File(ctx.filesDir, "video-plan.bin")
+        RandomAccessFile(file, "rw").use { f -> f.seek(f.length()); f.writeInt(1) }
+        assertNull(store.plan(p))
+        assertEquals(plan, store.plan(p.copy(anchors = emptyMap())))
+        assertEquals(plan, store.plan(p.copy(smart = false)))
     }
 
     /**
@@ -47,6 +53,10 @@ class ReviewUpgradeTest {
         val mode = InstrumentationRegistry.getArguments().getString("exerciseReviewUpgrade")
         org.junit.Assume.assumeTrue(mode == "prepare" || mode == "recover")
         val store = VideoStore(ctx)
+        if (InstrumentationRegistry.getArguments().getString("upgradeScenario") == "tracking") {
+            checkTrackedUpdate(store, mode == "prepare")
+            return
+        }
         val source = File(ctx.filesDir, "test-update-initial.mp4")
         val intent =
             Intent(ctx, VideoActivity::class.java)
@@ -84,7 +94,7 @@ class ReviewUpgradeTest {
             )
             assertNotNull(initial.anchors[0])
             assertNull(store.plan(initial))
-            device.findEditorLabel("以前の自動検出結果を更新します", contains = true)
+            device.findEditorLabel("以前の解析結果を更新します", contains = true)
         }
         device.pressEditorLabel(inst, "動画を解析する")
         waitFor { store.state().phase == "ready" || store.state().phase == "error" }
@@ -95,6 +105,38 @@ class ReviewUpgradeTest {
             assertTrue(result.frames.take(3).all { it.issue.isNotEmpty() })
             assertFalse(device.findEditorLabel("動画を書き出す").isEnabled)
         }
+    }
+
+    private fun checkTrackedUpdate(store: VideoStore, prepare: Boolean) {
+        val source = File(ctx.filesDir, "test-update-crossing.mp4")
+        val anchor = Anchor(listOf(Box(32/320f, 66/192f, 96/320f, 112/192f)), false)
+        val testPrefs = ctx.getSharedPreferences("upgrade-test", 0)
+        if (prepare) {
+            inst.context.assets.open("crossing-cameras.mp4").use { src ->
+                source.outputStream().use(src::copyTo)
+            }
+            val p = store.create(Uri.fromFile(source), true).copy(anchors = mapOf(0 to anchor))
+            store.save(p)
+            assertTrue(testPrefs.edit().putString("crossing-id", p.id).commit())
+        }
+        val project = requireNotNull(store.project())
+        assertEquals(testPrefs.getString("crossing-id", null), project.id)
+        assertEquals(anchor, project.anchors[0])
+        assertEquals(Uri.fromFile(source), project.uri)
+        inst.startActivitySync(Intent(ctx, VideoActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        device.findEditorLabel("追跡する場所を選ぶ")
+        if (!prepare) {
+            assertNull(store.plan(project))
+            device.findEditorLabel("以前の解析結果を更新します", contains = true)
+        }
+        device.pressEditorLabel(inst, "動画を解析する")
+        waitFor { store.state().phase == "ready" || store.state().phase == "error" }
+        assertEquals("ready", store.state().phase)
+        val plan = requireNotNull(store.plan(project))
+        assertEquals(21, plan.frames.size)
+        assertEquals(!prepare, 12 in plan.gaps)
+        assertEquals(!prepare, 13 in plan.gaps)
     }
 
     private fun waitFor(condition: () -> Boolean) {
