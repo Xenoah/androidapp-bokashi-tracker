@@ -282,6 +282,25 @@ class MovieTest {
     }
 
     @Test
+    fun minimumCountsApplyOnlyToTheEnabledKindOnRealVideoFrames() {
+        val uri = testAsset("people.mp4")
+        val clip = Clips.inspect(ctx, uri)
+        fun analyze(faces: Boolean, people: Boolean, minFaces: Int, minPeople: Int) =
+            MovieCodec.analyze(ctx, uri, clip, emptyMap(), faces, people, {}, { _, _ -> },
+                minimumFaces = minFaces, minimumPeople = minPeople)
+
+        val bodies = analyze(false, true, 3, 3)
+        assertEquals(listOf(0, 1), bodies.gaps)
+        assertTrue(bodies.frames.all { f ->
+            f.boxes.size == 2 && f.boxes.all { it.height > .65f } &&
+                f.issue.contains("全身 2 / 3件") && !f.issue.contains("顔")
+        })
+        val faces = analyze(true, false, 2, 3)
+        assertTrue(faces.gaps.isEmpty())
+        assertTrue(faces.frames.all { f -> f.boxes.size == 2 && f.boxes.all { it.height < .35f } })
+    }
+
+    @Test
     fun videoDetectsTwoFacesAndBodiesOnBothFrames() {
         val uri = testAsset("people.mp4")
         val clip = Clips.inspect(ctx, uri)
