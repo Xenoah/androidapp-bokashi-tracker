@@ -28,7 +28,7 @@ if [[ -n ${BOKASHI_TEST_RELEASE_APK:-} ]]; then
   test_signature="$("$signer" verify --print-certs "$test_apk" | grep 'certificate SHA-256 digest')"
   [[ -n "$app_signature" && "$app_signature" == "$test_signature" ]]
 fi
-previous_package=$("${device_adb[@]}" shell pm path jp.local.bokashi | tr -d '\r')
+previous_packages=$("${device_adb[@]}" shell pm list packages jp.local.bokashi | tr -d '\r')
 "${device_adb[@]}" shell input keyevent KEYCODE_WAKEUP
 "${device_adb[@]}" shell wm dismiss-keyguard
 sdk="$("${device_adb[@]}" shell getprop ro.build.version.sdk | tr -d '\r')"
@@ -67,7 +67,11 @@ expected=$(sha256sum "$app_apk" | cut -d' ' -f1)
 {
   echo "installed_apk_sha256=$actual"
   echo "offline_before_install=true"
-  if [[ -z "$previous_package" ]]; then echo "previously_installed=false"; else echo "previously_installed=true"; fi
+  if grep -Fxq 'package:jp.local.bokashi' <<< "$previous_packages"; then
+    echo "previously_installed=true"
+  else
+    echo "previously_installed=false"
+  fi
 } >> "$test_dir/environment.txt"
 # The instrumentation publishes only synthetic fixtures in this emulator's Downloads.
 run_id="run-$(date +%s)-$$"
