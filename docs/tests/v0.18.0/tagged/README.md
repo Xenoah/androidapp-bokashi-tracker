@@ -27,3 +27,5 @@ Android 10で配布鍵のv0.17.0からv0.18.0に上書き更新しました。�
 配布用の署名済み汎用APKを新規インストールしたAndroid 10で、通し試験65件がすべて合格しました。端末の試験時間は71分5秒でした。実行中の収集スクリプトに変更が入ったため最初の集計に失敗しました。保存済みの完全な端末出力を使って65件を再集計しました。[65件の実行ログ](full/android-test.txt)・[個別の結果](full/test-summary.json)
 
 ARM64専用APKはGitHub上で独立に署名したreleaseビルドの28ファイルが配布用APKとすべて一致しました。Android 15・16 KiBの命令変換環境で、写真・動画の選択から再生までの66件と、実際の強制終了からの再保存を検査しました。クラウドの配布鍵APKでは別に4件が合格し、共有ストレージをマウントできないゲストで1件の保存に失敗しました。[ARM64の通し試験](github-actions-full-production.json)・[配布鍵APKの初回記録](arm64-first-attempt.json)
+
+通し試験後、端末に残した同じ実行のファイルを取り出し、復号したフレームと音声を再検査しました。1分の可変フレームレート動画は720コマ・AAC 2,814パケット、強制終了後に再保存した1080p動画は72コマ・AAC 283パケットが一致しました。保存完了の通知では「Movies/Bokashi」に保存したことを確認できます。[長尺動画の照合](full/long-audit.json)・[強制終了後の照合](full/process-loss/frame-audit.json)・[署名済みAPKの保存完了通知](screenshots/saved-notification.png)

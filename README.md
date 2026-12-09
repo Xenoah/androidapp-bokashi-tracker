@@ -24,7 +24,7 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 | --- | --- | --- |
 | <img src="docs/tests/v0.18.0/tagged/screenshots/review.png" alt="動画をコマ送りして範囲を確認" width="210"> | <img src="docs/tests/v0.18.0/tagged/screenshots/export.png" alt="動画を書き出している実画面とキャンセルボタン" width="210"> | <img src="docs/tests/v0.18.0/tagged/screenshots/result.png" alt="モザイクを焼き付けたMP4の再生" width="210"> |
 
-ホーム画面に戻った後も、通知から動画の解析状況を確認できます。[v0.11.0で通知を開いた実画面](https://github.com/Xenoah/androidapp-bokashi-tracker/blob/v0.11.0/docs/screenshots/notification.png)
+書き出しが完了すると、通知パネルに動画の保存先が表示されます。[v0.18.0で撮影した保存完了通知](docs/tests/v0.18.0/tagged/screenshots/saved-notification.png)
 
 顔と全身の枠が重なる位置でタップを繰り返すと、移動する枠を選べます。[顔だけを動かした実画面](docs/screenshots/overlap-edit.png)
 
