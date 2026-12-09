@@ -1,0 +1,10 @@
+{
+  "unmasked-source": {
+    "rejected": true,
+    "first_mismatch": "(0, {'mae': 0, 'before_flat': 0.074, 'after_flat': 0.074})"
+  },
+  "all-first-three-covered": {
+    "rejected": true,
+    "first_mismatch": "(0, {'mae': 18.597, 'before_flat': 0.746, 'after_flat': 0.96})"
+  }
+}

@@ -4,7 +4,7 @@
 
 動画版の旧APKは配布を保留しています。2人が写る生成動画で、小さな顔が初めて検出される前の3コマを要確認にせず保存できました。0.12.1候補の署名済みAPKで再現し、保存MP4の画素をFFmpegでも確認しました。 v0.8.0〜v0.12.0にも同じ判定があるため、以前用意した配布キットからの公開を停止しました。[再現試験](../tests/initial-face-baseline/README.md)
 
-最新版はv0.20.0です。ファイル選択後の顔の検出・モザイク表示に対応しました。GitHubのファイル添付先はHTTP 401を返しました。署名済みのARM64版と汎用版を依頼者向け保存先から再取得し、両方をバイト単位で照合しました。[Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.20.0)・[保存ファイルの検証](../tests/v0.20.0/)
+最新版はv0.21.0です。動画の要確認区間を選び、前後への枠の反映と区間だけの全面モザイクを使えます。GitHubのAPK添付先はHTTP 401を返しました。正式署名のARM64版と汎用版は依頼者のLibraryに保存し、再取得したファイルを全バイト照合しました。[Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.21.0)・[実画面と試験](../tests/v0.21.0/)
 
 | タグ | 主な変更 | APK |
 | --- | --- | --- |
@@ -29,6 +29,7 @@
 | [v0.19.1](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.19.1) | 共有した素材へ復帰、実際のコールド・起動中の共有を確認 | [配布用APKの試験と実画面](../tests/v0.19.1/) |
 | [v0.19.2](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.19.2) | ホーム・写真と動画の共有先・処理通知のアイコンを更新 | [署名済みAPKの更新試験と実画面](../tests/v0.19.2/) |
 | [v0.20.0](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.20.0) | 素材選択から顔を自動検出・モザイク表示 | [署名済みAPKの試験と実画面](../tests/v0.20.0/) |
+| [v0.21.0](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.21.0) | 動画の要確認区間をまとめて修正 | [配布用APKの実画面と保存結果](../tests/v0.21.0/) |
 
 配布用APKの署名証明書、ファイルのSHA-256、公開タグとビルド元の対応を記録しました。初期の半透明PNGでは元の模様が透ける場合があります。旧動画版にはプレビューと編集位置が一致しない入力があります。[署名とチェックサム](verified-apks.json)
 

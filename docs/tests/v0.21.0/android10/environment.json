@@ -1,0 +1,18 @@
+{
+  "emulator": true,
+  "guest": [
+    "Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys",
+    "4096",
+    "    primaryCpuAbi=x86_64",
+    "    versionCode=26 minSdk=29 targetSdk=35",
+    "    versionName=0.21.0"
+  ],
+  "offline": true,
+  "before_same_package_sha256": "9d1aa51343cfb6e3f77f72ca365604aeb977a4347be6be2744ac9f7caadc3a1e",
+  "before_version": "0.21.0 x86_64-only QA build",
+  "installed_release_apk_sha256": "9f2d104095e5b93ffb699108baf33913f84ab6cfa420db17cc0005c8f6a33555",
+  "versionCode": 26,
+  "installation": "adb install --no-streaming -r",
+  "fixtures": "generated",
+  "screen_capture": "actual app views shown with generated test inputs, secure flag maintained for imports"
+}

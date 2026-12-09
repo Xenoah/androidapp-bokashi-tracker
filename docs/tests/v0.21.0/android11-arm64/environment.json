@@ -1,0 +1,18 @@
+{
+  "emulator": true,
+  "guest": [
+    "google/sdk_gphone_x86_64/generic_x86_64_arm64:11/RSR1.240422.006/12134477:userdebug/dev-keys",
+    "4096",
+    "    primaryCpuAbi=arm64-v8a",
+    "    versionCode=26 minSdk=29 targetSdk=35",
+    "    versionName=0.21.0"
+  ],
+  "offline": true,
+  "before_same_package_sha256": "49264d554a1cf4845105edd4a5da7ea67eb3fa2236b119b203cfba1790b69924",
+  "before_version": "0.20.0",
+  "installed_release_apk_sha256": "aa6f4e25db8a5b468d0813f81592c7bcd26ceb0bc2ba7995d20aee1c8e74d6eb",
+  "versionCode": 26,
+  "installation": "adb install --no-streaming -r",
+  "fixtures": "generated",
+  "screen_capture": "actual app views shown with generated test inputs, secure flag maintained for imports"
+}

@@ -1,0 +1,36 @@
+{
+  "runs": [
+    {
+      "file": "runner.txt",
+      "declared": 3,
+      "ended": true,
+      "status_counts": {
+        "passed": 3
+      }
+    }
+  ],
+  "unique_cases": 3,
+  "latest_counts": {
+    "passed": 3
+  },
+  "attempts": {
+    "jp.local.bokashi.EditorFlowTest#pickedPhotoAutomaticallyMosaicsBothFacesInTheSavedPng": [
+      {
+        "file": "runner.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ShareFlowTest#sharingAPhotoStartsBothDetectorsAndRestoresTheSameEdit": [
+      {
+        "file": "runner.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ShareFlowTest#sharingAVideoStartsAnalysisAndLeavesItsGapsForReview": [
+      {
+        "file": "runner.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

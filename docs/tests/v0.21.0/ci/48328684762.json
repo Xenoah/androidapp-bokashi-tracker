@@ -1,0 +1,56 @@
+{
+  "headSha": "63aaf213fffd996d6c6e405b6322d5e4ae4e49df",
+  "headBranch": "main",
+  "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48328684762",
+  "conclusion": "success",
+  "build": "CI debug APKs with temporary signing keys",
+  "jobs": [
+    {
+      "name": "verify (30, x86_64, full)",
+      "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48328684762/job/148390783497",
+      "conclusion": "success",
+      "declared_cases": 78,
+      "test_status_counts": {
+        "passed": 78
+      },
+      "interval_cases": {
+        "correctThreeInitialFramesWithOneOutline": "passed",
+        "leaveAnOcclusionForReviewAndCoverOnlyTheUnresolvedSpan": "passed",
+        "reopenUndoAndReanalyzeRetainMasksAndRecheckChangedResults": "passed"
+      },
+      "junit_success_lines": [
+        "OK (78 tests)"
+      ]
+    },
+    {
+      "name": "verify (35, x86_64, full)",
+      "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48328684762/job/148390783933",
+      "conclusion": "success",
+      "declared_cases": 79,
+      "test_status_counts": {
+        "passed": 79
+      },
+      "interval_cases": {
+        "correctThreeInitialFramesWithOneOutline": "passed",
+        "leaveAnOcclusionForReviewAndCoverOnlyTheUnresolvedSpan": "passed",
+        "reopenUndoAndReanalyzeRetainMasksAndRecheckChangedResults": "passed"
+      },
+      "junit_success_lines": [
+        "OK (79 tests)"
+      ]
+    },
+    {
+      "name": "verify (35, arm64-v8a, arm64)",
+      "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48328684762/job/148390784026",
+      "conclusion": "success",
+      "declared_cases": 5,
+      "test_status_counts": {
+        "passed": 5
+      },
+      "interval_cases": {},
+      "junit_success_lines": [
+        "OK (5 tests)"
+      ]
+    }
+  ]
+}

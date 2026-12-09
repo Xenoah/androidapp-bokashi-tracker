@@ -4,7 +4,7 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 
 ## Androidへのインストール
 
-最新版は **v0.20.0** です。「写真・動画を選ぶ」でファイルを選ぶと、オフラインで顔にモザイクをかけます。検出した範囲を確認・調整してから保存してください。GitHubのファイル添付先はHTTP 401を返しました。署名済みのARM64版と汎用版を依頼者向け保存先から再取得し、両方をバイト単位で照合しました。[v0.20.0 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.20.0)・[配布APKとSHA-256](docs/tests/v0.20.0/packaging/packages.json)
+最新版は **v0.21.0** です。動画で要確認になった時間帯を選び、一度囲んだ対象を前後のコマで隠せます。GitHubのAPK添付先はHTTP 401を返しました。正式署名のARM64版と汎用版は依頼者のLibraryに保存し、再取得したファイルを全バイト照合しました。[v0.21.0 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.21.0)・[APKとSHA-256](docs/tests/v0.21.0/packaging/packages.json)
 
 動画で自動検出を使う場合は、解析後に最初の自動検出コマの範囲を確認します。小さい顔が動画の最後まで見つからないことがあります。顔や全身の数が分かる素材では最低人数を指定すると、不足する各コマが「要確認」になります。GitHubでソース・実画面・試験結果を確認できます。v0.18.0では、左右反転した写真で全身のモザイクから靴先が出る問題を修正しました。[前後の保存画像と測定結果](docs/tests/v0.18.0/mirror/)・[配布履歴](docs/releases/README.md)
 
@@ -17,6 +17,16 @@ Android 11 の Google x86_64 エミュレータで ARM64 版を実行した場�
 64ビットARMのスマートフォンには、配布ファイルのうち名前が `-arm64.apk` で終わるものを使います。端末の種類が分からない場合は、ファイル名に `-arm64` が付かない汎用APKを選べます。Android 10以降が必要です。
 
 ダウンロードしたAPKを端末で開き、「インストール」を押します。初めての配布元で確認が出たときは、開いたファイルアプリまたはブラウザに対する許可を確認してください。更新時は新しい版のAPKを同じ手順で開きます。[Androidの配布元ごとのインストール設定](https://developer.android.com/distribute/marketing-tools/alternative-distribution?hl=ja#unknown-sources)
+
+## 動画の要確認区間を修正する
+
+動画の解析後、タイムラインの色が付いた区間をタップします。対象が見えるコマで「この区間の対象を囲む」を押し、指で枠を一度描きます。前後に反映したモザイクを再生し、隠したい範囲を確認してから確定してください。
+
+| 要確認の時間帯をタップ | 一度囲んだ顔を前後3コマで確認 | 追跡が切れて残った2コマ |
+| --- | --- | --- |
+| <img src="docs/tests/v0.21.0/android11-arm64/interval-both-directions-timeline.png" width="210" alt="要確認の時間帯と現在のコマを示した編集画面"> | <img src="docs/tests/v0.21.0/android11-arm64/interval-both-directions-proposal.png" width="210" alt="中央で囲んだ顔の3コマ分のモザイクを確認する画面"> | <img src="docs/tests/v0.21.0/android11-arm64/interval-occlusion-unresolved.png" width="210" alt="別の人が現れ、追跡が止まった要確認区間"> |
+
+追跡が途中で止まると、その先のコマは要確認として残ります。残りの区間で囲み直すか、「この区間だけ全面モザイク」を選べます。「連続プレビューで確認」から動画全体を見直せます。[保存した動画と試験結果](docs/tests/v0.21.0/)
 
 ## 選んだ素材の顔を自動で隠す
 

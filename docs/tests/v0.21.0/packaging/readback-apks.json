@@ -1,0 +1,14 @@
+[
+  {
+    "name": "bokashi-0.21.0-arm64.apk",
+    "bytes": 35576394,
+    "sha256": "aa6f4e25db8a5b468d0813f81592c7bcd26ceb0bc2ba7995d20aee1c8e74d6eb",
+    "byte_identical": true
+  },
+  {
+    "name": "bokashi-0.21.0.apk",
+    "bytes": 157682962,
+    "sha256": "9f2d104095e5b93ffb699108baf33913f84ab6cfa420db17cc0005c8f6a33555",
+    "byte_identical": true
+  }
+]
