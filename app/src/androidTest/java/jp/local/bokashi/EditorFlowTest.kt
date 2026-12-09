@@ -333,6 +333,15 @@ class EditorFlowTest {
                 ctx.contentResolver.update(input, vals, null, null)
                 launch()
                 click("写真・動画を選ぶ")
+                val picker = By.pkg(java.util.regex.Pattern.compile(".*documentsui"))
+                if (!device.wait(Until.hasObject(picker), 8_000) &&
+                    device.currentPackageName == ctx.packageName &&
+                    device.hasObject(By.text("写真・動画を選ぶ"))
+                ) {
+                    // A restored job can redraw the launcher while the first tap is in flight.
+                    click("写真・動画を選ぶ")
+                }
+                assertTrue("Androidのファイル選択画面を開けませんでした", device.wait(Until.hasObject(picker), timeout))
                 val file = By.text(display)
                 // A just-published MediaStore row may not have entered DocumentsUI's Recent
                 // or Search index. The folder path is available as soon as the file is published.
