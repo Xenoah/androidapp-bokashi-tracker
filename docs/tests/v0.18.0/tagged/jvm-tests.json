@@ -1,0 +1,29 @@
+{
+  "variant": "debug",
+  "cases": 23,
+  "results": {
+    "jp.local.bokashi.AvcColorTest#anExplicitGbrHeaderOnYuvPicturesIsReencodedWithoutTouchingTheFollowingNal": "passed",
+    "jp.local.bokashi.AvcColorTest#matrixIsIndependentOfUnspecifiedPrimariesInTheFourGeneratedCharts": "passed",
+    "jp.local.bokashi.AvcColorTest#truncatedSignalCannotBorrowBitsFromTheFollowingNalUnit": "passed",
+    "jp.local.bokashi.DetectionHistoryTest#twoPriorSubjectsCannotBothMatchOneNewBox": "passed",
+    "jp.local.bokashi.DetectionHistoryTest#tracksConsecutiveMissesEvenWithAnotherPersonVisible": "passed",
+    "jp.local.bokashi.DetectionReviewTest#cameraCutsAnchorsAndExplicitManualIntervalsSeparateCounts": "passed",
+    "jp.local.bokashi.DetectionReviewTest#aLateIncreaseMarksEarlierFramesAndPreservesExistingReasons": "passed",
+    "jp.local.bokashi.DetectionReviewTest#configuredCountsAreIndependentForFacesAndBodies": "passed",
+    "jp.local.bokashi.GeometryTest#lineHasNoArea": "passed",
+    "jp.local.bokashi.GeometryTest#moveStaysOnImage": "passed",
+    "jp.local.bokashi.GeometryTest#reverseDragAndBoundary": "passed",
+    "jp.local.bokashi.GeometryTest#invalidCoordinatesRejected": "passed",
+    "jp.local.bokashi.PhotoSizeTest#normalSizeNeverUpscalesAndBoundaryIsInclusive": "passed",
+    "jp.local.bokashi.PhotoSizeTest#resizeUsesBothDisplayedDimensionsAndFitsTheApprovedBudget": "passed",
+    "jp.local.bokashi.PhotoSizeTest#extremeDimensionsDoNotOverflowOrProduceZeroPixels": "passed",
+    "jp.local.bokashi.SdrMatrixTest#redChromaUsesTheSourceLumaCoefficients": "passed",
+    "jp.local.bokashi.SdrMatrixTest#anUntintedGrayUsesTheDeclaredRange": "passed",
+    "jp.local.bokashi.SdrMatrixTest#fullRangeSamplesKeepTheirAppearanceWhenWrittenWithLimitedRangeSignaling": "passed",
+    "jp.local.bokashi.TrackerTest#missingTargetStops": "passed",
+    "jp.local.bokashi.TrackerTest#partlyOverlappingBoxesHaveCorrectIou": "passed",
+    "jp.local.bokashi.TrackerTest#followsAcrossTwentyFrames": "passed",
+    "jp.local.bokashi.TrackerTest#texturelessSelectionRequiresReview": "passed",
+    "jp.local.bokashi.TrackerTest#hardCutIsDetected": "passed"
+  }
+}

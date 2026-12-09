@@ -11,3 +11,11 @@ Android 10のネットワークを切り、インストールした汎用APKのS
 Android 15のCIでv0.17.0をインストールし、顔と全身を有効にして動画に手動枠を追加してからv0.18.0に更新しました。インストール日時・編集ID・手動枠を維持し、旧全身プランを破棄して再解析する手順が通りました。両APKには同じCI用デバッグ鍵を使いました。[上書き更新の試験](github-actions-upgrade.json)
 
 似たカメラが交差する生成動画で追跡が中断し、編集画面で再指定して保存できました。AI追跡・軽量追跡・修正点の再指定を各21コマで検査し、対象輪郭に設定した許容範囲を外れたコマは0でした。別の6コマの動画では、最低人数2人を指定し、1人しか検出できない全6コマが要確認になりました。[追跡ロスト](screenshots/crossing-lost.png)・[再指定](screenshots/crossing-anchor.png)・[編集後の動画](crossing-editor.mp4)・[輪郭の照合](crossing-audit.json)・[未検出コマの照合](minimum-audit.json)
+
+Android 10の署名済み汎用APKで重点11件を実行しました。1080pの生成動画を書き出してから画面を消し、46.1秒間の消灯を継続しました。全72コマの処理が終わった時点でも画面は消えており、CPUを起こしておくロックは解放されました。保存したAAC音声283パケットと時刻が入力と一致しました。[11件の内訳](focused/summary.json)・[画面とロックの状態](focused/screen/screen-off.json)・[保存動画の照合](focused/screen-audit.json)
+
+同じ汎用APKで生成写真（900×600）の2人を検出すると、顔2枠と全身2枠が出ました。正解の全身枠との重なり（IoU）は0.778と0.848でした。別の1人の写真では顔1枠・全身候補4枠が出ており、余分な枠は編集画面で削除できます。x86_64のソフトウェアエミュレータでの処理時間は前者73.1秒、後者58.4秒でした。同じホストで別のエミュレータも実行中でした。実機の処理時間と、一般の写真に対する検出率は未測定です。[汎用APKの実測ログ](metrics-emulator-5562.txt)・[JVMユニットテスト23件](jvm-tests.json)
+
+書き出しが4%まで進み、未公開の出力行ができたところで、ホストから実際にアプリを強制終了しました。アプリを開き直すと途中の出力は消え、レビュー済み72コマの編集が残っていました。同じ編集から新しいMP4に保存し直し、1080p全72コマとAAC283パケットを検査しました。[中断時の記録](focused/process-loss/before-stop.txt)・[復旧結果](focused/process-loss/process-loss.json)・[保存した動画の照合](focused/process-loss/frame-audit.json)
+
+GitHub Actionsで公開タグからARM64のreleaseビルドを独立に作成し、CI専用の一時鍵で署名しました。APKを展開した28エントリは、配布用APKとすべてSHA-256が一致しました。この再ビルドを16 KiBページのAndroid 15にオフラインでインストールし、検出、複数対象の追跡、遅れて現れた顔の保護を含む5件が合格しました。[比較結果とジョブ](github-actions-production.json)・[再ビルドのCI](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48209581621)

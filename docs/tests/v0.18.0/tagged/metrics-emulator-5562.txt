@@ -1,0 +1,4 @@
+--------- beginning of system
+--------- beginning of main
+12-09 01:37:17.578 I/BokashiTest(20037): 512px face+person cold inference 58356 ms, faces=1, people=4
+12-09 01:38:30.744 I/BokashiTest(20037): two-subjects 900x600 IoU=[0.7783444, 0.8475349] faces=2 people=2, elapsed=73063ms

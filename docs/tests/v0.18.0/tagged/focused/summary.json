@@ -1,0 +1,140 @@
+{
+  "runs": [
+    {
+      "file": "profile.txt",
+      "declared": 3,
+      "ended": true,
+      "status_counts": {
+        "passed": 3
+      }
+    },
+    {
+      "file": "photo.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "video.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "initial.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "minimum.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "passed": 2
+      }
+    },
+    {
+      "file": "crossing.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "alignment.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "screen.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 11,
+  "latest_counts": {
+    "passed": 11
+  },
+  "attempts": {
+    "jp.local.bokashi.CrossingEditorTest#reviewALostCameraThenDrawItsNewAnchorAndExport": [
+      {
+        "file": "crossing.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.CrossingTracksTest#lookalikeCrossingAndManualReanchorKeepTheSelectedCameraCovered": [
+      {
+        "file": "alignment.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#samplePhotoDetectEditAndSave": [
+      {
+        "file": "photo.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.EditorFlowTest#sampleVideoContinuesBehindHomeAndProducesPlayableExport": [
+      {
+        "file": "video.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.InitialFacesTest#aFaceFirstRecognizedLateRequiresReviewOfEarlierFrames": [
+      {
+        "file": "initial.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MinimumFacesTest#approvalFollowsTheReviewedSourceAndEditAndSkipsManualOnlyIntervals": [
+      {
+        "file": "minimum.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MinimumFacesTest#firstFrameReviewAndMinimumCountProtectASecondFaceMissedThroughout": [
+      {
+        "file": "minimum.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ProfilePhotoTest#exifMirroredPortraitCoversTheOppositeSideOfTheProfileAndWidePose": [
+      {
+        "file": "profile.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ProfilePhotoTest#renderedFaceAndPersonCoverThePredeclaredProfileAndWidePose": [
+      {
+        "file": "profile.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ProfilePhotoTest#restoredPhotoKeepsManualEditsAndDoesNotExpandItsAutomaticBoxesTwice": [
+      {
+        "file": "profile.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ScreenOffTest#fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock": [
+      {
+        "file": "screen.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
