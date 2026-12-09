@@ -1,0 +1,67 @@
+name: Android ARM64 release payload
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag with a recorded ARM64 distribution manifest
+        required: true
+        default: v0.18.0
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Rebuild the release tag and check all signed-package entries
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          manifest="$PWD/docs/tests/$RELEASE_TAG/arm64-release-payload.json"
+          test -s "$manifest"
+          output="$PWD/build/release-payload"
+          mkdir -p "$output"
+          git worktree add --detach "$RUNNER_TEMP/tag-source" "$RELEASE_TAG"
+          (
+            cd "$RUNNER_TEMP/tag-source"
+            ./gradlew -PtargetAbi=arm64-v8a assembleDebugAndroidTest assembleRelease
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --out "$RUNNER_TEMP/arm64-ci.apk" app/build/outputs/apk/release/app-release-unsigned.apk
+            cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$RUNNER_TEMP/arm64-driver.apk"
+          )
+          python3 tools/check_release_payload.py "$RUNNER_TEMP/arm64-ci.apk" "$manifest" "$(git rev-parse "$RELEASE_TAG^{commit}")" | tee "$output/comparison.json"
+      - name: Set up video verification and emulator acceleration
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis_ps16k
+          ram-size: 4096M
+          heap-size: 512M
+          disable-animations: true
+          script: |
+            test "$(adb -s emulator-5554 shell getconf PAGE_SIZE | tr -d '\r')" = 16384
+            ANDROID_SERIAL=emulator-5554 BOKASHI_TEST_ARM64_APK="$RUNNER_TEMP/arm64-ci.apk" BOKASHI_SIGNED_TEST_APK="$RUNNER_TEMP/arm64-driver.apk" bash "$RUNNER_TEMP/tag-source/tools/test_arm_bridge.sh" "$PWD/build/release-payload/android"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arm64-release-comparison-and-tests
+          path: build/release-payload/
