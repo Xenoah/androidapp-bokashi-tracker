@@ -69,23 +69,32 @@ class TimeoutFlowTest {
         }
         val store = VideoStore(ctx)
         try {
-            openApp()
             val p = store.create(Uri.fromFile(file), true).copy(faces = true, people = true)
             store.save(p)
-            shell("device_config put activity_manager $key 2000")
-            assertEquals("2000", shell("device_config get activity_manager $key"))
-            waitUntil(30_000) { effectiveTimeout() == 2000L }
-            inst.runOnMainSync { MediaJob.start(ctx, "analysis") }
-            waitUntil(30_000) { store.state().phase in setOf("analysis", "interrupted") }
-            device.pressHome()
-            val until = SystemClock.elapsedRealtime() + 180_000
-            while (store.state().phase != "interrupted") {
-                if (SystemClock.elapsedRealtime() >= until) {
-                    fail(
-                        "OSの時間切れを待機: 状態=${store.state()}, 実効上限=${effectiveTimeout()}, 画面=${device.currentPackageName}"
-                    )
+            fun runWithShortLimit(): Boolean {
+                openApp()
+                shell("device_config put activity_manager $key 2000")
+                assertEquals("2000", shell("device_config get activity_manager $key"))
+                waitUntil(30_000) { effectiveTimeout() == 2000L }
+                inst.runOnMainSync { MediaJob.start(ctx, "analysis") }
+                waitUntil(30_000) { store.state().phase in setOf("analysis", "interrupted") }
+                device.pressHome()
+                val until = SystemClock.elapsedRealtime() + 180_000
+                while (store.state().phase != "interrupted") {
+                    // A Google APIs image can replace DeviceConfig after it applied our value.
+                    // When that happened, repeat the exercise from the same saved edit.
+                    val phase = store.state().phase
+                    if (phase in setOf("ready", "error") || SystemClock.elapsedRealtime() >= until) {
+                        if (phase == "ready" && effectiveTimeout() != 2000L) return false
+                        fail("OSの時間切れを待機: 状態=${store.state()}, 実効上限=${effectiveTimeout()}, 画面=${device.currentPackageName}")
+                    }
+                    SystemClock.sleep(150)
                 }
-                SystemClock.sleep(150)
+                return true
+            }
+            if (!runWithShortLimit()) {
+                waitUntil(30_000) { !MediaJob.active }
+                assertTrue("専用端末が再設定した処理上限を保持できませんでした", runWithShortLimit())
             }
             assertTrue(store.state().message.contains("処理時間上限"))
             assertEquals(p.id, store.project()?.id)
