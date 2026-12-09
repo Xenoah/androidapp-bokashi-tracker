@@ -1,0 +1,66 @@
+{
+  "bokashi-0.19.2-arm64.apk": {
+    "sha256": "f205f4fa877116961c76bb5c054b5aa83ae8907fdf59c51fb34f2f91142f4c10",
+    "bytes": 35543626,
+    "certificate_sha256": "0fef58033a9a042c89e5437082273a5648b76455936630fba5f463fee54aab79",
+    "package": "jp.local.bokashi",
+    "versionCode": 24,
+    "versionName": "0.19.2",
+    "minSdk": 29,
+    "source_commit": "9a4579d77e99d80c121b8572b9e826871fc4d958",
+    "permissions": [
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+      "android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING",
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.WAKE_LOCK"
+    ],
+    "unchanged_native_and_model_entries": 5,
+    "icon_and_round_icon": "@mipmap/ic_launcher",
+    "compiled_launcher_resources": {
+      "anydpi": [
+        "adaptive-icon",
+        "background",
+        "foreground"
+      ],
+      "anydpi-v33": [
+        "adaptive-icon",
+        "background",
+        "foreground",
+        "monochrome"
+      ]
+    }
+  },
+  "bokashi-0.19.2.apk": {
+    "sha256": "ed8c6a9375e0b88753164e994a9b01427027d011bd15e43253ba38c9222c28d1",
+    "bytes": 157650194,
+    "certificate_sha256": "0fef58033a9a042c89e5437082273a5648b76455936630fba5f463fee54aab79",
+    "package": "jp.local.bokashi",
+    "versionCode": 24,
+    "versionName": "0.19.2",
+    "minSdk": 29,
+    "source_commit": "9a4579d77e99d80c121b8572b9e826871fc4d958",
+    "permissions": [
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+      "android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING",
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.WAKE_LOCK"
+    ],
+    "unchanged_native_and_model_entries": 11,
+    "icon_and_round_icon": "@mipmap/ic_launcher",
+    "compiled_launcher_resources": {
+      "anydpi": [
+        "adaptive-icon",
+        "background",
+        "foreground"
+      ],
+      "anydpi-v33": [
+        "adaptive-icon",
+        "background",
+        "foreground",
+        "monochrome"
+      ]
+    }
+  }
+}

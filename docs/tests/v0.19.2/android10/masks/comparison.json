@@ -1,0 +1,46 @@
+{
+  "installed_apk_sha256": "ed8c6a9375e0b88753164e994a9b01427027d011bd15e43253ba38c9222c28d1",
+  "same_launcher_shortcut": true,
+  "crop": [
+    201,
+    175,
+    282,
+    256
+  ],
+  "six_distinct_tiles": {
+    "default": {
+      "solid_tile_pixels_in_ascending_area": [
+        20,
+        48,
+        98,
+        98,
+        105,
+        284
+      ],
+      "navy_pixels": 2281
+    },
+    "com.android.theme.icon.roundedrect": {
+      "solid_tile_pixels_in_ascending_area": [
+        20,
+        48,
+        98,
+        98,
+        105,
+        284
+      ],
+      "navy_pixels": 2257
+    },
+    "com.android.theme.icon.teardrop": {
+      "solid_tile_pixels_in_ascending_area": [
+        25,
+        62,
+        121,
+        121,
+        128,
+        355
+      ],
+      "navy_pixels": 2138
+    }
+  },
+  "restored_original_overlay_selection": true
+}

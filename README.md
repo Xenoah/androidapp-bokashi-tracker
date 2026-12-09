@@ -4,7 +4,7 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 
 ## Androidへのインストール
 
-最新版はv0.19.1です。Androidの共有先から写真・動画を直接開いて、自動解析と編集ができます。GitHubの添付先がHTTP 401を返したため、署名済みARM64専用APKと汎用APKは依頼者向けの保存先に届けました。[v0.19.1 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.19.1)・[配布APKの実画面と試験](docs/tests/v0.19.1/)・[SHA-256](docs/tests/v0.19.1/packaging/distribution-readback.json)
+最新版は **v0.19.2** です。ホーム画面と写真・動画の共有先では、濃紺に明るいモザイクのアイコンが目印です。v0.19.1 から上書き更新できます。GitHubのAPK添付はHTTP 401のため、署名済みのARM64版・汎用版は依頼者向けの保存先に届けました。[v0.19.2 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.19.2)・[配布APKの署名とSHA-256](docs/tests/v0.19.2/packaging/apks.json)
 
 動画で自動検出を使う場合は、解析後に最初の自動検出コマの範囲を確認します。小さい顔が動画の最後まで見つからないことがあります。顔や全身の数が分かる素材では最低人数を指定すると、不足する各コマが「要確認」になります。GitHubでソース・実画面・試験結果を確認できます。v0.18.0では、左右反転した写真で全身のモザイクから靴先が出る問題を修正しました。[前後の保存画像と測定結果](docs/tests/v0.18.0/mirror/)・[配布履歴](docs/releases/README.md)
 
@@ -17,6 +17,14 @@ Android 11 の Google x86_64 エミュレータで ARM64 版を実行した場�
 64ビットARMのスマートフォンには、配布ファイルのうち名前が `-arm64.apk` で終わるものを使います。端末の種類が分からない場合は、ファイル名に `-arm64` が付かない汎用APKを選べます。Android 10以降が必要です。
 
 ダウンロードしたAPKを端末で開き、「インストール」を押します。初めての配布元で確認が出たときは、開いたファイルアプリまたはブラウザに対する許可を確認してください。更新時は新しい版のAPKを同じ手順で開きます。[Androidの配布元ごとのインストール設定](https://developer.android.com/distribute/marketing-tools/alternative-distribution?hl=ja#unknown-sources)
+
+## ホームと共有先のアイコン
+
+Android 10のホームでは既存のショートカットが新しいアイコンに変わり、Android 11の丸い共有アイコンでも6枚のモザイクが見えます。どちらもv0.19.1から上書きした配布用APKの実画面です。「ファイル」で写真や動画を選んで共有すると、同じアイコンから解析を開始できます。[更新前との比較、動画の共有先、試験結果](docs/tests/v0.19.2/)
+
+| ホーム画面（Android 10） | 「ファイル」の共有先（Android 11） | 共有後の写真編集（Android 10） |
+| --- | --- | --- |
+| <img src="docs/tests/v0.19.2/android10/launcher/home.png" alt="更新後のホームに表示された濃紺のモザイクアイコン" width="210"> | <img src="docs/tests/v0.19.2/android11-arm64/files/chooser-photo.png" alt="標準の共有先一覧に表示された丸いモザイクアイコン" width="210"> | <img src="docs/tests/v0.19.2/android10/sharing/shared-photo-editor.png" alt="共有後、自動検出した生成写真を表示する編集画面" width="210"> |
 
 ## 共有の実画面
 

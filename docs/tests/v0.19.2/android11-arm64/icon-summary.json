@@ -1,0 +1,36 @@
+{
+  "runs": [
+    {
+      "file": "icon-tests.txt",
+      "declared": 3,
+      "ended": true,
+      "status_counts": {
+        "passed": 3
+      }
+    }
+  ],
+  "unique_cases": 3,
+  "latest_counts": {
+    "passed": 3
+  },
+  "attempts": {
+    "jp.local.bokashi.LauncherIconTest#launcherAndBothShareTypesResolveToTheApplicationIcon": [
+      {
+        "file": "icon-tests.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.LauncherIconTest#mosaicStaysInsideTheAdaptiveSafeCircleAndHasThemedCoverage": [
+      {
+        "file": "icon-tests.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.LauncherIconTest#smallNotificationGlyphHasTransparentGapsAndWhiteInk": [
+      {
+        "file": "icon-tests.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

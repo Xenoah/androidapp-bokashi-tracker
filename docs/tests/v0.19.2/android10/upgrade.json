@@ -1,0 +1,16 @@
+{
+  "device": "Android Emulator",
+  "system_image": "Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys",
+  "device_abi": "x86_64",
+  "page_bytes": 4096,
+  "apk": "bokashi-0.19.2.apk",
+  "tested_abi": "x86_64",
+  "arm_translation": false,
+  "package": "jp.local.bokashi",
+  "old_version_code": 23,
+  "old_apk_sha256": "c0ccc890f199043a07b297e08f8d0f4ee675eae0b7933629fe6d62f48e8b3c94",
+  "new_version_code": 24,
+  "installed_apk_sha256": "ed8c6a9375e0b88753164e994a9b01427027d011bd15e43253ba38c9222c28d1",
+  "same_uid_after_update": true,
+  "no_active_default_network": true
+}

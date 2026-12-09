@@ -1,0 +1,47 @@
+{
+  "installed_apk_sha256": "f205f4fa877116961c76bb5c054b5aa83ae8907fdf59c51fb34f2f91142f4c10",
+  "palette": [
+    [
+      21,
+      39,
+      64
+    ],
+    [
+      112,
+      227,
+      209
+    ],
+    [
+      255,
+      197,
+      109
+    ]
+  ],
+  "api": 30,
+  "photo": {
+    "source": "com.google.android.documentsui",
+    "chooser": "android",
+    "label": "ぼかし手帖",
+    "palette_pixels": [
+      2093,
+      276,
+      63
+    ],
+    "faces": 2,
+    "people": 2,
+    "extra_start_taps": 0
+  },
+  "video": {
+    "source": "com.google.android.documentsui",
+    "chooser": "android",
+    "label": "ぼかし手帖",
+    "palette_pixels": [
+      2093,
+      276,
+      63
+    ],
+    "same_process": true,
+    "review_ranges_visible": true,
+    "extra_start_taps": 0
+  }
+}

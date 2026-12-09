@@ -1,0 +1,6 @@
+{
+  "package": "jp.local.bokashi",
+  "resource": "drawable/ic_notification_mosaic",
+  "compiled_id": "0x7f030002",
+  "observed_in_android_notification_service": true
+}

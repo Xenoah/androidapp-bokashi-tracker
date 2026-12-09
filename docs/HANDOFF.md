@@ -2,6 +2,10 @@
 
 作業開始は2026年12月8日15時25分UTC。配布先は `Xenoah/androidapp-bokashi-tracker`。22時05分UTCに所有者が公開リポジトリとして作成し、作成順のpushを依頼した。以下には作成前の経緯も含む。
 
+## 2026年12月9日 v0.19.2 のアイコン更新
+
+配布用APKはソース `9a4579d77e99d80c121b8572b9e826871fc4d958` から署名しました。Android 10でホームに置いた旧ショートカットの自動更新と、標準「ファイル」からの写真・動画の共有を確認しました。Android 11のARM64変換環境でも上書きとアイコン解決試験が通りました。写真・動画の共有は `ANDROID_SERIAL=<端末ID> python3 tools/test_shared_start.py --files-app build/share-ui`、アイコン単体はAndroidJUnitRunnerで `jp.local.bokashi.LauncherIconTest` を指定して再試験できます。[試験・実画面・端末条件](tests/v0.19.2/)・[配布記録](releases/verified-apks.json)
+
 ## 2026年12月9日 18時締切の引き継ぎ
 
 Android 10の配布用汎用APKをオフラインで新規インストールし、端末試験71件すべてが合格しました。 Android 11の署名済みARM64 APKでは、標準「ファイル」の共有から写真・動画の解析、アプリ内ファイル選択からの保存・再生・36コマとAAC142パケットの一致を確認しました。Android 15の16 KiB環境では更新と共有先の登録を確認し、システムUI・ストレージの応答不良で共有画面の操作を完走できませんでした。物理端末の速度と動作は未測定です。[版別の通し試験・再試験コマンド](tests/v0.19.1/)

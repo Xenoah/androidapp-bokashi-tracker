@@ -1,0 +1,30 @@
+{
+  "installed_apk_sha256": "ed8c6a9375e0b88753164e994a9b01427027d011bd15e43253ba38c9222c28d1",
+  "stock_launcher": "com.android.launcher3/.Launcher",
+  "home": {
+    "tested_crop": [
+      201,
+      175,
+      282,
+      256
+    ],
+    "navy_mint_gold_pixels": [
+      2281,
+      203,
+      48
+    ]
+  },
+  "drawer": {
+    "tested_crop": [
+      200,
+      381,
+      282,
+      457
+    ],
+    "navy_mint_gold_pixels": [
+      2281,
+      203,
+      48
+    ]
+  }
+}
