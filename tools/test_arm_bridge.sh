@@ -17,7 +17,7 @@ import json,sys
 print(json.dumps(dict(status="unavailable", advertised_abis=sys.argv[1].split(","), page_size=int(sys.argv[2])), indent=2))
 PY
   cat "$out/result.json"
-  exit 0
+  exit 2
 fi
 if [[ -n ${BOKASHI_TEST_ARM64_APK:-} ]]; then
   apk="$BOKASHI_TEST_ARM64_APK"
