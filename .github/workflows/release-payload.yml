@@ -6,14 +6,19 @@ on:
         description: Tag with a recorded ARM64 distribution manifest
         required: true
         default: v0.18.0
+      full_suite:
+        description: Run the complete editor, media and export suite on the ARM64 release build
+        type: boolean
+        default: false
 permissions:
   contents: read
 
 jobs:
   offline:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
+      FULL_SUITE: ${{ inputs.full_suite }}
       RELEASE_TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v4
@@ -69,8 +74,10 @@ jobs:
           script: |
             cat "$PWD/build/release-payload/comparison.json"
             test "$(adb -s emulator-5554 shell getconf PAGE_SIZE | tr -d '\r')" = 16384
-            ANDROID_SERIAL=emulator-5554 BOKASHI_TEST_ARM64_APK="$RUNNER_TEMP/arm64-ci.apk" BOKASHI_SIGNED_TEST_APK="$RUNNER_TEMP/arm64-driver.apk" bash "$RUNNER_TEMP/tag-source/tools/test_arm_bridge.sh" "$PWD/build/release-payload/android"
-            ANDROID_SERIAL=emulator-5554 bash tools/test_release_background.sh "$PWD/build/release-payload/background"
+            if [[ "$FULL_SUITE" != true ]]; then ANDROID_SERIAL=emulator-5554 BOKASHI_TEST_ARM64_APK="$RUNNER_TEMP/arm64-ci.apk" BOKASHI_SIGNED_TEST_APK="$RUNNER_TEMP/arm64-driver.apk" bash "$RUNNER_TEMP/tag-source/tools/test_arm_bridge.sh" "$PWD/build/release-payload/android"; fi
+            if [[ "$FULL_SUITE" != true ]]; then ANDROID_SERIAL=emulator-5554 bash tools/test_release_background.sh "$PWD/build/release-payload/background"; fi
+            if [[ "$FULL_SUITE" == true ]]; then ANDROID_SERIAL=emulator-5554 BOKASHI_TEST_PROJECT="$RUNNER_TEMP/tag-source" BOKASHI_TEST_RELEASE_APK="$RUNNER_TEMP/arm64-ci.apk" BOKASHI_SIGNED_TEST_APK="$RUNNER_TEMP/arm64-driver.apk" bash tools/test_emulator.sh "$PWD/build/release-payload/full"; fi
+            if [[ "$FULL_SUITE" == true ]]; then ANDROID_SERIAL=emulator-5554 bash "$RUNNER_TEMP/tag-source/tools/test_process_loss.sh" "$PWD/build/release-payload/full/process-loss"; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

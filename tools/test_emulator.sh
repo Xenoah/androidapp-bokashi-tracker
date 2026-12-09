@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run on a dedicated, unlocked AOSP emulator with the system file picker.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "${BOKASHI_TEST_PROJECT:-$(dirname "$0")/..}"
 device=${ANDROID_SERIAL:?Set ANDROID_SERIAL to the emulator serial from adb devices}
 device_adb=(adb -s "$device")
 test_dir=${1:-build/device-evidence}
@@ -10,20 +10,27 @@ mkdir -p "$test_dir/screenshots"
 boot_qemu="$("${device_adb[@]}" shell getprop ro.boot.qemu | tr -d '\r')"
 kernel_qemu="$("${device_adb[@]}" shell getprop ro.kernel.qemu | tr -d '\r')"
 [[ "$boot_qemu" == 1 || "$kernel_qemu" == 1 ]] || { echo '専用エミュレータで実行してください。'; exit 2; }
-./gradlew -PtargetAbi=x86_64 testDebugUnitTest assembleDebug assembleDebugAndroidTest
 app_apk=app/build/outputs/apk/debug/app-debug.apk
 test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+if [[ -n ${BOKASHI_SIGNED_TEST_APK:-} ]]; then
+  : "${BOKASHI_TEST_RELEASE_APK:?Supply the matching signed production APK}"
+  test_apk="$BOKASHI_SIGNED_TEST_APK"
+else
+  ./gradlew -PtargetAbi=x86_64 testDebugUnitTest assembleDebug assembleDebugAndroidTest
+fi
 if [[ -n ${BOKASHI_TEST_RELEASE_APK:-} ]]; then
-  : "${BOKASHI_KEYSTORE:?Use the private signing key for the selected release APK}"
-  : "${BOKASHI_KEY_PASSWORD:?Set the signing password}"
   app_apk="$BOKASHI_TEST_RELEASE_APK"
   signer="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?}}/build-tools/35.0.0/apksigner"
-  private_dir="$(mktemp -d)"
-  trap 'rm -rf "$private_dir"' EXIT
-  "$signer" sign --ks "$BOKASHI_KEYSTORE" --ks-key-alias bokashi \
-    --ks-pass env:BOKASHI_KEY_PASSWORD --key-pass env:BOKASHI_KEY_PASSWORD \
-    --out "$private_dir/test.apk" "$test_apk"
-  test_apk="$private_dir/test.apk"
+  if [[ -z ${BOKASHI_SIGNED_TEST_APK:-} ]]; then
+    : "${BOKASHI_KEYSTORE:?Use the private signing key for the selected release APK}"
+    : "${BOKASHI_KEY_PASSWORD:?Set the signing password}"
+    private_dir="$(mktemp -d)"
+    trap 'rm -rf "$private_dir"' EXIT
+    "$signer" sign --ks "$BOKASHI_KEYSTORE" --ks-key-alias bokashi \
+      --ks-pass env:BOKASHI_KEY_PASSWORD --key-pass env:BOKASHI_KEY_PASSWORD \
+      --out "$private_dir/test.apk" "$test_apk"
+    test_apk="$private_dir/test.apk"
+  fi
   app_signature="$("$signer" verify --print-certs "$app_apk" | grep 'certificate SHA-256 digest')"
   test_signature="$("$signer" verify --print-certs "$test_apk" | grep 'certificate SHA-256 digest')"
   [[ -n "$app_signature" && "$app_signature" == "$test_signature" ]]
