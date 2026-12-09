@@ -74,10 +74,22 @@ jobs:
           script: |
             cat "$PWD/build/release-payload/comparison.json"
             test "$(adb -s emulator-5554 shell getconf PAGE_SIZE | tr -d '\r')" = 16384
-            if [[ "$FULL_SUITE" != true ]]; then ANDROID_SERIAL=emulator-5554 BOKASHI_TEST_ARM64_APK="$RUNNER_TEMP/arm64-ci.apk" BOKASHI_SIGNED_TEST_APK="$RUNNER_TEMP/arm64-driver.apk" bash "$RUNNER_TEMP/tag-source/tools/test_arm_bridge.sh" "$PWD/build/release-payload/android"; fi
-            if [[ "$FULL_SUITE" != true ]]; then ANDROID_SERIAL=emulator-5554 bash tools/test_release_background.sh "$PWD/build/release-payload/background"; fi
-            if [[ "$FULL_SUITE" == true ]]; then ANDROID_SERIAL=emulator-5554 BOKASHI_TEST_PROJECT="$RUNNER_TEMP/tag-source" BOKASHI_TEST_RELEASE_APK="$RUNNER_TEMP/arm64-ci.apk" BOKASHI_SIGNED_TEST_APK="$RUNNER_TEMP/arm64-driver.apk" bash tools/test_emulator.sh "$PWD/build/release-payload/full"; fi
-            if [[ "$FULL_SUITE" == true ]]; then ANDROID_SERIAL=emulator-5554 bash "$RUNNER_TEMP/tag-source/tools/test_process_loss.sh" "$PWD/build/release-payload/full/process-loss"; fi
+            if [ "$FULL_SUITE" != true ]; then ANDROID_SERIAL=emulator-5554 BOKASHI_TEST_ARM64_APK="$RUNNER_TEMP/arm64-ci.apk" BOKASHI_SIGNED_TEST_APK="$RUNNER_TEMP/arm64-driver.apk" bash "$RUNNER_TEMP/tag-source/tools/test_arm_bridge.sh" "$PWD/build/release-payload/android"; fi
+            if [ "$FULL_SUITE" != true ]; then ANDROID_SERIAL=emulator-5554 bash tools/test_release_background.sh "$PWD/build/release-payload/background"; fi
+            if [ "$FULL_SUITE" = true ]; then ANDROID_SERIAL=emulator-5554 BOKASHI_TEST_PROJECT="$RUNNER_TEMP/tag-source" BOKASHI_TEST_RELEASE_APK="$RUNNER_TEMP/arm64-ci.apk" BOKASHI_SIGNED_TEST_APK="$RUNNER_TEMP/arm64-driver.apk" bash tools/test_emulator.sh "$PWD/build/release-payload/full"; fi
+            if [ "$FULL_SUITE" = true ]; then ANDROID_SERIAL=emulator-5554 bash "$RUNNER_TEMP/tag-source/tools/test_process_loss.sh" "$PWD/build/release-payload/full/process-loss"; fi
+      - name: Require completed results from the selected suite
+        run: |
+          output=build/release-payload
+          if [[ "$FULL_SUITE" == true ]]; then
+            test -s "$output/full/test-summary.json"
+            test -s "$output/full/mirror-profile-audit.json"
+            test -s "$output/full/process-loss/frame-audit.json"
+          else
+            test -s "$output/android/result.json"
+            test -s "$output/background/screen-audit.json"
+            test -s "$output/background/process-loss/frame-audit.json"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
