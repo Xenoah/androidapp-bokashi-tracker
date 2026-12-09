@@ -6,6 +6,7 @@ out=${1:-build/device-evidence/arm64}
 device=(adb -s "${ANDROID_SERIAL:?Set ANDROID_SERIAL to the dedicated test emulator}")
 mkdir -p "$out"
 abis=$("${device[@]}" shell getprop ro.product.cpu.abilist | tr -d '\r')
+echo "Emulator ABIs: $abis"
 page=$("${device[@]}" shell getconf PAGE_SIZE | tr -d '\r')
 if [[ ",$abis," != *,arm64-v8a,* ]]; then
   python3 - "$abis" "$page" > "$out/result.json" <<'PY'
@@ -29,17 +30,18 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert {p.split("/")[1] for p in z.namelist() if p.startswith("lib/") and p.endswith(".so")} == {"arm64-v8a"}
 PY
 # The preceding ordinary run has installed the matching instrumentation APK.
-"${device[@]}" install --no-streaming -r --abi arm64-v8a "$apk" > "$out/install.txt"
-"${device[@]}" shell dumpsys package jp.local.bokashi | grep -E 'primaryCpuAbi=|versionName=' > "$out/package.txt"
+"${device[@]}" install --no-streaming -r --abi arm64-v8a "$apk" 2>&1 | tee "$out/install.txt"
+"${device[@]}" shell dumpsys package jp.local.bokashi | grep -E 'primaryCpuAbi=|secondaryCpuAbi=|versionName=' | tee "$out/package.txt"
 grep -Fq 'primaryCpuAbi=arm64-v8a' "$out/package.txt"
 path=$("${device[@]}" shell pm path jp.local.bokashi | sed -n 's/^package://p' | tr -d '\r')
 expected=$(sha256sum "$apk" | cut -d' ' -f1)
 actual=$("${device[@]}" shell sha256sum "$path" | cut -d' ' -f1)
+echo "Installed package SHA-256 $actual; expected $expected"
 [[ "$expected" == "$actual" ]]
-"${device[@]}" shell dumpsys connectivity | grep -Fi 'Active default network: none' > "$out/offline.txt"
+"${device[@]}" shell dumpsys connectivity | grep -Fi 'Active default network: none' | tee "$out/offline.txt"
 id="arm64-$(date +%s)"
-"${device[@]}" shell am instrument -w -r -e class jp.local.bokashi.DetectionTest,jp.local.bokashi.MultipleTracksTest,jp.local.bokashi.InitialFacesTest \
-  -e evidenceRun "$id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner > "$out/instrumentation.txt"
+"${device[@]}" shell am instrument --abi arm64-v8a -w -r -e class jp.local.bokashi.DetectionTest,jp.local.bokashi.MultipleTracksTest,jp.local.bokashi.InitialFacesTest \
+  -e evidenceRun "$id" jp.local.bokashi.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee "$out/instrumentation.txt"
 grep -Eq '^OK \(5 tests\)' "$out/instrumentation.txt"
 "${device[@]}" pull "/sdcard/Download/BokashiTests/$id/." "$out/"
 python3 tools/audit_initial_faces.py "$out" > "$out/initial-audit.json"
