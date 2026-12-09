@@ -43,7 +43,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
     override fun currentEditId(): String? = project()?.id
 
     private companion object {
-        const val REVIEW_VERSION = 3
+        const val REVIEW_VERSION = 4
     }
 
     private val planFile = AtomicFile(File(context.filesDir, "video-plan.bin"))
@@ -68,6 +68,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                 put(row.getInt("frame"), Anchor(boxes, row.getBoolean("auto")))
             }
         }
+        val currentApproval = o.optBoolean("poseBounds") && (!o.getBoolean("people") || o.optBoolean("widePoseBounds"))
         return Project(
             o.getString("id"),
             Uri.parse(o.getString("uri")),
@@ -85,8 +86,8 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                 .orEmpty(),
             o.optInt("minimumFaces", 0),
             o.optInt("minimumPeople", 0),
-            if (o.optBoolean("poseBounds")) o.optInt("checkedRevision", -1) else -1,
-            if (o.optBoolean("poseBounds")) o.optString("checkedSource", "") else "",
+            if (currentApproval) o.optInt("checkedRevision", -1) else -1,
+            if (currentApproval) o.optString("checkedSource", "") else "",
             o.optString("entrySource", ""),
         )
     }
@@ -115,6 +116,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                 .put("minimumFaces", p.minimumFaces)
                 .put("minimumPeople", p.minimumPeople)
                 .put("poseBounds", true)
+                .put("widePoseBounds", true)
                 .put("checkedRevision", p.checkedRevision)
                 .put("checkedSource", p.checkedSource)
                 .put("entrySource", p.entrySource)
@@ -203,7 +205,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                     0
                 }
             if (version !in 0..REVIEW_VERSION) return null
-            if (version < 3 && (p.faces || p.people)) return null
+            if ((version < 3 && p.faces) || (version < 4 && p.people)) return null
             if (version < 2 && p.smart && p.anchors.values.any { it.boxes.isNotEmpty() }) return null
             Plan(frames, signature)
         }

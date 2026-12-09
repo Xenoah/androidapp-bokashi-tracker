@@ -47,6 +47,9 @@ class ReviewUpgradeTest {
         assertNull(store.plan(p))
         assertNull(store.plan(p.copy(faces = false, people = true)))
         assertEquals(plan, store.plan(p.copy(faces = false)))
+        RandomAccessFile(file, "rw").use { f -> f.seek(f.length() - 4); f.writeInt(3) }
+        assertEquals(plan, store.plan(p))
+        assertNull(store.plan(p.copy(people = true)))
     }
 
     /**

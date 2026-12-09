@@ -21,12 +21,12 @@ data class PhotoRequest(
 
 // Old automatic photo boxes carry no landmarks. Expand them horizontally when restored;
 // a new detection pass can compute the pose-specific margin. Preserve every manual edit.
-internal fun restorePhotoBoxes(boxes: List<Box>, kinds: List<String>, currentBounds: Boolean): List<Box> {
-    if (currentBounds) return boxes
+internal fun restorePhotoBoxes(boxes: List<Box>, kinds: List<String>, boundsVersion: Int): List<Box> {
+    if (boundsVersion >= 2) return boxes
     return boxes.mapIndexed { index, b ->
         val extra = when (kinds.getOrNull(index)) {
-            "face" -> .32f * b.width
-            "person" -> .10f * b.width
+            "face" -> if (boundsVersion == 0) .32f * b.width else 0f
+            "person" -> if (boundsVersion == 0) .18f * b.width else .08f * b.width
             else -> 0f
         }
         b.copy(left = (b.left - extra).coerceAtLeast(0f), right = (b.right + extra).coerceAtMost(1f))
@@ -75,7 +75,7 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
                 .put("id", id)
                 .put("uri", uri?.toString().orEmpty())
                 .put("boxes", areas)
-                .put("poseBounds", true)
+                .put("boundsVersion", 2)
                 .put("strength", strength)
                 .put("kinds", JSONArray(spec.kinds))
                 .put("faces", spec.faces)
@@ -108,7 +108,7 @@ class PhotoStore(context: Context) : JobStorage(context, "photo") {
         return PhotoRequest(
             obj.getString("id"),
             obj.getString("uri").takeIf { it.isNotEmpty() }?.let(Uri::parse),
-            restorePhotoBoxes(boxes, kinds, obj.optBoolean("poseBounds")),
+            restorePhotoBoxes(boxes, kinds, obj.optInt("boundsVersion", if (obj.optBoolean("poseBounds")) 1 else 0)),
             obj.getInt("strength"),
             kinds,
             obj.optBoolean("faces", true),

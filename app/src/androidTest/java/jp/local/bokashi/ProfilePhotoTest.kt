@@ -20,6 +20,7 @@ class ProfilePhotoTest {
         val kinds = listOf("face", "person", "manual")
         val old = store.prepare(null, listOf(face, body, hand), 6, kinds)
         val json = JSONObject(store.prefs.getString("request", null)!!)
+        json.remove("boundsVersion")
         json.remove("poseBounds")
         assertTrue(store.prefs.edit().putString("request", json.toString()).commit())
         val restored = requireNotNull(store.request())
@@ -30,6 +31,12 @@ class ProfilePhotoTest {
         assertEquals(restored.boxes, store.request()!!.boxes)
         store.prepare(null, restored.boxes, restored.strength, kinds)
         assertEquals(restored.boxes, store.request()!!.boxes)
+        json.put("poseBounds", true)
+        assertTrue(store.prefs.edit().putString("request", json.toString()).commit())
+        val lastVersion = requireNotNull(store.request())
+        assertEquals(face, lastVersion.boxes[0])
+        assertTrue(lastVersion.boxes[1].left < body.left)
+        assertEquals(hand, lastVersion.boxes[2])
     }
 
     @Test

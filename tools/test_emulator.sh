@@ -169,7 +169,8 @@ done
 python3 tools/audit_crossing.py "$test_dir/crossing" | tee "$test_dir/crossing-audit.json"
 
 mkdir -p "$test_dir/profile-photo"
-for file in profile-photo.json profile-face.png profile-person.png; do
+for file in profile-photo.json profile-face.png profile-person.png mirror-profile-photo.json mirror-profile-face.png mirror-profile-person.png; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/profile-photo/$file"
 done
 python3 tools/audit_profile_photo.py "$test_dir/profile-photo" | tee "$test_dir/profile-photo-audit.json"
+python3 tools/audit_profile_photo.py --mirrored "$test_dir/profile-photo" | tee "$test_dir/mirror-profile-audit.json"

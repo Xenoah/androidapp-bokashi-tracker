@@ -74,7 +74,7 @@ class MainActivity : StudioActivity() {
                     Box(it[0], it[1], it[2], it[3])
                 }
             kinds = state.getStringArrayList("kinds") ?: boxes.map { "manual" }
-            boxes = restorePhotoBoxes(boxes, kinds, state.getBoolean("poseBounds"))
+            boxes = restorePhotoBoxes(boxes, kinds, state.getInt("boundsVersion", if (state.getBoolean("poseBounds")) 1 else 0))
             wantFaces = state.getBoolean("faces", true)
             wantPeople = state.getBoolean("people", false)
             detail = state.getBoolean("detail", false)
@@ -127,7 +127,7 @@ class MainActivity : StudioActivity() {
             "boxes",
             boxes.flatMap { listOf(it.left, it.top, it.right, it.bottom) }.toFloatArray(),
         )
-        out.putBoolean("poseBounds", true)
+        out.putInt("boundsVersion", 2)
         out.putStringArrayList("kinds", ArrayList(kinds))
         out.putBoolean("faces", wantFaces)
         out.putBoolean("people", wantPeople)

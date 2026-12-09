@@ -271,7 +271,7 @@ class Detectors private constructor(private val assets: android.content.res.Asse
                 val b = c.box
                 // A wide pose can include extended arms or clothes beyond the detector's torso.
                 val aspect = b.width * w / (b.height * h)
-                val horizontal = .04f + ((aspect - .4f) * .2f).coerceIn(0f, .1f)
+                val horizontal = .04f + ((aspect - .4f) * .35f).coerceIn(0f, .17f)
                 c.copy(
                     box =
                         Box.between(
