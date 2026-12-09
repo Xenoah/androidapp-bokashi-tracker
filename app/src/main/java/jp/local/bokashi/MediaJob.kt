@@ -119,7 +119,7 @@ class MediaJob : Service() {
             PendingIntent.getActivity(
                 this,
                 0,
-                if (sharedId != null) SharedTransfer(this).progressIntent()
+                if (sharedId != null) SharedTransfer(this).launcherIntent()
                 else
                     Intent(
                             this,

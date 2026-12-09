@@ -59,13 +59,9 @@ class MainActivity : StudioActivity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        if (state == null && intent.action == Intent.ACTION_MAIN) {
-            val incoming = SharedTransfer(this)
-            if (incoming.pending()) {
-                startActivity(incoming.progressIntent())
-                finish()
-                return
-            }
+        if (state == null && openSharedProgress(intent)) {
+            home()
+            return
         }
         val previous = jobs.state()
         jobs.recover()
@@ -93,6 +89,22 @@ class MainActivity : StudioActivity() {
             restoreRequest()
         home()
         if (uri != null || sample) load()
+    }
+
+    override fun onNewIntent(next: Intent) {
+        super.onNewIntent(next)
+        setIntent(next)
+        openSharedProgress(next)
+    }
+
+    private fun openSharedProgress(next: Intent): Boolean {
+        if (next.action != Intent.ACTION_MAIN) return false
+        val transfer = SharedTransfer(this)
+        val requested = next.getStringExtra(SharedTransfer.EXTRA_ID)
+        if (requested != null && requested != transfer.id) return false
+        if (requested == null && !transfer.pending()) return false
+        startActivity(transfer.progressIntent())
+        return true
     }
 
     private fun restoreRequest() {

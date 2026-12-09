@@ -5,7 +5,7 @@ on:
       tag:
         description: Tag with a recorded ARM64 distribution manifest
         required: true
-        default: v0.19.0
+        default: v0.19.1
       full_suite:
         description: Run the complete editor, media and export suite on the ARM64 release build
         type: boolean

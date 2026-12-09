@@ -40,6 +40,11 @@ internal class SharedTransfer(ctx: Context) : JobStorage(ctx, "shared-transfer")
     fun pending(): Boolean =
         id != null && !prefs.getBoolean("viewed", false) && (editor != null || state().running)
 
+    fun launcherIntent() =
+        Intent.makeMainActivity(android.content.ComponentName(context, MainActivity::class.java))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(EXTRA_ID, id)
+
     fun progressIntent() =
         Intent(context, ShareActivity::class.java)
             .setAction(SHOW)
@@ -47,6 +52,7 @@ internal class SharedTransfer(ctx: Context) : JobStorage(ctx, "shared-transfer")
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
     companion object {
+        const val EXTRA_ID = "jp.local.bokashi.SHARED_EDIT"
         const val SHOW = "jp.local.bokashi.SHOW_SHARED_EDIT"
     }
 }
@@ -134,6 +140,12 @@ class ShareActivity : StudioActivity() {
                     val input = SharedMedia.input(intent)
                     val token = id ?: UUID.randomUUID().also { id = it }
                     if (token.toString() != transfer.id) MediaJob.startShare(this, input, token)
+                    // The Sharesheet may give SEND its own document task. Move the progress
+                    // screen into the launcher task while the receiver is still in front.
+                    submitted = true
+                    startActivity(transfer.launcherIntent())
+                    finish()
+                    return
                 }
                 submitted = true
             }

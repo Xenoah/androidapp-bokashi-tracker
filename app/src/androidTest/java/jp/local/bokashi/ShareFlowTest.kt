@@ -155,6 +155,14 @@ class ShareFlowTest {
         val store = PhotoStore(ctx)
         val before = store.request()?.id
         val published = outputRows()
+        inst.startActivitySync(
+            android.content.Intent(ctx, MainActivity::class.java).addFlags(
+                android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
+            )
+        )
+        device.pressEditorLabel(inst, "写真・動画を選ぶ")
+        val picker = By.pkg(java.util.regex.Pattern.compile(".*documentsui"))
+        assertTrue("existing system picker", device.wait(Until.hasObject(picker), 60_000))
         send("slowphoto")
         choose("photo")
         await("recreate receiver while the source is still open", 30_000) {
@@ -164,7 +172,7 @@ class ShareFlowTest {
                     ActivityLifecycleMonitorRegistry.getInstance()
                         .getActivitiesInStage(Stage.RESUMED)
                         .filterIsInstance<ShareActivity>()
-                        .singleOrNull()
+                        .singleOrNull { it.intent.action == SharedTransfer.SHOW }
                 activity?.let {
                     it.recreate()
                     recreated = true
@@ -212,6 +220,7 @@ class ShareFlowTest {
                     .put("same_edit_after_recreate", true)
                     .put("recreated_during_import", true)
                     .put("completed_while_home_visible", true)
+                    .put("existing_picker_before_share", true)
                     .put("published_output", false)
                     .toString(2)
                     .toByteArray()
