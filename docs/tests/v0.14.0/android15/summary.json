@@ -1,0 +1,75 @@
+{
+  "runs": [
+    {
+      "file": "minimum.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "passed": 1,
+        "failed": 1
+      }
+    },
+    {
+      "file": "initial.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "entry.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "android-test.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "passed": 2
+      }
+    }
+  ],
+  "unique_cases": 4,
+  "latest_counts": {
+    "passed": 4
+  },
+  "attempts": {
+    "jp.local.bokashi.FaceEntranceTest#confirmAnActualEntranceAndUndoItFromTheEditor": [
+      {
+        "file": "entry.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.InitialFacesTest#aFaceFirstRecognizedLateRequiresReviewOfEarlierFrames": [
+      {
+        "file": "initial.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MinimumFacesTest#approvalFollowsTheReviewedSourceAndEditAndSkipsManualOnlyIntervals": [
+      {
+        "file": "minimum.txt",
+        "status": "passed"
+      },
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MinimumFacesTest#firstFrameReviewAndMinimumCountProtectASecondFaceMissedThroughout": [
+      {
+        "file": "minimum.txt",
+        "status": "failed"
+      },
+      {
+        "file": "android-test.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

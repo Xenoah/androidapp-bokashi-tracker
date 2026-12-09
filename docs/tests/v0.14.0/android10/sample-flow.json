@@ -1,0 +1,10 @@
+{
+  "unique_cases": 2,
+  "latest_counts": {
+    "passed": 2
+  },
+  "photo": "photo.txt",
+  "video": "video-logcat.txt",
+  "independent_video_audit": "saved-camera.json",
+  "capture_note": "Android TestRunner log recovered after host capture script truncated the completed video stdout."
+}

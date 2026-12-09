@@ -244,3 +244,11 @@ Android 11のオフライン試験でも、v0.12.0候補の8件が合格しま�
 同じアプリコードのGitHub ActionsはAndroid 11で53件、Android 15で54件成功しました。小さな顔が最後まで見つからない対照試験では、署名済み0.13.0候補が通常の確認だけで保存し、保存した全6コマで小さい顔の模様が残りました。この版のAPKを配布しません。[CI](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48188629074)・[各試験の実測と対照試験](../tests/v0.13.0/)・[実画面](../screenshots/initial-review.png)
 
 同じ生成素材で次版の先頭コマ確認と最低人数の機能を試験する。専用端末で `ANDROID_SERIAL=emulator-5554 bash tools/test_emulator.sh build/device-evidence` を実行する。
+
+## v0.14.0
+
+自動検出を最初に使うコマの確認を保存前に求めます。顔と全身に別々の最低人数を設定でき、不足したコマをすべて要確認にします。確認は解析した素材と編集内容に結び付け、修正後はもう一度確認します。自動検出を使わない手動区間はそのまま編集できます。
+
+小さい顔が全編で検出されない2人の生成動画を署名済み候補で検査しました。最低人数を2にすると全6コマが要確認となり、全面モザイク後のMP4で小さい顔の画素の変化を確認しました。表示時刻6件とAAC72パケットが一致しました。Android 10で6件と写真・動画の操作2件、Android 15で4件が成功しました。初回は試験のエラー文言との比較が1件失敗し、実際の文言に直して再実行しました。APK本体の変更はありません。別の交差試験ではAI追跡が2コマでカメラの輪郭を覆い切らず、この版のAPKは配布を保留しています。物理実機は未試験です。[交差した2台の検証](../tests/v0.14.0/lookalike-cameras/decoded.json)・[端末別の試験](../tests/v0.14.0/)・[Android 10の実画面](../screenshots/minimum-review.png)。GitHub Actionsのx86_64通常試験はAndroid 11で56件、Android 15で57件成功。Android 11ジョブ末尾のARM64追加試験が終了コード1となり、ジョブ全体は失敗です。[最初の実行ログ](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48192046575)・[ABI指定と診断を追加した実行](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48194122846)
+
+配布用は公開タグのコミットで `BOKASHI_RELEASE_REF=v0.14.0 bash tools/package_release.sh build/distribution` を実行する。署名済み汎用APKで `tools/test_emulator.sh` を実行し、前回出力の中断・再開と正午JSTまでの配布確認を続ける。
