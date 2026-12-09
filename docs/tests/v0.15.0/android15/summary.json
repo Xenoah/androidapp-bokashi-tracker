@@ -1,0 +1,110 @@
+{
+  "runs": [
+    {
+      "file": "recovery.txt",
+      "declared": 3,
+      "ended": true,
+      "status_counts": {
+        "passed": 3
+      }
+    },
+    {
+      "file": "pending.txt",
+      "declared": 3,
+      "ended": true,
+      "status_counts": {
+        "passed": 3
+      }
+    },
+    {
+      "file": "minimum.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "passed": 2
+      }
+    },
+    {
+      "file": "timeout.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "screen.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 10,
+  "latest_counts": {
+    "passed": 10
+  },
+  "attempts": {
+    "jp.local.bokashi.MinimumFacesTest#approvalFollowsTheReviewedSourceAndEditAndSkipsManualOnlyIntervals": [
+      {
+        "file": "minimum.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.MinimumFacesTest#firstFrameReviewAndMinimumCountProtectASecondFaceMissedThroughout": [
+      {
+        "file": "minimum.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PendingRecoveryTest#aFinishedOutputFromAnEarlierPhotoIsPreservedWithoutAttachingItToANewerEdit": [
+      {
+        "file": "pending.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PendingRecoveryTest#aPublishedPhotoFromAnOlderAppWithoutAnOwnerStaysInPictures": [
+      {
+        "file": "pending.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PendingRecoveryTest#anUnacknowledgedDeletionKeepsTheOldUriAndCanBeRetried": [
+      {
+        "file": "pending.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.RecoveryTest#aPublishedPhotoIsRecoveredWithoutDuplicatingOrDeletingIt": [
+      {
+        "file": "recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.RecoveryTest#installedAppHasNoNetworkOrBroadMediaPermissionsAndAllModelsAreBundled": [
+      {
+        "file": "recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.RecoveryTest#interruptedPendingPhotoIsDiscardedAndBoxesAreRetainedForRetry": [
+      {
+        "file": "recovery.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ScreenOffTest#fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock": [
+      {
+        "file": "screen.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.TimeoutFlowTest#systemMediaProcessingTimeoutPreservesTheProjectAndAllowsRetry": [
+      {
+        "file": "timeout.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

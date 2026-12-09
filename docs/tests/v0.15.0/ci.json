@@ -1,0 +1,25 @@
+{
+  "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48196100945",
+  "conclusion": "",
+  "headSha": "29a7dd1813cade113f9f707022d55ba75b1f1eee",
+  "jobs": [
+    {
+      "name": "verify (30, arm64-v8a, arm64)",
+      "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48196100945/job/147936179071",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "name": "verify (35, x86_64, full)",
+      "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48196100945/job/147936179434",
+      "status": "in_progress",
+      "conclusion": ""
+    },
+    {
+      "name": "verify (30, x86_64, full)",
+      "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48196100945/job/147936179479",
+      "status": "in_progress",
+      "conclusion": ""
+    }
+  ]
+}

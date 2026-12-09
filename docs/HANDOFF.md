@@ -252,3 +252,15 @@ Android 11のオフライン試験でも、v0.12.0候補の8件が合格しま�
 小さい顔が全編で検出されない2人の生成動画を署名済み候補で検査しました。最低人数を2にすると全6コマが要確認となり、全面モザイク後のMP4で小さい顔の画素の変化を確認しました。表示時刻6件とAAC72パケットが一致しました。Android 10で6件と写真・動画の操作2件、Android 15で4件が成功しました。初回は試験のエラー文言との比較が1件失敗し、実際の文言に直して再実行しました。APK本体の変更はありません。別の交差試験ではAI追跡が2コマでカメラの輪郭を覆い切らず、この版のAPKは配布を保留しています。物理実機は未試験です。[交差した2台の検証](../tests/v0.14.0/lookalike-cameras/decoded.json)・[端末別の試験](../tests/v0.14.0/)・[Android 10の実画面](../screenshots/minimum-review.png)。GitHub Actionsのx86_64通常試験はAndroid 11で56件、Android 15で57件成功。Android 11ジョブ末尾のARM64追加試験が終了コード1となり、ジョブ全体は失敗です。[最初の実行ログ](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48192046575)・[ABI指定と診断を追加した実行](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48194122846)
 
 配布用は公開タグのコミットで `BOKASHI_RELEASE_REF=v0.14.0 bash tools/package_release.sh build/distribution` を実行する。署名済み汎用APKで `tools/test_emulator.sh` を実行し、前回出力の中断・再開と正午JSTまでの配布確認を続ける。
+
+## v0.15.0
+
+書き出しの復旧時に、前回の未完成ファイルが端末に残っている間は、その保存先を保持して再実行を待ちます。公開済みの写真は保持し、別の編集や、所有する編集を特定できない旧版の出力は、現在の編集結果に表示しません。
+
+Android 15で、削除件数0を返す試験用プロバイダーと、実際のMediaStoreに保存した写真で比較しました。0.14.0候補では未処理の保存先を失い、0.15.0候補では保存先を保持して再試行できました。最終候補で復旧、最小人数、OS時間上限、消灯中の書き出しを含む10件に成功しました。別の強制終了試験では未完成の行を破棄し、1080pの72コマとAAC283パケットを再保存しました。Android 10で写真と動画を画面から編集・保存した2件も成功しました。物理実機は未試験です。[試験側の削除失敗と実際の保存結果](../tests/v0.15.0/)・[中断後のMP4照合](../tests/v0.15.0/android15/process-loss/frame-audit.json)
+
+任意の対象の追跡では、同じ外観のカメラが交差する生成動画で、2コマの輪郭がそれぞれ108画素ずつ枠外に残りました。レンズ付近にはモザイクがかかっています。この版はソースと試験記録を公開し、APKの配布を保留しました。[21コマの位置と保存後の画素](../tests/v0.15.0/crossing/decoded.json)
+
+タグ作成時のGitHub Actionsの状況はverify (30, arm64-v8a, arm64) failure、verify (35, x86_64, full) in_progress、verify (30, x86_64, full) in_progressです。[実行ログ](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48196100945)
+
+次版は似た物体が交差する部分の再解析、更新時の修正点保持、配布用署名APKの実通し試験を行う。
