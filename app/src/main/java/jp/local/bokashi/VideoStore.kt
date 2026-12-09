@@ -85,8 +85,8 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                 .orEmpty(),
             o.optInt("minimumFaces", 0),
             o.optInt("minimumPeople", 0),
-            o.optInt("checkedRevision", -1),
-            o.optString("checkedSource", ""),
+            if (o.optBoolean("poseBounds")) o.optInt("checkedRevision", -1) else -1,
+            if (o.optBoolean("poseBounds")) o.optString("checkedSource", "") else "",
             o.optString("entrySource", ""),
         )
     }
@@ -114,6 +114,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                 .put("entries", JSONArray(p.confirmedEntries.sorted()))
                 .put("minimumFaces", p.minimumFaces)
                 .put("minimumPeople", p.minimumPeople)
+                .put("poseBounds", true)
                 .put("checkedRevision", p.checkedRevision)
                 .put("checkedSource", p.checkedSource)
                 .put("entrySource", p.entrySource)

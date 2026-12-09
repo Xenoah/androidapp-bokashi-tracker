@@ -10,6 +10,28 @@ import org.junit.Test
 
 class ProfilePhotoTest {
     @Test
+    fun restoredPhotoKeepsManualEditsAndDoesNotExpandItsAutomaticBoxesTwice() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = PhotoStore(ctx)
+        val face = Box(.05f, .2f, .35f, .6f)
+        val body = Box(.56f, .1f, .99f, .85f)
+        val hand = Box(.15f, .25f, .35f, .45f)
+        val kinds = listOf("face", "person", "manual")
+        val old = store.prepare(null, listOf(face, body, hand), 6, kinds)
+        val json = JSONObject(store.prefs.getString("request", null)!!)
+        json.remove("poseBounds")
+        assertTrue(store.prefs.edit().putString("request", json.toString()).commit())
+        val restored = requireNotNull(store.request())
+        assertEquals(old, restored.id)
+        assertEquals(hand, restored.boxes[2])
+        assertEquals(0f, restored.boxes[0].left, 0f)
+        assertEquals(1f, restored.boxes[1].right, 0f)
+        assertEquals(restored.boxes, store.request()!!.boxes)
+        store.prepare(null, restored.boxes, restored.strength, kinds)
+        assertEquals(restored.boxes, store.request()!!.boxes)
+    }
+
+    @Test
     fun renderedFaceAndPersonCoverThePredeclaredProfileAndWidePose() {
         val inst = InstrumentationRegistry.getInstrumentation()
         val ctx = inst.targetContext
