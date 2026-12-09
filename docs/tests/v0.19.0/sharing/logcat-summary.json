@@ -1,0 +1,15 @@
+{
+  "source": "AndroidJUnitRunner TestRunner device log",
+  "unique_cases": 5,
+  "latest_counts": {
+    "passed": 5
+  },
+  "cases": [
+    "jp.local.bokashi.ShareFlowTest#sharingAPhotoStartsBothDetectorsAndRestoresTheSameEdit",
+    "jp.local.bokashi.ShareFlowTest#sharingAVideoStartsAnalysisAndLeavesItsGapsForReview",
+    "jp.local.bokashi.ShareFlowTest#cancellingSlowShareKeepsThePrecedingEdits",
+    "jp.local.bokashi.ShareFlowTest#invalidMultipleAndUngrantedSharesPreserveBothEdits",
+    "jp.local.bokashi.EdgeReentryTest#leavingTheFrameDoesNotApproveALookalikeWhenTheTargetComesBack"
+  ],
+  "runner_final": "5 tests, 0 failed, 0 ignored"
+}

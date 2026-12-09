@@ -1,0 +1,12 @@
+12-09 07:00:23.234 24584 24602 I TestRunner: run started: 5 tests
+12-09 07:00:23.246 24584 24602 I TestRunner: started: sharingAPhotoStartsBothDetectorsAndRestoresTheSameEdit(jp.local.bokashi.ShareFlowTest)
+12-09 07:01:56.267 24584 24602 I TestRunner: finished: sharingAPhotoStartsBothDetectorsAndRestoresTheSameEdit(jp.local.bokashi.ShareFlowTest)
+12-09 07:01:57.470 24584 24602 I TestRunner: started: sharingAVideoStartsAnalysisAndLeavesItsGapsForReview(jp.local.bokashi.ShareFlowTest)
+12-09 07:03:26.600 24584 24602 I TestRunner: finished: sharingAVideoStartsAnalysisAndLeavesItsGapsForReview(jp.local.bokashi.ShareFlowTest)
+12-09 07:03:27.913 24584 24602 I TestRunner: started: cancellingSlowShareKeepsThePrecedingEdits(jp.local.bokashi.ShareFlowTest)
+12-09 07:03:45.354 24584 24602 I TestRunner: finished: cancellingSlowShareKeepsThePrecedingEdits(jp.local.bokashi.ShareFlowTest)
+12-09 07:03:45.364 24584 24602 I TestRunner: started: invalidMultipleAndUngrantedSharesPreserveBothEdits(jp.local.bokashi.ShareFlowTest)
+12-09 07:04:06.617 24584 24602 I TestRunner: finished: invalidMultipleAndUngrantedSharesPreserveBothEdits(jp.local.bokashi.ShareFlowTest)
+12-09 07:04:06.635 24584 24602 I TestRunner: started: leavingTheFrameDoesNotApproveALookalikeWhenTheTargetComesBack(jp.local.bokashi.EdgeReentryTest)
+12-09 07:06:22.544 24584 24602 I TestRunner: finished: leavingTheFrameDoesNotApproveALookalikeWhenTheTargetComesBack(jp.local.bokashi.EdgeReentryTest)
+12-09 07:06:22.560 24584 24602 I TestRunner: run finished: 5 tests, 0 failed, 0 ignored

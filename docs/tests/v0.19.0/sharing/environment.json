@@ -1,0 +1,12 @@
+{
+  "source_commit": "1702c4043112b1e79cf8cbc7cef08c65b676e1cd",
+  "installed_apk_sha256": "5768a709b55b49466faaaf0578a7e1fbb432517c74cd1fa3f9a28f49ca2958eb",
+  "api_fingerprint": "Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys",
+  "page_bytes": 4096,
+  "app_abi": "x86_64",
+  "active_default_network": "none",
+  "device": "Android Emulator",
+  "instrumentation": {
+    "passed": 5
+  }
+}
