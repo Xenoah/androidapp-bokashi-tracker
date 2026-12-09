@@ -1,0 +1,82 @@
+{
+  "runs": [
+    {
+      "file": "photo.txt",
+      "declared": 6,
+      "ended": true,
+      "status_counts": {
+        "passed": 6
+      }
+    },
+    {
+      "file": "screen.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    },
+    {
+      "file": "initial.txt",
+      "declared": 1,
+      "ended": true,
+      "status_counts": {
+        "passed": 1
+      }
+    }
+  ],
+  "unique_cases": 8,
+  "latest_counts": {
+    "passed": 8
+  },
+  "attempts": {
+    "jp.local.bokashi.InitialFacesTest#aFaceFirstRecognizedLateRequiresReviewOfEarlierFrames": [
+      {
+        "file": "initial.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#aReplacedImageCannotBeExportedUsingPreviouslySelectedBoxes": [
+      {
+        "file": "photo.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#everyExifRotationAndReflectionIsBakedIntoTheSavedPng": [
+      {
+        "file": "photo.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#orientationIsAppliedAndLocationIsRemoved": [
+      {
+        "file": "photo.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#originalExifThumbnailIsAbsentFromPublishedPng": [
+      {
+        "file": "photo.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#publishedPngContainsBakedBlocksAndPreservesOutside": [
+      {
+        "file": "photo.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.PictureTest#semitransparentSourcePatternIsReplacedInsideEachSavedBlock": [
+      {
+        "file": "photo.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.ScreenOffTest#fullHdExportCompletesWithDisplayOffAndReleasesItsCpuLock": [
+      {
+        "file": "screen.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}
