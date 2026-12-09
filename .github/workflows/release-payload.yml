@@ -47,7 +47,8 @@ jobs:
             "$signer" sign --ks "$ci_key" --ks-key-alias ci --ks-pass env:BOKASHI_CI_PASSWORD --out "$RUNNER_TEMP/arm64-driver.apk" app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             rm "$ci_key"
           )
-          python3 tools/check_release_payload.py "$RUNNER_TEMP/arm64-ci.apk" "$manifest" "$(git rev-parse "$RELEASE_TAG^{commit}")" | tee "$output/comparison.json"
+          python3 tools/check_release_payload.py "$RUNNER_TEMP/arm64-ci.apk" "$manifest" "$(git rev-parse "$RELEASE_TAG^{commit}")" > "$output/comparison.json"
+          cat "$output/comparison.json"
       - name: Set up video verification and emulator acceleration
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
@@ -63,6 +64,7 @@ jobs:
           heap-size: 512M
           disable-animations: true
           script: |
+            cat "$PWD/build/release-payload/comparison.json"
             test "$(adb -s emulator-5554 shell getconf PAGE_SIZE | tr -d '\r')" = 16384
             ANDROID_SERIAL=emulator-5554 BOKASHI_TEST_ARM64_APK="$RUNNER_TEMP/arm64-ci.apk" BOKASHI_SIGNED_TEST_APK="$RUNNER_TEMP/arm64-driver.apk" bash "$RUNNER_TEMP/tag-source/tools/test_arm_bridge.sh" "$PWD/build/release-payload/android"
       - uses: actions/upload-artifact@v4
