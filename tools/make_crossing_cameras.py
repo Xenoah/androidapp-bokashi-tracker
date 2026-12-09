@@ -1,4 +1,5 @@
 """Generate two lookalike camera targets crossing, with known trajectories and audio."""
+import json
 import subprocess
 import tempfile
 from pathlib import Path
@@ -11,6 +12,17 @@ rgb = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(source),
                                "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"])
 camera = Image.frombytes("RGB", (480, 320), rgb).crop((42, 104, 169, 194))
 tile = camera.resize((64, 46), Image.Resampling.LANCZOS)
+# Foreground body and viewfinder from make_sample.py, relative to the original crop.
+shape = Image.new("L", (127, 90))
+pen = ImageDraw.Draw(shape)
+pen.rounded_rectangle((3, 11, 123, 87), radius=9, fill=255)
+pen.rounded_rectangle((25, 3, 60, 19), radius=3, fill=255)
+shape = shape.resize((64, 46), Image.Resampling.LANCZOS)
+rows = []
+for y in range(shape.height):
+    xs = [x for x in range(shape.width) if shape.getpixel((x, y)) > 230]
+    rows.append([min(xs), max(xs)] if xs else [])
+(assets / "crossing-shape.json").write_text(json.dumps(rows) + "\n")
 with tempfile.TemporaryDirectory() as folder:
     tmp = Path(folder)
     for i in range(21):
