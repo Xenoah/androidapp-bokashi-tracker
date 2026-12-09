@@ -23,6 +23,7 @@
 | [v0.14.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.14.0) | 最低人数・最初の自動検出コマの確認 | 似た物体の交差で輪郭が残るため保留 |
 | [v0.15.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.15.0) | 保存先の復旧 | 交差時の輪郭のため保留 |
 | [v0.16.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.16.0) | 交差時の追跡中断と再指定 | 横顔と広い姿勢の自動枠が一部不足するため保留 |
+| [v0.17.0](https://github.com/Xenoah/androidapp-bokashi-tracker/tree/v0.17.0) | 横顔・広い姿勢の枠、旧編集の再確認 | 署名・配布APKの検証状況は下記参照 |
 
 配布用APKの署名証明書、ファイルのSHA-256、公開タグとビルド元の対応を記録しました。初期の半透明PNGでは元の模様が透ける場合があります。旧動画版にはプレビューと編集位置が一致しない入力があります。[署名とチェックサム](verified-apks.json)
 
@@ -77,3 +78,11 @@ Android 10では追跡・修正画面を含む5件、最低人数2件、写真�
 生成した駅の写真では、顔だけを検出して保存すると横顔の耳の一部が、全身だけでは手前の人物の靴先の一部が元の画素のまま残りました。このためこの版はソースと試験のみ公開しました。[保存したPNGでの照合](../tests/v0.16.0/profile-baseline-verified/pixel-audit.json) 物理端末は未試験です。
 
 タグ作成時点のGitHub Actionsはverify (35, x86_64, full) success、verify (30, arm64-v8a, arm64) failure、verify (30, x86_64, full) successです。[実行ログ](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48197942684)
+
+## v0.17.0
+
+横向きの顔では、目と鼻の位置から向きを推定し、頬と耳の側に自動枠を広げます。全身は体の幅が広い姿勢で左右に余白を追加します。生成した駅の写真を顔のみ・全身のみで別々にPNGに保存し、事前に決めた顔3枠・全身4枠すべてが処理範囲に入ることを確認しました。Android 10の旧候補で元画像の細部が残った横顔の耳と靴先は、それぞれ150色と217色。0.17.0候補の同じ位置はAndroid 10と15で各1色でした。これはこの写真で測った結果です。[Android 10の画素](../tests/v0.17.0/profile-android10/pixel-audit.json)・[Android 15の画素](../tests/v0.17.0/profile-android15/pixel-audit.json)・[保存PNGの同じ位置を切り出した画像](../tests/v0.17.0/exported-crops/)
+
+0.16.0からの上書き更新では、手で描いた修正点を保ち、以前の自動解析結果を再解析しました。古い写真を開くと自動枠だけに余白を追加し、手動枠の位置を保持します。Android 10で追跡が外れた対象の再指定、最低人数、写真・動画の画面からの保存を試験しました。Android 15で画面消灯中の1080p保存、OSの処理時間制限、処理中の強制終了からの再保存を確認。FFmpegで72コマとAAC283パケットの時刻を照合しました。[更新試験](../tests/v0.17.0/upgrade-android10/result.json)・[実画面の試験](../tests/v0.17.0/review-android10/summary.json)・[中断後のMP4](../tests/v0.17.0/android15/process-loss/frame-audit.json)
+
+GitHub ActionsのAndroid 15でARM64専用デバッグAPKの端末内検出・追跡・動画出力を5件試験しました。x86_64エミュレータのARM命令変換を使用しています。Android 11の変換器は前版の補助試験でSIMD命令の解釈中にSIGILLを返しました。物理端末は未試験です。[Android 15のARM64ジョブ](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48199783007/job/147948839612)・[Android 11の命令変換エラー](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48197693440/job/147941676003)
