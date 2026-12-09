@@ -146,3 +146,9 @@ for file in baked-review.json baked-review-frame.png baked-review-export.mp4; do
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/baked-review/$file"
 done
 python3 tools/audit_baked_review.py "$test_dir/baked-review" | tee "$test_dir/baked-review-audit.json"
+
+mkdir -p "$test_dir/crossing"
+for file in crossing.json crossing-smart.mp4 crossing-light.mp4 crossing-corrected.mp4; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/crossing/$file"
+done
+python3 tools/audit_crossing.py "$test_dir/crossing" | tee "$test_dir/crossing-audit.json"

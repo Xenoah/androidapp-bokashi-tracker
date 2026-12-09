@@ -146,7 +146,16 @@ class ObjectTracks(private val ctx: Context, private val smart: Boolean) {
                 )
             else null
         if (predicted == null || score < .38f) return null
-        if (patch != null && patch.overlap(predicted) < .35f) return null
+        if (patch != null) {
+            // Models can each settle on a different lookalike. A union can appear to
+            // follow both while leaving the edge of the selected subject uncovered.
+            val dx = abs((patch.left + patch.right) - (predicted.left + predicted.right)) / 2f
+            val dy = abs((patch.top + patch.bottom) - (predicted.top + predicted.bottom)) / 2f
+            if (patch.overlap(predicted) < .35f ||
+                dx > .30f * min(patch.width, predicted.width) ||
+                dy > .30f * min(patch.height, predicted.height)
+            ) return null
+        }
         val current = frame.colors(predicted)
         val ref = requireNotNull(region.reference)
         var similarity = 0f
