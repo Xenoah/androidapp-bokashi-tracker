@@ -60,6 +60,7 @@ class ObjectTracks(private val ctx: Context, preferAi: Boolean) {
     companion object {
         // The Google Android 11 x86 emulator's ARM64 translator traps during ViT inference.
         // A native ARM64 handset, a native x86 build, and later system images keep their AI path.
+        @JvmName("supportsVitOnDevice")
         internal fun supportsVit(ctx: Context): Boolean =
             supportsVit(android.os.Build.VERSION.SDK_INT, android.os.Build.PRODUCT,
                 android.os.Build.HARDWARE, ctx.applicationInfo.nativeLibraryDir)
