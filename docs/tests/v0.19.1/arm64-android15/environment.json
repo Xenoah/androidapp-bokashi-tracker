@@ -1,0 +1,17 @@
+{
+  "source_commit": "bc5beb9d6c33acd8a2538694f71f217c00df5689",
+  "installed_apk_sha256": "ecea82ead1903028a61d6de0e8db40a7b1129aff0f7fedcbb03219d169269853",
+  "api": 35,
+  "page_bytes": 16384,
+  "guest": "google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+  "app_abi": "arm64-v8a",
+  "guest_abi": "x86_64 (ARM64 translation)",
+  "physical_device": false,
+  "offline": true,
+  "upgrade": {
+    "prior_apk_sha256": "c54ef80efde272602ecf67fa643190c3a70fa6bc379e40d1d9eeb10b24331d1a",
+    "from_version_code": 21,
+    "to_version_code": 23,
+    "package_uid_preserved": true
+  }
+}

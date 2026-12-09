@@ -1,0 +1,35 @@
+{
+  "api": 35,
+  "tested_package_sha256": "ecea82ead1903028a61d6de0e8db40a7b1129aff0f7fedcbb03219d169269853",
+  "offline": true,
+  "previous_distribution_version": "0.18.0",
+  "retained_version_code_change": [
+    21,
+    23
+  ],
+  "observed_platform_events": {
+    "system_ui_anr": true,
+    "media_provider_anr": true,
+    "failed_emulated_volume_mount_in_system_log": true,
+    "ordinary_remount_attempt": true,
+    "volume_mounted_after_remount": null,
+    "remount_command_exit_code": 124
+  },
+  "cold_photo_sharesheet": {
+    "completed": false,
+    "timed_out_waiting_for_app_in_chooser": true
+  },
+  "warm_video_sharesheet": {
+    "attempted": false
+  },
+  "shared_storage_picker_to_playback": {
+    "completed": false
+  },
+  "physical_device": false,
+  "standalone_two_subject_detector": {
+    "ended": false,
+    "latest_counts": {
+      "started": 1
+    }
+  }
+}

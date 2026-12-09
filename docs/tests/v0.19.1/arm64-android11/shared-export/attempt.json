@@ -1,0 +1,12 @@
+{
+  "api": 30,
+  "installed_apk_sha256": "ecea82ead1903028a61d6de0e8db40a7b1129aff0f7fedcbb03219d169269853",
+  "sharesheet_source": "com.google.android.documentsui",
+  "review_confirmed_frames": 6,
+  "approved_full_mosaic_frames": 3,
+  "new_finalized_output_rows": 1,
+  "saved_play_button_visible": true,
+  "first_host_content_read": "did not return the expected MP4 signature",
+  "independent_saved_pixels_verified": false,
+  "playback_to_end_verified": false
+}

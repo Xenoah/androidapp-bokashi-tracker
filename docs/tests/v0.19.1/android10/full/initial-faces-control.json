@@ -1,0 +1,8 @@
+{
+  "test": "two independent fixed face patches measured from saved output",
+  "saved_file_sha256": "d802ccfc9f616e6e761c4bf1caacc388194c67a253771c834bca6a903cbb18e5",
+  "control": "Only the 32x32 region starting at x=336 y=26 was copied from the generated source back onto the otherwise masked first through sixth frames. Encoded losslessly; original AAC stream copied.",
+  "expected_control_rejected": true,
+  "observed_control_failure": "AssertionError: ('right face', 0, 0, 0.2627450980392157, 0.2627450980392157)",
+  "positive_result_file": "initial-faces-saved-pixels.json"
+}

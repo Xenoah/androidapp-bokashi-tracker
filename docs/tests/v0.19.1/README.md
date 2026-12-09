@@ -1,56 +1,72 @@
 # v0.19.1 の実画面と試験
 
-共有中にホームへ戻ったとき、アプリを開き直すと共有した素材の編集に戻れるようにしました。以前から開いていたシステムのファイル選択画面の上に進捗画面を表示します。[前の版で起きた現象](../v0.19.0/android11-launcher-regression.json)
+Androidの共有先で「ぼかし手帖」を選んだ後、写真は顔と全身、動画は顔の解析を自動で始めます。以前開いていたファイル選択画面が、ホームから戻った際に共有した素材を隠す問題を修正しました。[v0.19.0で再現した現象](https://github.com/Xenoah/androidapp-bokashi-tracker/blob/9aa4a0aaf39db79056d110385c6ab6a9a6dce016/docs/tests/v0.19.0/android11-launcher-regression.json)
 
-## Android 10の配布用汎用APK
+## 配布用APKで操作した共有
 
-ネットワークを切ったAndroidエミュレータで、別UIDのテストアプリから生成素材を共有しました。端末にインストールしたAPKのSHA-256と配布ファイルを照合しています。[実行環境](android10/sharing/environment.json)・[端末試験4件](android10/sharing/summary.json)・[JVM試験24件](packaging/jvm-tests.json)
+| エミュレータとAPK | 出発点 | 確認した結果 |
+| --- | --- | --- |
+| Android 11・ARM64版 | 標準「ファイル」で写真1枚を選択して共有 | 停止中のアプリが起動し、顔2件・全身2件を検出。続いて同じアプリプロセスに動画を共有し、要確認区間の一覧を表示。追加の素材選択・解析開始操作は0回。[写真の選択](arm64-android11/files-app/files-photo.png)・[動画の共有先一覧](arm64-android11/files-app/external-sharesheet-video.png)・[起動記録](arm64-android11/files-app/external-share.json) |
+| Android 11・ARM64版 | 別UIDの試験用アプリからAndroidの共有先を選択 | コールド起動の写真と、起動中の動画で同じ結果。アプリのランチャーからファイル選択を開いたまま写真を共有し、取り込み中に画面再生成・ホーム移動しても、元の共有写真に復帰。[起動状態](arm64-android11/external/external-share.json)・[復帰](arm64-android11/sharing/launcher-return.json)・[写真の編集画面](arm64-android11/sharing/shared-photo-editor.png) |
+| Android 10・汎用版 | 別UIDの試験用アプリからAndroidの共有先を選択 | 写真で顔2件・全身2件を検出。6コマの動画では冒頭3コマを要確認にし、「区間の一覧」から移動。写真・動画とも自動保存0件。再生成後も同じ編集を維持。[写真](android10/sharing/shared-photo.json)・[動画](android10/sharing/shared-video.json)・[共有先と編集の実画面](android10/sharing/) |
 
-| 操作 | 確認できたこと |
+Android 10では共有操作4件が合格しました。読み込みを取り消すと以前の編集を保ち、一時ファイルを削除します。複数・未対応形式・読み取り不可・内容の壊れたファイルではエラーを表示して以前の編集を保持しました。Android 11は初回3件合格、キャンセル操作1件はボタンを押す前に画面が切り替わって失敗しました。同じAPK・試験用APKで画面遷移アニメーションを一時的に無効にして再試験し、4件すべての最終試行が合格しました。[Android 10](android10/sharing/summary.json)・[Android 11の全試行](arm64-android11/sharing/summary.json)
+
+Android 11は4 KiBページのx86_64エミュレータでARM64命令を変換実行しました。Android 10は4 KiBページのx86_64エミュレータで汎用APKのx86_64ライブラリを実行しました。端末のネットワークを切り、インストールされたAPKのSHA-256を配布ファイルと照合しています。共有先一覧はシステム画面から撮影し、保護された編集画面は同じ署名の試験プロセスから表示中の描画内容を取得しました。掲載素材は生成した試験素材です。[Android 10の照合](android10/sharing/environment.json)・[Android 11の照合](arm64-android11/picked/environment.json)
+
+## Android 15の配布用ARM64 APK
+
+16 KiBページのAndroid 15エミュレータでv0.18.0から上書き更新し、更新前後のAPKハッシュ、アプリのUID維持、ARM64ライブラリの選択を確認しました。AndroidのパッケージマネージャーはJPEGとMP4の単一共有を受け付け、PDFと複数共有を対象外と判定しました。[端末と上書き更新](arm64-android15/environment.json)・[共有先の登録](arm64-android15/resolver.json)
+
+この端末ではAndroidのシステムUIとメディアプロバイダーが応答停止し、共有ストレージのマウントに失敗しました。標準の再マウント操作もタイムアウト。共有先で写真を選ぶ操作と動画の保存・再生は完走できず、別に開始した人物検出1件も終了結果を取得できませんでした。同じタグの一時鍵版を使ったCIの結果は下段に記載しています。[配布用APKで試せた範囲](arm64-android15/local-runtime.json)・[人物検出の試行](arm64-android15/models/summary.json)
+
+## 保存した動画と追跡結果
+
+| 実際の操作・素材 | 保存ファイルでの確認 |
 | --- | --- |
-| ファイル選択画面を開いたまま、別アプリから写真を共有 | 取り込み中に画面を再生成し、ホームへ移動。バックグラウンドで顔2件・全身2件を検出し、ランチャーから同じ写真の編集に復帰。保存出力は0件。[写真の記録](android10/sharing/shared-photo.json) |
-| 動画を共有 | 6コマを解析。最初の3コマが要確認になり、「区間の一覧」から先頭へ移動。再生成後も同じ編集を保持。保存出力は0件。[動画の記録](android10/sharing/shared-video.json) |
-| 読み込みをキャンセル | 以前の写真・動画の編集と保存先一覧を保持。取り込み途中の一時ファイルを削除。 |
-| 複数件・未対応形式・読み取り不可・画像として壊れたファイル | エラーを表示。以前の編集を保持。 |
+| Android 11のシステムファイル選択から動画を開き、2コマに手動枠を追加。追跡のキャンセル・再解析・ホーム移動・編集再開・保存・最後まで再生 | 初回の「最近使ったファイル」では編集画面に到達できず、端末ストレージのMoviesフォルダからの選択で成功。軽量追跡を使い、全36コマの焼き付け、表示時刻、AAC142パケットの一致を確認。[初回と再試行](arm64-android11/picked/attempts.json)・[保存MP4](arm64-android11/picked/picked-camera-export.mp4)・[FFmpegでの測定](arm64-android11/picked/picked-frame-audit.json) |
+| Android 10にオフラインで新規インストールし、動画を編集・保存・再生 | 3秒の全36コマでモザイクを確認。AAC142パケットの内容・時刻が一致。[実画面](android10/full/screenshots/)・[保存MP4](android10/full/camera-export.mp4)・[画素と音声](android10/full/frame-audit.json) |
+| 生成した2つの似たカメラが交差。対象が画面外に出て別の物体の近くに再登場 | 交差21コマを検査。再登場を含む37コマでは、全面モザイクによる要確認部分の保護を含め、AI・軽量追跡どちらの出力も各コマの見えている対象画素がすべて処理範囲内に入りました。[交差の画素](android10/full/crossing-audit.json)・[再登場の画素と音声](android10/full/reentry-audit.json)・[2種類の保存MP4](android10/full/reentry/) |
+| 2人のうち片方の顔が途中で大きくなる、または途中で隠れる | 小さい顔を初めて検出する前の3コマは未確認の保存をブロック。遮蔽の素材でも中央の2コマが要確認になりました。全面モザイクを指定し、各6コマとAAC各72パケットを照合しました。[冒頭の見落とし](android10/full/initial-faces-audit.json)・[遮蔽](android10/full/face-dropout-audit.json)・[確認画面](android10/full/screenshots/initial-review.png)・[保存MP4](android10/full/initial-faces-covered.mp4) |
 
-共有先一覧はAndroidのシステム画面から撮影しました。編集画面はスクリーンショット保護を有効にした配布APKで、同じ署名のテストプロセスが生成素材の表示中に、実際の画面の描画内容を取得しました。[共有から編集までの実画面](android10/sharing/)
+Android 10の配布用汎用版では、書き出し中に54.8秒間消灯し、画面を消したまま6秒の1080p動画を保存できました。端末側で終了後のCPUロック解除を確認しました。保存した映像72コマにモザイクがあり、音声283パケットの内容と時刻も一致しました。[消灯時間](android10/full/screen-off.json)・[保存MP4](android10/full/screen-off-export.mp4)・[画素と音声](android10/full/full-hd-audit.json)
 
-署名、同梱モデルのSHA-256、APK権限、各ABIの検査結果を保存しています。[パッケージの照合](packaging/)
+生成した2人の顔に対し、保存MP4だけを使う追加検査でも6コマすべてで両方の顔にモザイクの画素変化を確認しました。片方の顔だけを元に戻した対照動画では、検査が1コマ目で未処理部分を検出しました。[両顔の画素と音声](android10/full/initial-faces-saved-pixels.json)・[対照試験](android10/full/initial-faces-control.json)
 
-## Android 11の配布用ARM64 APK
+Android 11では共有元の読み取り許可をサービスが受け取った後、読み込み中にアプリを強制停止しました。開き直すと元のアプリから再度共有する案内が出ました。「閉じる」で素材選択に戻り、保存結果の件数も変わっていません。[中断からの画面復帰](arm64-android11/interrupted-share.json)
 
-既存のファイル選択画面を開いた状態から写真を共有し、取り込み中にホームへ移動しました。顔2件・全身2件の検出後、ランチャーから共有した写真の編集に戻り、画面の再生成後も同じ編集を保持しました。Android 11（4 KiBページ）のx86_64エミュレータで、配布鍵によるARM64 APKを命令変換で実行した結果です。[APK照合](arm64-android11/sharing/launcher-return.json)・[検出結果](arm64-android11/sharing/shared-photo.json)・[実画面](arm64-android11/sharing/shared-photo-editor.png)
+<!-- latest-distribution-qa -->
+## 配布用APKの追加試験
+
+Android 10の配布用汎用APKをオフラインで新規インストールし、端末試験71件すべてが合格しました。[配布用APKと端末の照合](android10/full/environment.json)・[端末試験の全項目](android10/full/test-summary.json)
+
+標準「ファイル」から共有した6コマの動画でも、送信元のコピー削除後に冒頭3コマの全面モザイクと最初の検出範囲を確認し、保存済みの項目が1件増えました。この共有経路の動画は保存ファイルの独立検査と最後までの再生が未確認です。前表の36コマの通し試験はアプリ内のシステムファイル選択から実行しています。[この共有経路の試行](arm64-android11/shared-export/attempt.json)
+
+Android 10の配布用汎用版で、書き出し中のプロセスを強制停止し、以前の編集を開き直して再保存しました。[中断と復帰](android10/process-loss/process-loss.json)・[復帰後に保存した映像・音声](android10/process-loss/frame-audit.json)
+
+<!-- end-distribution-qa -->
 
 ## 検出結果と処理時間
 
-Android 10 のソフトウェアエミュレータ（1 vCPU）で、900 × 600 の生成写真から2人の顔と全身を検出しました。全身の参照枠とのIoUは0.778と0.848で、この1回の検出には62.46秒かかりました。512ピクセルの別の写真では顔1件・全身候補4件で、人物以外にも候補が生じました。物理端末での速度と一般的な検出率は未測定です。[測定値](android10/model-observations.json)
+Android 10のソフトウェアエミュレータ（1 vCPU）で、900×600の生成写真から顔2件・全身2件を検出しました。全身の参照枠とのIoUは0.778と0.848で、1回の検出に62.46秒かかりました。512ピクセルの別の写真は顔1件・全身候補4件で、人物以外にも候補が生じました。物理端末での速度と、未収録の素材での検出率は未測定です。[測定値](android10/model-observations.json)
 
-## GitHub Actionsでの再ビルド
+同じ端末で、画面の離れた位置に小さい顔が4つある生成写真を検査しました。通常検出は顔1件・全身4件で68.04秒、詳細検出は顔4件・全身4件で334.82秒でした。詳細検出は4つの顔の参照範囲をすべて覆いました。[小さい顔の件数・範囲・処理時間](android10/full/small-subjects.json)
 
-タグのCIでは、Android 11 x86_64で71件、Android 15 x86_64で72件、Android 15のARM64命令変換環境で5件の端末試験が通りました。[タグの実行結果](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48252053172)
+1分間の可変フレームレートの生成動画では、書き出し後の720コマすべての画素を検査しました。表示時刻の差は0マイクロ秒で、AAC2814パケットの内容と時刻が一致しました。[1分間の保存動画の検査](android10/full/long-audit.json)
 
-配布用と同じタグからARM64のリリース構成を一時鍵で再ビルドしました。DEX・モデル・ネイティブライブラリなどの28項目のハッシュが配布用ARM64 APKと一致しました。Android 15の16 KiBページ環境で72件を実行し、ファイル選択から保存までの36コマとAAC全142パケットを確認しました。処理中にプロセスを停止した追加試験では、編集を開き直して保存した1080p動画の72コマ・AAC283パケットを照合しました。[72件の実行結果](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48252053207)・[別に実行した消灯・中断からの復旧](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48252059664)・[復号した映像と音声の数値](ci/recovered-full-48252053207.json)
+## CIと配布ファイル
 
-生成した37コマの動画で、一度画面外に出た対象が似た物体の近くに戻る場面を検査しました。AI追跡と軽量追跡のそれぞれで保存したMP4を復号し、見えている対象の画素が各コマのモザイク範囲に入ったことを確認しました。[各コマの測定値](ci/reentry-full-48252053207.json)
+JVM単体試験24件が合格しました。タグのCIではAndroid 11 x86_64で71件、Android 15 x86_64で72件、Android 15のARM64命令変換で5件の端末試験が通りました。[JVM](packaging/jvm-tests.json)・[タグのCI](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48252053172)
 
-Android 11の配布用ARM64 APKでは、アプリのプロセスを停止した状態から別アプリで写真を共有し、顔2件・全身2件が検出されるまでを画面から確認しました。同じプロセスが動いている状態で今度は動画を共有し、要確認区間の一覧に到達しました。Androidの共有先を選んだ後、ファイル選択や解析開始の操作は0回です。[起動状態とAPKの照合](arm64-android11/external/external-share.json)・[写真の共有先](arm64-android11/external/external-sharesheet-photo.png)・[動画の共有先](arm64-android11/external/external-sharesheet-video.png)
+別のCIでは一時鍵で同じタグのARM64リリース構成をビルドし、DEX・ライブラリ・モデル等28項目すべてのハッシュが配布用APKと一致しました。16 KiBページのAndroid 15で72件が通り、システムファイル選択から保存した36コマ・AAC142パケットを照合。追加の強制終了試験では編集を開き直して保存した1080p動画72コマとAAC283パケットが一致しました。[一時鍵の全件試験](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48252053207)・[独立した消灯・復旧試験](https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48252059664)・[復旧後の動画の測定](ci/recovered-full-48252053207.json)
 
-Android 11の最初の共有操作試験は4件中3件が合格。低速読み込みのキャンセル試験では、進捗画面のボタンを操作する前に取り込み画面が切り替わりました。Android 10では同じ共有試験4件が合格しました。[Android 11の初回結果](arm64-android11/sharing/first-run.json)
+同じ更新用の鍵で署名したARM64版と汎用版を、依頼者向けの保存先から再取得して元のファイルとバイト単位で照合しました。GitHubへの通常のファイル添付はHTTP 401で、公開Releaseの添付は0件です。[署名・権限・モデル](packaging/)・[再取得したAPKのサイズとSHA-256](packaging/distribution-readback.json)・[Releaseの公開状態](packaging/github-release.json)
 
-Android 10に配布用汎用APKをオフラインで新規インストールし、生成動画を保存して再生しました。3秒・36コマの出力にモザイクが焼き付いており、元動画のAAC142パケットと表示時刻が一致しました。2つの対象が交差する21コマと、画面外に出て戻る37コマも、保存したMP4を復号して確認しました。[保存・再生の実画面](android10/full/screenshots/)・[保存動画](android10/full/camera-export.mp4)・[交差時の画素と音声](android10/full/crossing-audit.json)・[再登場時の2種類の追跡](android10/full/reentry-audit.json)
+## 再試験
 
-配布用の2つのAPKは、依頼者向け保存先から再取得して元のバイト列と照合しました。[サイズとSHA-256](packaging/distribution-readback.json)
+配布APKを専用のオフラインエミュレータに入れ、リポジトリのルートから実行します。共有の試験は標準「ファイル」に生成素材を1件ずつ用意し、共有先一覧からアプリを選択します。保存済みMP4の検査はFFmpegとFFprobeを使用します。
 
-Android 11の配布用ARM64 APKで「写真・動画を選ぶ」から端末ストレージの生成動画を開き、2コマに手動枠を描きました。解析をキャンセルして再実行し、ホームに移動してから編集を開き直し、書き出して最後まで再生しました。初回は「最近使ったファイル」の選択後に編集画面へ到達できず、端末内の「Movies」フォルダから選ぶと成功しました。このエミュレータでは軽量追跡を使用します。保存MP4の全36コマでモザイクを検査し、AAC142パケットは内容・時刻とも元動画と一致しました。[2回の操作試験](arm64-android11/picked/attempts.json)・[配布用ARM64 APKの照合](arm64-android11/picked/environment.json)・[保存したMP4](arm64-android11/picked/picked-camera-export.mp4)・[画素と音声](arm64-android11/picked/picked-frame-audit.json)
-
-同じ配布用ARM64 APK・試験用APKのまま、エミュレータの画面遷移アニメーションを一時的に無効にして、遅い取り込みをキャンセルする試験を再実行しました。以前の編集を保持し、一時ファイルを削除して合格しました。試験後にアニメーション設定を元に戻しました。4つの共有試験の最終試行はすべて合格です。[初回の失敗と再試行を含む全結果](arm64-android11/sharing/summary.json)
-
-Android 11で共有元の一時許可をフォアグラウンドサービスが受け取った後、読み込み中にアプリのプロセスを強制停止しました。ランチャーから開き直すと「取り込みが中断されました。元のアプリからもう一度共有してください。」と表示され、「閉じる」で素材選択に戻りました。試験前後で共有ストレージの保存結果は増えていません。[強制停止後の確認](arm64-android11/interrupted-share.json)
-
-小さい顔が途中で初めて検出される6コマの動画では、冒頭3コマを要確認にし、未確認のままの保存を止めました。別の6コマの動画では2人のうち1人が見えなくなる中央2コマに要確認を表示しました。Android 10の配布用汎用APKで全面モザイクを選んで保存し、出力の画素と元のAAC各72パケットを確認しました。[冒頭の見落とし](android10/full/initial-faces-audit.json)・[遮蔽された顔](android10/full/face-dropout-audit.json)・[先頭の要確認コマの実画面](android10/full/screenshots/initial-review.png)
-
-## Android標準「ファイル」からの共有
-
-Android 11の標準「ファイル」で生成した写真を1枚選び、共有アイコンから「ぼかし手帖」を選択しました。停止していた配布用ARM64アプリが起動し、顔2件・全身2件を検出しました。続いて標準「ファイル」で動画を1本共有すると、同じプロセスで解析が始まり、要確認区間の一覧が表示されました。どちらも追加の素材選択や開始操作は0回でした。送信側は `com.google.android.documentsui` です。[写真を選択した実画面](arm64-android11/files-app/files-photo.png)・[動画の共有先一覧](arm64-android11/files-app/external-sharesheet-video.png)・[コールド起動と起動中の記録](arm64-android11/files-app/external-share.json)
-
-専用のオフラインエミュレータに配布APKをインストールし、リポジトリのルートで `ANDROID_SERIAL=<端末ID> python3 tools/test_shared_start.py --files-app build/files-share` と実行すると再試験できます。このモードは公開可能な生成素材を2つの一時フォルダに置き、Android標準「ファイル」の選択・共有を操作します。
+```sh
+ANDROID_SERIAL=emulator-5554 python3 tools/test_shared_start.py --files-app build/files-share
+python3 tools/audit_initial_faces.py --saved-file docs/tests/v0.19.1/android10/full/initial-faces-covered.mp4
+```

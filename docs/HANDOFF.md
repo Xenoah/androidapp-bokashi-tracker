@@ -2,6 +2,12 @@
 
 作業開始は2026年12月8日15時25分UTC。配布先は `Xenoah/androidapp-bokashi-tracker`。22時05分UTCに所有者が公開リポジトリとして作成し、作成順のpushを依頼した。以下には作成前の経緯も含む。
 
+## 2026年12月9日 18時締切の引き継ぎ
+
+Android 10の配布用汎用APKをオフラインで新規インストールし、端末試験71件すべてが合格しました。 Android 11の署名済みARM64 APKでは、標準「ファイル」の共有から写真・動画の解析、アプリ内ファイル選択からの保存・再生・36コマとAAC142パケットの一致を確認しました。Android 15の16 KiB環境では更新と共有先の登録を確認し、システムUI・ストレージの応答不良で共有画面の操作を完走できませんでした。物理端末の速度と動作は未測定です。[版別の通し試験・再試験コマンド](tests/v0.19.1/)
+
+再試験では対応する配布APKを入れた専用端末で、標準「ファイル」からの共有は `ANDROID_SERIAL=<端末ID> python3 tools/test_shared_start.py --files-app build/files-share`、生成素材の保存画素は `python3 tools/audit_initial_faces.py --saved-file <保存したMP4>` で確認します。Android 15の共有・保存は共有ストレージの動作する端末での実測が残っています。
+
 ## 2026年12月9日 16:48 JSTの配布
 
 v0.19.1を最新版として公開しました。公開タグのコミットは `bc5beb9d6c33acd8a2538694f71f217c00df5689`。タグは19個です。共有先からの写真・動画の自動解析、ホームに戻ったときの編集の復帰、要確認区間の一覧に対応しています。GitHub Releaseのファイル添付はHTTP 401で0件。署名済みARM64版と汎用版は依頼者向けの保存先から再取得して照合済みです。[Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.19.1)・[実画面と試験](tests/v0.19.1/)・[配布記録](releases/verified-apks.json)

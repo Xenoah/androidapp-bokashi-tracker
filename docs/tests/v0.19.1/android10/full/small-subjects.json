@@ -1,0 +1,36 @@
+{
+  "standard": {
+    "elapsed_ms": 68040,
+    "face_candidates": 1,
+    "person_candidates": 4,
+    "reference_face_coverage": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "reference_body_iou": [
+      0.6925494,
+      0.74676335,
+      0.7477403,
+      0.71088886
+    ]
+  },
+  "detailed": {
+    "elapsed_ms": 334820,
+    "face_candidates": 4,
+    "person_candidates": 4,
+    "reference_face_coverage": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "reference_body_iou": [
+      0.6925494,
+      0.74676335,
+      0.7251776,
+      0.71088886
+    ]
+  }
+}

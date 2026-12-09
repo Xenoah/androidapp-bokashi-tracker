@@ -1,0 +1,10 @@
+{
+  "api": 35,
+  "installed_apk_sha256": "ecea82ead1903028a61d6de0e8db40a7b1129aff0f7fedcbb03219d169269853",
+  "method": "Android Package Manager resolves only exported activities matching the implicit intent filter.",
+  "action_send_image_jpeg": "jp.local.bokashi/.ShareActivity",
+  "action_send_video_mp4": "jp.local.bokashi/.ShareActivity",
+  "action_send_application_pdf": null,
+  "action_send_multiple_image_jpeg": null,
+  "visible_sharesheet_test": "Package resolution alone does not verify appearance, launch or processing."
+}
