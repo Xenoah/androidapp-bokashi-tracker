@@ -86,7 +86,7 @@ open class StudioActivity : Activity() {
         setContentView(scroll)
         val bar = row()
         bar.addView(
-            ImageView(this).apply { setImageResource(jp.local.bokashi.R.drawable.ic_app) },
+            ImageView(this).apply { setImageResource(jp.local.bokashi.R.mipmap.ic_launcher) },
             dp(29),
             dp(29),
         )
