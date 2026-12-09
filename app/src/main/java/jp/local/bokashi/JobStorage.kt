@@ -106,11 +106,16 @@ open class JobStorage(val context: Context, private val name: String) {
                 return
             }
             val editId = prefs.getString("pendingEdit", null)
-            if (result.getOrThrow() && (editId == null || editId == currentEditId())) {
-                val message =
-                    if (name == "photo") "「Pictures/Bokashi」に写真を保存しました。"
-                    else "「Movies/Bokashi」に動画を保存しました。"
-                finish(JobState("done", message, 100, uri.toString()))
+            if (result.getOrThrow()) {
+                val folder = if (name == "photo") "Pictures/Bokashi" else "Movies/Bokashi"
+                if (editId != null && editId == currentEditId()) {
+                    val item = if (name == "photo") "写真" else "動画"
+                    finish(JobState("done", "「${folder}」に${item}を保存しました。", 100, uri.toString()))
+                } else {
+                    // Older versions did not record the editing session that owned the URI.
+                    val kept = JobState("interrupted", "前回の出力は「${folder}」にあります。現在の編集を続けられます。")
+                    check(write(kept).remove("pending").remove("pendingEdit").commit())
+                }
                 return
             }
             check(prefs.edit().remove("pending").remove("pendingEdit").commit())

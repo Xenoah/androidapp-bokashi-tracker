@@ -45,6 +45,7 @@ class RecoveryTest {
                         assertTrue(it.moveToFirst())
                         assertEquals(0, it.getInt(0))
                     }
+                restored.finish(JobState("done", "保存しました", 100, output.toString()))
             } finally {
                 resolver.delete(output, null, null)
             }
@@ -67,6 +68,8 @@ class RecoveryTest {
     @Test
     fun aPublishedPhotoIsRecoveredWithoutDuplicatingOrDeletingIt() {
         val store = PhotoStore(ctx)
+        store.recover()
+        store.prepare(null, listOf(Box(.2f, .3f, .7f, .8f)), 7)
         val src = Pictures.sample()
         val saved =
             try {

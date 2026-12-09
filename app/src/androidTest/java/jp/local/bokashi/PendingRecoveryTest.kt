@@ -103,8 +103,18 @@ class PendingRecoveryTest {
 
     @Test
     fun aFinishedOutputFromAnEarlierPhotoIsPreservedWithoutAttachingItToANewerEdit() {
+        verifyPreviousPhoto(legacy = false)
+    }
+
+    @Test
+    fun aPublishedPhotoFromAnOlderAppWithoutAnOwnerStaysInPictures() {
+        verifyPreviousPhoto(legacy = true)
+    }
+
+    private fun verifyPreviousPhoto(legacy: Boolean) {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val store = PhotoStore(ctx)
+        store.recover()
         val boxes = listOf(Box(.2f, .3f, .8f, .7f))
         store.prepare(null, boxes, 7)
         val source = Pictures.sample()
@@ -116,10 +126,13 @@ class PendingRecoveryTest {
             }
         try {
             store.state(JobState("photo", "保存中", 99))
+            if (legacy) assertTrue(store.prefs.edit().remove("pendingEdit").commit())
             val newEdit = store.prepare(null, emptyList(), 5)
             store.recover()
             assertEquals(newEdit, store.request()?.id)
-            assertNotEquals(saved.toString(), store.state().output)
+            assertEquals("interrupted", store.state().phase)
+            assertTrue(store.state().message.contains("Pictures/Bokashi"))
+            assertTrue(store.state().output.isEmpty())
             assertFalse(store.prefs.contains("pending"))
             ctx.contentResolver.openInputStream(saved)!!.use { assertTrue(it.read() >= 0) }
         } finally {
