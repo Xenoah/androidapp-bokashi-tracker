@@ -49,6 +49,24 @@ def visible_edges(i, frame, original, encoded):
                 preserved_contrasting_pairs=sum(abs(encoded[j]-encoded[k]) > .75*abs(original[j]-original[k])
                                                for j,k in pairs))
 
+def reviewed_grid(i, src, saved):
+    # Strength 10 in a 320 x 192 frame produces 18-pixel cells. Sample each
+    # textured cell independently of the tracker, also outside the camera lens.
+    differences = []
+    original_errors = []
+    for y in range(0, h, 18):
+        for x in range(0, w, 18):
+            right, bottom = min(w, x+18), min(h, y+18)
+            offsets = [i*w*h + row*w+col for row in range(y, bottom) for col in range(x, right)]
+            mean = sum(src[j] for j in offsets)/len(offsets)
+            if sum(abs(src[j]-mean) for j in offsets)/len(offsets) < 8:
+                continue
+            inside = [i*w*h+row*w+col for row in range(y+2,bottom-2,3) for col in range(x+2,right-2,3)]
+            differences.extend(abs(saved[j]-mean) for j in inside)
+            original_errors.extend(abs(src[j]-mean) for j in inside)
+    assert differences
+    return round(statistics.mean(differences), 3), round(statistics.mean(original_errors), 3)
+
 original = decode(source)
 assert len(original) == w * h * 21
 verified = {}
@@ -67,7 +85,12 @@ for name, track in report.items():
         after = texture(decoded, pixels)
         mae = statistics.mean(abs(original[j] - decoded[j]) for j in pixels)
         edge = visible_edges(i, frame, original, decoded)
-        if mae < 6 or after > .78 * before or edge["outside_mask_pixels"] > 0:
+        grid_ok = True
+        if frame["review"]:
+            encoded_error, original_error = reviewed_grid(i, original, decoded)
+            edge.update(reviewed_cell_mae=encoded_error, original_cell_mae=original_error)
+            grid_ok = encoded_error < 5 and encoded_error < .4*original_error
+        if not grid_ok or mae < 6 or after > .78 * before or edge["outside_mask_pixels"] > 0:
             failures.append([name, i])
         rows.append(dict(frame=i, review=frame["review"], selected_iou=round(frame["iou"], 3),
                          target_texture_before=round(before, 3), target_texture_after=round(after, 3),
