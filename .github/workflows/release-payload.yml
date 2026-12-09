@@ -70,6 +70,7 @@ jobs:
             cat "$PWD/build/release-payload/comparison.json"
             test "$(adb -s emulator-5554 shell getconf PAGE_SIZE | tr -d '\r')" = 16384
             ANDROID_SERIAL=emulator-5554 BOKASHI_TEST_ARM64_APK="$RUNNER_TEMP/arm64-ci.apk" BOKASHI_SIGNED_TEST_APK="$RUNNER_TEMP/arm64-driver.apk" bash "$RUNNER_TEMP/tag-source/tools/test_arm_bridge.sh" "$PWD/build/release-payload/android"
+            ANDROID_SERIAL=emulator-5554 bash tools/test_release_background.sh "$PWD/build/release-payload/background"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
