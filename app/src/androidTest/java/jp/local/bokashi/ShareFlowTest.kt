@@ -71,8 +71,10 @@ class ShareFlowTest {
     }
 
     private fun choose(kind: String) {
+        val chooser = java.util.regex.Pattern.compile("""(?:android|com\.(?:google\.)?android\.intentresolver)""")
+        val target = By.pkg(chooser).text("ぼかし手帖")
         val item =
-            device.wait(Until.findObject(By.text("ぼかし手帖")), 30_000)
+            device.wait(Until.findObject(target), 30_000)
                 ?: run {
                     device.swipe(
                         device.displayWidth / 2,
@@ -81,9 +83,10 @@ class ShareFlowTest {
                         device.displayHeight / 4,
                         20,
                     )
-                    requireNotNull(device.wait(Until.findObject(By.text("ぼかし手帖")), 30_000))
+                    requireNotNull(device.wait(Until.findObject(target), 30_000))
                 }
-        assertNotEquals(ctx.packageName, item.applicationPackage)
+        assertTrue(chooser.matcher(item.applicationPackage).matches())
+        device.waitForIdle(500)
         TestEvidence.write(ctx, "sharesheet-$kind.png", "image/png") { output ->
             val screen = requireNotNull(inst.uiAutomation.takeScreenshot())
             try {
@@ -95,9 +98,9 @@ class ShareFlowTest {
         // Sharesheet can replace its predicted-target row as app icons arrive.
         await("choose app on system sharesheet", 30_000) {
             try {
-                val current = device.findObject(By.text("ぼかし手帖"))
+                val current = device.findObject(target)
                 current != null &&
-                    current.applicationPackage != ctx.packageName &&
+                    chooser.matcher(current.applicationPackage).matches() &&
                     current.let {
                         it.click()
                         true

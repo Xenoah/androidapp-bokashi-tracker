@@ -63,7 +63,8 @@ def choose(kind):
 
     def target(nodes):
         return next((n.attrib for n in nodes if n.get("text") == "ぼかし手帖"
-                     and n.get("package") not in (package, package + ".test")), None)
+                     and n.get("package") in ("android", "com.android.intentresolver",
+                                              "com.google.android.intentresolver")), None)
 
     try:
         choice = poll(target, 24)
