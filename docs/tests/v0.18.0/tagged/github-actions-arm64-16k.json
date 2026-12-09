@@ -1,0 +1,14 @@
+{
+  "headSha": "dc8facc3fd030d038344d9997fcf0bc61246d107",
+  "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48204786672",
+  "status": "completed",
+  "conclusion": "success",
+  "build_type": "debug",
+  "guest": "Android 15 x86_64 with ARM64 translation",
+  "page_size": 16384,
+  "ram_mib": 4096,
+  "cases": 5,
+  "offline": true,
+  "verification": "independent frame and audio check",
+  "artifact_id": "16238710250"
+}
