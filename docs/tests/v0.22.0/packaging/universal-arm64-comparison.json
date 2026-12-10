@@ -1,0 +1,16 @@
+{
+  "source": "0dae9fd18126e370351eec06a9a21a1589bd8caf",
+  "universal_sha256": "810181265bec1675c80d53fffc3dc1842db3eca14a8b9cc1fd32b354a86fb622",
+  "arm64_sha256": "96c3cf9ada2e6f9259cf1d9402f93f8af88fb15ade603fc7028aca453a4b28f1",
+  "arm64_entries": 32,
+  "universal_entries": 38,
+  "different_shared_entries": [],
+  "universal_only_entries": [
+    "lib/armeabi-v7a/libc++_shared.so",
+    "lib/armeabi-v7a/libopencv_java4.so",
+    "lib/x86/libc++_shared.so",
+    "lib/x86/libopencv_java4.so",
+    "lib/x86_64/libc++_shared.so",
+    "lib/x86_64/libopencv_java4.so"
+  ]
+}
