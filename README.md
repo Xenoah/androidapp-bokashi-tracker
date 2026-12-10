@@ -4,7 +4,7 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 
 ## Androidへのインストール
 
-最新版は **v0.21.0** です。動画で要確認になった時間帯を選び、一度囲んだ対象を前後のコマで隠せます。GitHubのAPK添付先はHTTP 401を返しました。正式署名のARM64版と汎用版は依頼者のLibraryに保存し、再取得したファイルを全バイト照合しました。[v0.21.0 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.21.0)・[APKとSHA-256](docs/tests/v0.21.0/packaging/packages.json)
+最新版は **v0.22.0** です。GitHubへのAPK添付はHTTP 401でした。正式署名のARM64版と汎用版は依頼者のLibraryに保存し、双方とも再取得して全バイトを照合しました。[v0.22.0 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.22.0)・[署名と試験](docs/tests/v0.22.0/)
 
 動画で自動検出を使う場合は、解析後に最初の自動検出コマの範囲を確認します。小さい顔が動画の最後まで見つからないことがあります。顔や全身の数が分かる素材では最低人数を指定すると、不足する各コマが「要確認」になります。GitHubでソース・実画面・試験結果を確認できます。v0.18.0では、左右反転した写真で全身のモザイクから靴先が出る問題を修正しました。[前後の保存画像と測定結果](docs/tests/v0.18.0/mirror/)・[配布履歴](docs/releases/README.md)
 
@@ -17,6 +17,16 @@ Android 11 の Google x86_64 エミュレータで ARM64 版を実行した場�
 64ビットARMのスマートフォンには、配布ファイルのうち名前が `-arm64.apk` で終わるものを使います。端末の種類が分からない場合は、ファイル名に `-arm64` が付かない汎用APKを選べます。Android 10以降が必要です。
 
 ダウンロードしたAPKを端末で開き、「インストール」を押します。初めての配布元で確認が出たときは、開いたファイルアプリまたはブラウザに対する許可を確認してください。更新時は新しい版のAPKを同じ手順で開きます。[Androidの配布元ごとのインストール設定](https://developer.android.com/distribute/marketing-tools/alternative-distribution?hl=ja#unknown-sources)
+
+## 後ろ姿まで頭を隠す
+
+動画を開き、「顔を検出」の下の「後ろ向きの頭も追跡」をオンにして「動画を解析する」を押します。顔が見えるコマを基準に、体の位置と服の色が続く前後のコマで頭にモザイクをかけます。
+
+| 追跡の設定 | 最後の後ろ姿 |
+| --- | --- |
+| <img src="docs/tests/v0.22.0/android10/turnaround-setting.png" width="230" alt="後ろ向きの頭も追跡を選んだ編集画面"> | <img src="docs/tests/v0.22.0/android10/turnaround-rear-preview.png" width="230" alt="後ろ姿の頭にモザイクをかけた保存前のプレビュー"> |
+
+人物が重なる、場面が切り替わるなど、追跡が曖昧になった区間は要確認に残ります。全編で一度も顔を検出できない人や、同じ服の別人が同じ位置に入る場合は見落とすことがあります。保存前に連続プレビューで確認してください。
 
 ## 動画の要確認区間を修正する
 

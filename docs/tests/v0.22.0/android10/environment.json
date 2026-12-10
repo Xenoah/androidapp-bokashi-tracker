@@ -1,0 +1,13 @@
+{
+  "guest": [
+    "Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys",
+    "4096",
+    "    primaryCpuAbi=x86_64",
+    "    versionCode=27 minSdk=29 targetSdk=35",
+    "    versionName=0.22.0"
+  ],
+  "apk": "bokashi-0.22.0.apk",
+  "installed_sha256": "810181265bec1675c80d53fffc3dc1842db3eca14a8b9cc1fd32b354a86fb622",
+  "network": "Active default network: none",
+  "install": "adb install -r over the signed x86_64 QA candidate"
+}

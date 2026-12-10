@@ -2,6 +2,10 @@
 
 作業開始は2026年12月8日15時25分UTC。配布先は `Xenoah/androidapp-bokashi-tracker`。22時05分UTCに所有者が公開リポジトリとして作成し、作成順のpushを依頼した。以下には作成前の経緯も含む。
 
+## v0.22.0 振り向き追跡
+
+GitHubへのAPK添付はHTTP 401でした。正式署名のARM64版と汎用版は依頼者のLibraryに保存し、双方とも再取得して全バイトを照合しました。[検証結果](tests/v0.22.0/)・[Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.22.0)
+
 ## v0.21.0 動画の区間修正
 
 要確認の時間帯から対象を一度囲み、前後に届いた枠を確認して確定できます。遮蔽で止まった部分は要確認として残り、その区間だけ全面モザイクにできます。配布用の2種類のAPKで、生成映像の保存画素・音声を原本と照合しました。[実画面・残る制限・再試験手順](tests/v0.21.0/)・[配布記録](releases/verified-apks.json)

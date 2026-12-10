@@ -1,0 +1,19 @@
+{
+  "outline_gestures": 1,
+  "seed_frame": 1,
+  "initial_gaps": [
+    0,
+    1,
+    2
+  ],
+  "after_outline_gaps": [],
+  "confirmed_track": [
+    0,
+    2
+  ],
+  "full_frames": [],
+  "final_gaps": [],
+  "export_blocked_until_review": true,
+  "original_masks_preserved": true,
+  "saved_and_opened_in_player": true
+}

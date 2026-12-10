@@ -1,5 +1,9 @@
 # 配布履歴
 
+## v0.22.0 振り向き追跡
+
+GitHubへのAPK添付はHTTP 401でした。正式署名のARM64版と汎用版は依頼者のLibraryに保存し、双方とも再取得して全バイトを照合しました。[検証結果](../tests/v0.22.0/)・[Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.22.0)
+
 ## GitHub Releasesの配布状況
 
 動画版の旧APKは配布を保留しています。2人が写る生成動画で、小さな顔が初めて検出される前の3コマを要確認にせず保存できました。0.12.1候補の署名済みAPKで再現し、保存MP4の画素をFFmpegでも確認しました。 v0.8.0〜v0.12.0にも同じ判定があるため、以前用意した配布キットからの公開を停止しました。[再現試験](../tests/initial-face-baseline/README.md)

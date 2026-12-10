@@ -163,5 +163,16 @@
     "github_release_url": "https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.21.0",
     "github_uploaded_assets": 0,
     "verification": "../tests/v0.21.0/"
+  },
+  "v0.22.0": {
+    "version": "v0.22.0",
+    "tested_build_source": "0dae9fd18126e370351eec06a9a21a1589bd8caf",
+    "public_git_commit": "0dae9fd18126e370351eec06a9a21a1589bd8caf",
+    "signing_certificate_sha256": "0fef58033a9a042c89e5437082273a5648b76455936630fba5f463fee54aab79",
+    "apk_sha256": {
+      "bokashi-0.22.0-arm64.apk": "96c3cf9ada2e6f9259cf1d9402f93f8af88fb15ade603fc7028aca453a4b28f1",
+      "bokashi-0.22.0.apk": "810181265bec1675c80d53fffc3dc1842db3eca14a8b9cc1fd32b354a86fb622"
+    },
+    "evidence": "docs/tests/v0.22.0/"
   }
 }

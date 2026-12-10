@@ -1,0 +1,17 @@
+{
+  "guest": [
+    "google/sdk_gphone_x86_64/generic_x86_64_arm64:11/RSR1.240422.006/12134477:userdebug/dev-keys",
+    "4096",
+    "    primaryCpuAbi=arm64-v8a",
+    "    versionCode=27 minSdk=29 targetSdk=35",
+    "    versionName=0.22.0"
+  ],
+  "previous_version": "v0.21.0",
+  "previous_installed_sha256": "aa6f4e25db8a5b468d0813f81592c7bcd26ceb0bc2ba7995d20aee1c8e74d6eb",
+  "after_installed_sha256": "96c3cf9ada2e6f9259cf1d9402f93f8af88fb15ade603fc7028aca453a4b28f1",
+  "source": "0dae9fd18126e370351eec06a9a21a1589bd8caf",
+  "certificate_sha256": "0fef58033a9a042c89e5437082273a5648b76455936630fba5f463fee54aab79",
+  "physical_device": false,
+  "network": "Active default network: none",
+  "verification": "Re-read the installed APK after PackageManager interrupted the adb install response. Version, actual installed ABI and SHA-256 reflect the upgraded package."
+}

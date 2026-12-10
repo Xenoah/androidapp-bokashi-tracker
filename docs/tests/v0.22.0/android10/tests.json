@@ -1,0 +1,30 @@
+{
+  "runs": [
+    {
+      "file": "runner.txt",
+      "declared": 2,
+      "ended": true,
+      "status_counts": {
+        "passed": 2
+      }
+    }
+  ],
+  "unique_cases": 2,
+  "latest_counts": {
+    "passed": 2
+  },
+  "attempts": {
+    "jp.local.bokashi.EditorFlowTest#followTurningHeadFromTheFirstRearViewThroughTheLastAndSave": [
+      {
+        "file": "runner.txt",
+        "status": "passed"
+      }
+    ],
+    "jp.local.bokashi.TurnReplacementTest#replacementWithDifferentClothingCannotInheritTheHeadMask": [
+      {
+        "file": "runner.txt",
+        "status": "passed"
+      }
+    ]
+  }
+}

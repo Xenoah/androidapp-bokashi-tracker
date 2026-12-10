@@ -1,0 +1,28 @@
+{
+  "system": "Android 11 Google APIs x86_64 emulator, ARM64 native bridge",
+  "official_apk_updated": true,
+  "installed_sha256": "96c3cf9ada2e6f9259cf1d9402f93f8af88fb15ade603fc7028aca453a4b28f1",
+  "signed_universal_tested_on": "Android 10 x86_64",
+  "local_arm64_picker_export_completed": false,
+  "attempts": [
+    {
+      "guest": "seeded, 2 guest CPUs",
+      "installed_version": "0.22.0",
+      "shared_storage": "private mounted null",
+      "instrumentation_cases_started": 0
+    },
+    {
+      "guest": "separate seeded copy, 1 guest CPU",
+      "shared_storage": "private mounted null"
+    },
+    {
+      "guest": "fresh userdata, 4 guest CPUs",
+      "system_after_boot": [
+        "Service activity: not found",
+        "Service connectivity: not found",
+        "Service mount: not found"
+      ]
+    }
+  ],
+  "reproduced_on_physical_device": false
+}

@@ -1,0 +1,54 @@
+{
+  "headSha": "0dae9fd18126e370351eec06a9a21a1589bd8caf",
+  "headBranch": "v0.22.0",
+  "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48564353491",
+  "conclusion": "success",
+  "build": "CI debug APKs with temporary signing keys",
+  "jobs": [
+    {
+      "name": "verify (35, arm64-v8a, arm64)",
+      "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48564353491/job/149214928616",
+      "conclusion": "success",
+      "declared_cases": 5,
+      "test_status_counts": {
+        "passed": 5
+      },
+      "turning_cases": {},
+      "junit_success_lines": [
+        "OK (5 tests)"
+      ]
+    },
+    {
+      "name": "verify (30, x86_64, full)",
+      "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48564353491/job/149214929430",
+      "conclusion": "success",
+      "declared_cases": 80,
+      "test_status_counts": {
+        "passed": 80
+      },
+      "turning_cases": {
+        "followTurningHeadFromTheFirstRearViewThroughTheLastAndSave": "passed",
+        "replacementWithDifferentClothingCannotInheritTheHeadMask": "passed"
+      },
+      "junit_success_lines": [
+        "OK (80 tests)"
+      ]
+    },
+    {
+      "name": "verify (35, x86_64, full)",
+      "url": "https://github.com/Xenoah/androidapp-bokashi-tracker/actions/runs/48564353491/job/149214929883",
+      "conclusion": "success",
+      "declared_cases": 81,
+      "test_status_counts": {
+        "passed": 81
+      },
+      "turning_cases": {
+        "followTurningHeadFromTheFirstRearViewThroughTheLastAndSave": "passed",
+        "replacementWithDifferentClothingCannotInheritTheHeadMask": "passed"
+      },
+      "junit_success_lines": [
+        "OK (81 tests)"
+      ]
+    }
+  ]
+}

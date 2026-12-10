@@ -1,0 +1,217 @@
+{
+  "frames": [
+    {
+      "frame": 0,
+      "orientation": "rear",
+      "head": {
+        "change_mae": 47.409,
+        "source_flat": 0.1903,
+        "saved_flat": 0.9458
+      },
+      "unselected_clothes": {
+        "change_mae": 1.746,
+        "source_flat": 0.5546,
+        "saved_flat": 0.5741
+      }
+    },
+    {
+      "frame": 1,
+      "orientation": "rear",
+      "head": {
+        "change_mae": 48.48,
+        "source_flat": 0.1853,
+        "saved_flat": 0.9255
+      },
+      "unselected_clothes": {
+        "change_mae": 1.757,
+        "source_flat": 0.5545,
+        "saved_flat": 0.5741
+      }
+    },
+    {
+      "frame": 2,
+      "orientation": "profile",
+      "head": {
+        "change_mae": 51.73,
+        "source_flat": 0.1903,
+        "saved_flat": 0.8849
+      },
+      "unselected_clothes": {
+        "change_mae": 2.773,
+        "source_flat": 0.6311,
+        "saved_flat": 0.6648
+      }
+    },
+    {
+      "frame": 3,
+      "orientation": "front",
+      "head": {
+        "change_mae": 51.182,
+        "source_flat": 0.1663,
+        "saved_flat": 0.9821
+      },
+      "unselected_clothes": {
+        "change_mae": 2.334,
+        "source_flat": 0.5948,
+        "saved_flat": 0.6371
+      }
+    },
+    {
+      "frame": 4,
+      "orientation": "profile",
+      "head": {
+        "change_mae": 44.892,
+        "source_flat": 0.1724,
+        "saved_flat": 0.955
+      },
+      "unselected_clothes": {
+        "change_mae": 1.623,
+        "source_flat": 0.6406,
+        "saved_flat": 0.6438
+      }
+    },
+    {
+      "frame": 5,
+      "orientation": "rear",
+      "head": {
+        "change_mae": 47.222,
+        "source_flat": 0.1853,
+        "saved_flat": 0.9514
+      },
+      "unselected_clothes": {
+        "change_mae": 1.037,
+        "source_flat": 0.5542,
+        "saved_flat": 0.5549
+      }
+    },
+    {
+      "frame": 6,
+      "orientation": "rear",
+      "head": {
+        "change_mae": 48.924,
+        "source_flat": 0.1853,
+        "saved_flat": 0.9557
+      },
+      "unselected_clothes": {
+        "change_mae": 1.018,
+        "source_flat": 0.5542,
+        "saved_flat": 0.5546
+      }
+    },
+    {
+      "frame": 7,
+      "orientation": "rear",
+      "head": {
+        "change_mae": 52.877,
+        "source_flat": 0.1853,
+        "saved_flat": 0.9828
+      },
+      "unselected_clothes": {
+        "change_mae": 0.676,
+        "source_flat": 0.5542,
+        "saved_flat": 0.5537
+      }
+    },
+    {
+      "frame": 8,
+      "orientation": "rear",
+      "head": {
+        "change_mae": 47.32,
+        "source_flat": 0.1853,
+        "saved_flat": 0.9544
+      },
+      "unselected_clothes": {
+        "change_mae": 0.623,
+        "source_flat": 0.5542,
+        "saved_flat": 0.5545
+      }
+    },
+    {
+      "frame": 9,
+      "orientation": "profile",
+      "head": {
+        "change_mae": 44.48,
+        "source_flat": 0.1749,
+        "saved_flat": 0.9723
+      },
+      "unselected_clothes": {
+        "change_mae": 0.482,
+        "source_flat": 0.6333,
+        "saved_flat": 0.6375
+      }
+    },
+    {
+      "frame": 10,
+      "orientation": "front",
+      "head": {
+        "change_mae": 52.57,
+        "source_flat": 0.1546,
+        "saved_flat": 0.9477
+      },
+      "unselected_clothes": {
+        "change_mae": 0.443,
+        "source_flat": 0.6059,
+        "saved_flat": 0.6057
+      }
+    },
+    {
+      "frame": 11,
+      "orientation": "profile",
+      "head": {
+        "change_mae": 52.127,
+        "source_flat": 0.1749,
+        "saved_flat": 0.9477
+      },
+      "unselected_clothes": {
+        "change_mae": 0.571,
+        "source_flat": 0.6337,
+        "saved_flat": 0.6409
+      }
+    },
+    {
+      "frame": 12,
+      "orientation": "rear",
+      "head": {
+        "change_mae": 47.271,
+        "source_flat": 0.1853,
+        "saved_flat": 0.9483
+      },
+      "unselected_clothes": {
+        "change_mae": 0.568,
+        "source_flat": 0.5542,
+        "saved_flat": 0.5639
+      }
+    }
+  ],
+  "pts_seconds": [
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    1.0,
+    1.2,
+    1.4,
+    1.6,
+    1.8,
+    2.0,
+    2.2,
+    2.4
+  ],
+  "audio": {
+    "identical_audio_packets_by_track": [
+      123
+    ],
+    "max_audio_pts_drift_seconds": 0.0,
+    "presentation_duration_seconds": 2.6
+  },
+  "replacement_review": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ]
+}
