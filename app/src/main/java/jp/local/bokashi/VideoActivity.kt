@@ -607,6 +607,13 @@ class VideoActivity : StudioActivity() {
             }
         )
         add(options)
+        if (project.faces) {
+            add(checkbox("後ろ向きの頭も追跡", project.turnHeads) {
+                change(project.copy(turnHeads = it))
+                draw()
+            })
+            if (project.turnHeads) add(text("顔が見えるコマから前後に体の動きをたどり、後頭部まで広く隠します。重なりや見失いは要確認になります。", 14, muted))
+        }
         if (project.faces || project.people) {
             val limits = buildList {
                 if (project.faces && project.minimumFaces > 0) add("顔 ${project.minimumFaces}件")

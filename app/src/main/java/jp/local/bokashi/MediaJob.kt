@@ -259,6 +259,7 @@ class MediaJob : Service() {
                                     p.minimumFaces,
                                     p.minimumPeople,
                                     p.entrySource,
+                                    p.turnHeads,
                                 )
                             check()
                             video.writePlan(p, plan)

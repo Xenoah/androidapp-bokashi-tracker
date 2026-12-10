@@ -714,6 +714,64 @@ class EditorFlowTest {
         }
     }
 
+    @Test fun followTurningHeadFromTheFirstRearViewThroughTheLastAndSave() {
+        grantNotification()
+        val store = VideoStore(ctx)
+        val before = store.project()?.id
+        withPickedSample(true, testAsset = "turnaround.mp4", automaticFaces = true) {
+            await(12 * 60_000L) { store.project()?.id != before && store.state().phase == "ready" }
+            val ordinary = requireNotNull(store.plan(requireNotNull(store.project())))
+            assertTrue(0 in ordinary.gaps && ordinary.frames[0].boxes.isEmpty())
+            assertTrue(ordinary.frames[3].boxes.isNotEmpty())
+            click("後ろ向きの頭も追跡")
+            await { store.project()?.turnHeads == true && store.state().phase == "idle" }
+            click("動画を解析する")
+            await(20 * 60_000L) { store.state().phase in listOf("ready", "error") }
+            assertEquals(store.state().message, "ready", store.state().phase)
+            val plan = requireNotNull(store.plan(requireNotNull(store.project())))
+            val rows = JSONArray()
+            for ((i, mark) in plan.frames.withIndex()) {
+                rows.put(JSONObject().put("frame", i).put("issue", mark.issue).put("boxes",
+                    JSONArray(mark.boxes.map { listOf(it.left, it.top, it.right, it.bottom) })))
+            }
+            TestEvidence.write(ctx, "turnaround-frames.json", "application/json") { stream ->
+                stream.write(JSONObject().put("baseline_gaps", JSONArray(ordinary.gaps))
+                    .put("frames", rows).toString(2).toByteArray())
+            }
+            assertEquals(rows.toString(), emptyList<Int>(), plan.gaps)
+            assertEquals(13, plan.frames.size)
+            for ((i, mark) in plan.frames.withIndex()) {
+                val x = (141 + 9*i) / 480f
+                assertTrue("head at frame $i", mark.boxes.any { it.contains(x, 35f/320) })
+                assertFalse("lower body at frame $i", mark.boxes.any { it.contains(x, .75f) })
+            }
+            assertEquals("", store.state().output)
+            assertFalse(find("動画を書き出す").isEnabled)
+            click("このコマの検出範囲を確認")
+            click("範囲を確認した")
+            device.findEditorLabel("後ろ向きの頭も追跡")
+            TestEvidence.recordGeneratedEditor("turnaround-setting.png")
+            click("連続プレビューで確認")
+            find("追跡結果を再生")
+            await { device.hasObject(By.text("最初から再生")) }
+            TestEvidence.recordGeneratedEditor("turnaround-rear-preview.png")
+            click("編集に戻る")
+            click("動画を書き出す")
+            device.findEditorLabel("全面モザイク 0コマ", contains = true)
+            click("書き出す")
+            await { store.state().phase in listOf("done", "error") }
+            assertEquals(store.state().message, "done", store.state().phase)
+            val output = android.net.Uri.parse(store.state().output)
+            try {
+                TestEvidence.write(ctx, "turnaround-saved.mp4", "video/mp4") { stream ->
+                    requireNotNull(ctx.contentResolver.openInputStream(output)).use { it.copyTo(stream) }
+                }
+                click("保存した動画を再生")
+                find("保存した動画")
+            } finally { ctx.contentResolver.delete(output, null, null) }
+        }
+    }
+
     @Test fun correctThreeInitialFramesWithOneOutline() = exerciseInterval(false)
 
     @Test fun leaveAnOcclusionForReviewAndCoverOnlyTheUnresolvedSpan() = exerciseInterval(true)

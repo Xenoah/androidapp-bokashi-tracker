@@ -205,3 +205,9 @@ for file in interval-both-directions.mp4 interval-both-directions.json interval-
   "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/intervals/$file"
 done
 python3 tools/audit_interval.py "$test_dir/intervals" | tee "$test_dir/interval-audit.json"
+
+mkdir -p "$test_dir/turnaround"
+for file in turnaround-frames.json turn-replacement.json turnaround-saved.mp4 turnaround-setting.png turnaround-rear-preview.png; do
+  "${device_adb[@]}" pull "/sdcard/Download/BokashiTests/$run_id/$file" "$test_dir/turnaround/$file"
+done
+python3 tools/audit_turnaround.py "$test_dir/turnaround" | tee "$test_dir/turnaround-audit.json"

@@ -18,9 +18,9 @@ internal class DetectionReview(size: Int) {
         starts[index] = startsShot
     }
 
-    fun belowMinimum(index: Int, minimumFaces: Int, minimumPeople: Int): String {
+    fun belowMinimum(index: Int, minimumFaces: Int, minimumPeople: Int, detectedFaces: Int = faceCounts[index]): String {
         val counts = buildList {
-            if (faceCounts[index] < minimumFaces) add("顔 ${faceCounts[index]} / ${minimumFaces}件")
+            if (detectedFaces < minimumFaces) add("顔 ${detectedFaces} / ${minimumFaces}件")
             if (personCounts[index] < minimumPeople)
                 add("全身 ${personCounts[index]} / ${minimumPeople}件")
         }

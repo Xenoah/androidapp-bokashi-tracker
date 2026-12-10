@@ -259,6 +259,11 @@ object MovieCodec {
         }
     }
 
+    private data class TurnFrame(
+        val candidates: MutableList<Candidate>?, val rawFaces: Int, val anchor: Boolean,
+        val cut: Boolean, var uncertain: Boolean = false,
+    )
+
     fun analyze(
         ctx: Context,
         uri: Uri,
@@ -274,6 +279,7 @@ object MovieCodec {
         minimumFaces: Int = 0,
         minimumPeople: Int = 0,
         entrySource: String = "",
+        turnHeads: Boolean = false,
     ): Plan {
         require(minimumFaces >= 0 && minimumPeople >= 0)
         val marks = ArrayList<FrameMark>(info.times.size)
@@ -284,6 +290,36 @@ object MovieCodec {
         var failed = false
         var includeAi = true
         var hasAnchor = false
+        val turnFrames = if (faces && turnHeads) ArrayList<TurnFrame>(info.times.size) else null
+        val headTracker = turnFrames?.let { timeline ->
+            TurnHeads { frame, observed, mask ->
+                val row = requireNotNull(timeline[frame].candidates)
+                if (observed == null) row += Candidate(mask, "face", 0f)
+                else {
+                    val i = row.indexOf(observed)
+                    row[i] = observed.copy(box = mask)
+                }
+            }
+        }
+
+        fun automatic(index: Int, base: FrameMark, candidates: List<Candidate>, rawFaces: Int,
+                      anchor: Boolean, cut: Boolean, uncertain: Boolean = false): FrameMark {
+            val boxes = base.boxes.toMutableList()
+            for (c in candidates) if (boxes.none { it.overlap(c.box) > .8f }) boxes += c.box
+            val reviewed = requireNotNull(review)
+            reviewed.observe(index, candidates, anchor || cut)
+            val missing = continuity.update(candidates, anchor || cut)
+            var issue = base.issue
+            if (candidates.isEmpty() && boxes.isEmpty()) issue = "検出候補がありません"
+            else if (missing > 0) issue = "検出した対象が途切れました（${missing}件）"
+            if (issue.isEmpty() && (minimumFaces > 0 || minimumPeople > 0)) {
+                issue = reviewed.belowMinimum(index, if (faces) minimumFaces else 0,
+                    if (people) minimumPeople else 0, rawFaces)
+            }
+            if (uncertain && issue.isEmpty()) issue = "人物を区別できません。頭の位置を確認してください"
+            if (cut && !anchor) issue = "場面が変わりました"
+            return base.copy(boxes = boxes, issue = issue)
+        }
         val signature =
             decode(ctx, uri, info, check) { index, pts, picture ->
                 AnalysisFrame(picture, info, detail && (faces || people)).use { frame ->
@@ -308,38 +344,46 @@ object MovieCodec {
                         }
                     }
                     if (failed && issue.isEmpty()) issue = "対象を見失いました"
+                    val base = FrameMark(pts, boxes, issue)
                     if (includeAi && (faces || people)) {
-                        val candidates =
-                            Detectors.get(ctx).detect(frame.bitmap, faces, people, detail) { _, _ ->
-                                check()
-                            }
-                        for (c in candidates) if (boxes.none { it.overlap(c.box) > .8f })
-                            boxes += c.box
-                        review?.observe(index, candidates, anchor != null || cut)
-                        val missing = continuity.update(candidates, anchor != null || cut)
-                        if (candidates.isEmpty() && boxes.isEmpty()) issue = "検出候補がありません"
-                        else if (missing > 0) issue = "検出した対象が途切れました（${missing}件）"
-                        if (issue.isEmpty() && (minimumFaces > 0 || minimumPeople > 0)) {
-                            issue =
-                                requireNotNull(review)
-                                    .belowMinimum(
-                                        index,
-                                        if (faces) minimumFaces else 0,
-                                        if (people) minimumPeople else 0,
-                                    )
-                        }
-                        if (cut && anchor == null) issue = "場面が変わりました"
+                        val found = Detectors.get(ctx).detect(frame.bitmap, faces, people || headTracker != null, detail) { _, _ -> check() }
+                        val rawFaces = found.count { it.kind == "face" }
+                        if (headTracker != null && turnFrames != null) {
+                            val row = TurnFrame(found.filter { people || it.kind == "face" }.toMutableList(),
+                                rawFaces, anchor != null, cut)
+                            turnFrames += row
+                            if (cut || anchor != null || index in confirmedEntries) headTracker.reset()
+                            row.uncertain = headTracker.observe(index, found.filter { it.kind == "person" }.map(frame::turnBody),
+                                found.filter { it.kind == "face" }, frame::shirtColour)
+                            marks += base
+                        } else marks += automatic(index, base, found, rawFaces, anchor != null, cut)
                     } else {
-                        review?.manual(index)
-                        continuity.clear()
-                        if (!hasAnchor) issue = "開始範囲が未指定です"
+                        if (turnFrames != null) {
+                            turnFrames += TurnFrame(null, 0, anchor != null, cut)
+                            headTracker?.reset()
+                        } else {
+                            review?.manual(index)
+                            continuity.clear()
+                        }
+                        marks += if (hasAnchor) base else base.copy(issue = "開始範囲が未指定です")
                     }
-                    marks += FrameMark(pts, boxes.toList(), issue)
                     prev = gray
                     progress(index + 1, info.times.size)
                 }
             }
         check()
+        // A later real face can confirm an uninterrupted prefix of rear views.
+        // Run the ordinary review guards on the completed head masks, in presentation order.
+        turnFrames?.forEachIndexed { index, row ->
+            check()
+            if (row.candidates == null) {
+                review?.manual(index)
+                continuity.clear()
+            } else {
+                marks[index] = automatic(index, marks[index], row.candidates, row.rawFaces,
+                    row.anchor, row.cut, row.uncertain)
+            }
+        }
         review?.markEarlierMisses(
             marks,
             if (entrySource == signature) confirmedEntries else emptySet(),

@@ -27,6 +27,7 @@ data class Project(
     val checkedRevision: Int = -1,
     val checkedSource: String = "",
     val entrySource: String = "",
+    val turnHeads: Boolean = false,
 ) {
     fun uncheckedAutomaticStart(plan: Plan): Int? {
         if (!faces && !people) return null
@@ -92,6 +93,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
             if (currentApproval) o.optInt("checkedRevision", -1) else -1,
             if (currentApproval) o.optString("checkedSource", "") else "",
             o.optString("entrySource", ""),
+            o.optBoolean("turnHeads", false),
         )
     }
 
@@ -115,6 +117,7 @@ class VideoStore(context: Context) : JobStorage(context, "video") {
                 .put("cover", p.coverGaps)
                 .put("smart", p.smart)
                 .put("detail", p.detail)
+                .put("turnHeads", p.turnHeads)
                 .put("entries", JSONArray(p.confirmedEntries.sorted()))
                 .put("minimumFaces", p.minimumFaces)
                 .put("minimumPeople", p.minimumPeople)
