@@ -4,7 +4,7 @@ Android 10以降で使える、写真と動画のモザイク編集アプリで�
 
 ## Androidへのインストール
 
-最新版は **v0.22.0** です。GitHubへのAPK添付はHTTP 401でした。正式署名のARM64版と汎用版は依頼者のLibraryに保存し、双方とも再取得して全バイトを照合しました。[v0.22.0 Release](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.22.0)・[署名と試験](docs/tests/v0.22.0/)
+最新版は **v0.22.0** です。正式署名済みの [ARM64版（35.6 MB）](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/download/v0.22.0/bokashi-0.22.0-arm64.apk) または [汎用版（157.7 MB）](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/download/v0.22.0/bokashi-0.22.0.apk) をダウンロードできます。2026-12-29にGitHub Releaseへの添付を修復し、双方を公開URLから再取得してSHA-256一致を確認しました。[配布ページとSHA-256](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.22.0)・[署名と試験](docs/tests/v0.22.0/)
 
 動画で自動検出を使う場合は、解析後に最初の自動検出コマの範囲を確認します。小さい顔が動画の最後まで見つからないことがあります。顔や全身の数が分かる素材では最低人数を指定すると、不足する各コマが「要確認」になります。GitHubでソース・実画面・試験結果を確認できます。v0.18.0では、左右反転した写真で全身のモザイクから靴先が出る問題を修正しました。[前後の保存画像と測定結果](docs/tests/v0.18.0/mirror/)・[配布履歴](docs/releases/README.md)
 
