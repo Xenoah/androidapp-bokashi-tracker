@@ -24,4 +24,4 @@ JVMの33件が合格しました。900コマの連続・重なる人物・低信
 
 再試験は専用エミュレーターで、リポジトリのルートから `ANDROID_SERIAL=<serial> bash tools/test_emulator.sh build/device-evidence` を実行します。保存動画・枠・対照試験のJSONがあるディレクトリは `python3 tools/audit_turnaround.py <directory>` で画素と音声を再照合できます。
 
-GitHubへのAPK添付はHTTP 401でした。正式署名のARM64版と汎用版は依頼者のLibraryに保存し、双方とも再取得して全バイトを照合しました。[署名・モデル・権限](packaging/packages.json)・[再取得の照合](packaging/readback-apks.json)
+公開当初（2026-12-10）はGitHubへのAPK添付がHTTP 401となり、正式署名のARM64版・汎用版をLibraryに保存して再取得・全バイト照合しました。2026-12-29に添付を修復し、公開URLから再取得した両APKのSHA-256が元の配布物と一致することを確認しました。[配布ページとSHA-256](https://github.com/Xenoah/androidapp-bokashi-tracker/releases/tag/v0.22.0)・[署名・モデル・権限](packaging/packages.json)・[再取得の照合](packaging/readback-apks.json)
